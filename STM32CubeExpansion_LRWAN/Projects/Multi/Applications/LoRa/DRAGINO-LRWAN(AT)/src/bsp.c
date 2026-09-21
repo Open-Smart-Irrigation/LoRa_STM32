@@ -48,6 +48,9 @@
 #include <string.h>
 #include <stdlib.h>
 #include "hw.h"
+#ifdef USE_WATERMARK
+#include "wm_stm32.h"
+#endif
 #include "timeServer.h"
 #include "bsp.h"
 #include "delay.h"
@@ -103,7 +106,26 @@ extern uint16_t power_time;
 extern uint32_t COUNT,COUNT2;
 
 void BSP_sensor_Read( sensor_t *sensor_data, uint8_t message)
-{	
+{
+#ifdef USE_WATERMARK
+  {
+    wm_result_t wm[WM_SENSOR_COUNT];
+    unsigned i;
+    memset(sensor_data, 0, sizeof(*sensor_data));
+    HW_GetBatteryLevel();
+    HW_WatermarkRead(wm);
+    if (message) {
+      PPRINTF("WATERMARK experimental; estimated soil temperature x100 C: %d\r\n",
+              (int)WM_DEFAULT_TEMP_CENTI_C);
+      for (i = 0; i < WM_SENSOR_COUNT; ++i)
+        PPRINTF("WM%u flags=%u forward=%u,%u reverse=%u,%u\r\n",
+          i + 1u, (unsigned)wm[i].flags,
+          (unsigned)wm[i].early[0], (unsigned)wm[i].late[0],
+          (unsigned)wm[i].early[1], (unsigned)wm[i].late[1]);
+    }
+    return;
+  }
+#endif
  	#if defined(LoRa_Sensor_Node)
 
 	HW_GetBatteryLevel( );	
@@ -481,6 +503,11 @@ void HAL_I2C_MspDeInit(I2C_HandleTypeDef *hi2c)
 
 void  BSP_sensor_Init( void  )
 {
+#ifdef USE_WATERMARK
+  pwr_control_IoInit();
+  WM_InitPins();
+  return;
+#endif
   #if defined(LoRa_Sensor_Node)
 	
 	 pwr_control_IoInit();		

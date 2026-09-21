@@ -1,0 +1,60 @@
+LSN50 two-probe WATERMARK experiment verification
+Date: 2026-09-21
+Target: OSI-documented v2.3a; published v2.3 net assumptions, EU868
+Firmware base: b87de798f7b224888cf01b03631ba40cd691e193
+Protocol: A2 / profile 2 / FPort 10 / 24 bytes
+
+Host C tests: PASS
+- Both polarities, conversion failures at every sample position, timing failures
+- Pin release callbacks, reverse settling diagnostic, invalid ADC values
+- Independent channel flags, exact packet layout and 12.5 C default
+Decoder tests: PASS
+- Separate calibration and validation gates, temperature overrides and sentinels
+- Independent channel fault suppression, malformed frames, conversion boundaries
+- 24,192 ideal-divider cases across internal pull values of 25/45/65 kohm
+Fresh integration: PASS
+Patch forward check on clean pinned checkout: PASS
+Patch reverse check on independently integrated checkout: PASS
+Byte comparison of all 8 changed/new upstream files: PASS
+Patch whitespace check: PASS
+Reckenholz data: 3,653 unique daily observations / 3,653 expected days
+2016-2025 20 cm mean: 12.52107856556255 C; chosen default 12.5 C
+
+Full firmware link: NOT RUN
+Flashing and on-device testing: NOT RUN
+ADC operation in digital input mode with internal pull: UNVERIFIED
+Analogue accuracy, calibration linearity, pulse charge balance: UNVERIFIED
+Two probes in shared wet soil / cable effects / sensor lifetime: UNVERIFIED
+Radio operation, sleep current and battery life: UNVERIFIED
+
+The divider tests use an ideal circuit model; they do not simulate STM32 analog
+behavior or prove that the proposed hardware configuration works.
+No .bin/.hex image is supplied. No calibration or bench acceptance is invented.
+
+Two warnings below are in unchanged upstream sensor code. The normal stock
+sensor paths are bypassed by this image. The new files compile with -Werror.
+
+arm-none-eabi-gcc (xPack GNU Arm Embedded GCC x86_64) 15.2.1 20251203
+Copyright (C) 2025 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+<DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/bsp.c: In function 'BSP_sensor_Init':
+<DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/bsp.c:596:66: warning: comparison between 'GPIO_PinState' and 'enum <anonymous>' [-Wenum-compare]
+  596 |                  if(HAL_GPIO_ReadPin(ULT_Echo_PORT, ULT_Echo_PIN)==RESET)
+      |                                                                  ^~
+<DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/vcom.c: In function 'at_tfmini_data_receive':
+<DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/vcom.c:402:19: warning: 'responsetemp[0]' is used uninitialized [-Wuninitialized]
+  402 |                 if((responsetemp[0]==0x59)&&(begin==0))
+      |                   ^
+<DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/vcom.c:373:17: note: 'responsetemp[0]' was declared here
+  373 |         uint8_t responsetemp[1];
+      |                 ^~~~~~~~~~~~
+ARM compile OK: wm_core.c
+ARM compile OK: wm_stm32.c
+ARM compile OK: main.c
+ARM compile OK: bsp.c
+ARM compile OK: stm32l0xx_hw.c
+ARM compile OK: vcom.c
+ARM compile OK: debug.c
+PASS: 7 target translation units. No linked or hardware-tested image produced.

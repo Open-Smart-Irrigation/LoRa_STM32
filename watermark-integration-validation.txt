@@ -1,0 +1,43 @@
+WATERMARK integration into Open-Smart-Irrigation/LoRa_STM32
+Date: 2026-09-21
+Branch: feature/watermark-dual-prototype
+Base: ee1ac626d1747d76d3dc110319e3242f40c7784d
+
+PASS: host C tests compiled against the actual integrated driver core
+PASS: decoder tests, including 24,192 ideal-divider cases
+PASS: portable package SHA256SUMS (all 16 listed files)
+PASS: four integrated driver files exactly match the portable package
+PASS: Cortex-M0+ compilation of seven affected translation units
+
+The OSI base already fixes batteryLevel_mV reporting. That fix is preserved.
+The two unchanged legacy compiler warnings are shown below. New WATERMARK
+files compile with warnings treated as errors.
+
+NOT RUN: complete firmware link, flashing, physical ADC/pull behavior,
+calibration and sensor accuracy, charge balance, wet-soil isolation,
+LoRaWAN operation, sleep current and battery lifetime.
+
+arm-none-eabi-gcc (xPack GNU Arm Embedded GCC x86_64) 15.2.1 20251203
+Copyright (C) 2025 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+<OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/bsp.c: In function 'BSP_sensor_Init':
+<OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/bsp.c:596:66: warning: comparison between 'GPIO_PinState' and 'enum <anonymous>' [-Wenum-compare]
+  596 |                  if(HAL_GPIO_ReadPin(ULT_Echo_PORT, ULT_Echo_PIN)==RESET)
+      |                                                                  ^~
+<OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/vcom.c: In function 'at_tfmini_data_receive':
+<OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/vcom.c:402:19: warning: 'responsetemp[0]' is used uninitialized [-Wuninitialized]
+  402 |                 if((responsetemp[0]==0x59)&&(begin==0))
+      |                   ^
+<OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/vcom.c:373:17: note: 'responsetemp[0]' was declared here
+  373 |         uint8_t responsetemp[1];
+      |                 ^~~~~~~~~~~~
+ARM compile OK: wm_core.c
+ARM compile OK: wm_stm32.c
+ARM compile OK: main.c
+ARM compile OK: bsp.c
+ARM compile OK: stm32l0xx_hw.c
+ARM compile OK: vcom.c
+ARM compile OK: debug.c
+PASS: 7 target translation units. No linked or hardware-tested image produced.

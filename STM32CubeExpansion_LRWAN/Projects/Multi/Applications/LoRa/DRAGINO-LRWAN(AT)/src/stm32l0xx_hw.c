@@ -58,6 +58,9 @@ Maintainer: Miguel Luis and Gregory Cristian
   ******************************************************************************
   */
 #include "hw.h"
+#ifdef USE_WATERMARK
+#include "wm_stm32.h"
+#endif
 #include "radio.h"
 #include "debug.h"
 #include "bsp.h"
@@ -109,6 +112,12 @@ static ADC_HandleTypeDef hadc;
  * Flag to indicate if the ADC is Initialized
  */
 static bool AdcInitialized = false;
+#ifdef USE_WATERMARK
+void HW_WatermarkRead(wm_result_t result[WM_SENSOR_COUNT])
+{
+  WM_ReadADC(&hadc, result);
+}
+#endif
 
 /*!
  * Flag to indicate if the MCU is Initialized
@@ -374,7 +383,11 @@ void HW_AdcInit( void )
   
     hadc.Init.ClockPrescaler        = ADC_CLOCK_SYNC_PCLK_DIV4;
     hadc.Init.LowPowerAutoPowerOff  = DISABLE;
+    #ifdef USE_WATERMARK
+    hadc.Init.LowPowerFrequencyMode = DISABLE; /* ADC runs at 8 MHz */
+#else
     hadc.Init.LowPowerFrequencyMode = ENABLE;
+#endif
     hadc.Init.LowPowerAutoWait      = DISABLE;
     
     hadc.Init.Resolution            = ADC_RESOLUTION_12B;

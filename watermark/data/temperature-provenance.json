@@ -1,0 +1,19 @@
+{
+  "attribution": "Source: MeteoSwiss",
+  "station": "REH / Zürich-Affoltern (Reckenholz)",
+  "depth_cm": 20,
+  "parameter": "tso020d0",
+  "description": "Soil temperature at 20 cm depth; daily mean",
+  "period": "2016-01-01 through 2025-12-31",
+  "daily_observations": 3653,
+  "expected_days": 3653,
+  "mean_c": 12.52107856556255,
+  "firmware_estimate_c": 12.5,
+  "method": "Arithmetic mean of official daily means; all calendar days present. Recent-decade site estimate, not a homogenized climate normal.",
+  "retrieved_on": "2026-09-21",
+  "source": "https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/reh/ogd-smn_reh_d_historical.csv",
+  "source_sha256": "21e69a338e03bd5b08081f26287e9bcf176e5334eb4bc2f738337fca27cbec9a",
+  "parameter_metadata": "https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/ogd-smn_meta_parameters.csv",
+  "yearly_crosscheck_source": "https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/reh/ogd-smn_reh_y.csv",
+  "mean_of_rounded_official_yearly_means_c": 12.48
+}

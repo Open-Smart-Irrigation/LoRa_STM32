@@ -1,0 +1,6 @@
+# Preserve the portable package byte-for-byte so SHA256SUMS survives checkout.
+watermark/** -text
+# These CSV files deliberately use the standard CRLF record separator.
+watermark/data/*.csv whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# Patch context preserves upstream whitespace; check the applied source instead.
+watermark/dragino-watermark.patch -whitespace

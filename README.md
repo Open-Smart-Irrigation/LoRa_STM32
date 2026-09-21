@@ -1,3 +1,5 @@
+> This branch contains the **experimental two-probe WATERMARK firmware**. Start with [README-watermark.md](README-watermark.md). It is not a validated or flash-ready image.
+
 LoRa STM32 Source Code
 ===============
 Source code for Dragino LoRa module base on STM32 Chip. 

@@ -46,6 +46,9 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "hw.h"
+#ifdef USE_WATERMARK
+#include "wm_stm32.h"
+#endif
 #include "flash_eraseprogram.h"
 #include "low_power_manager.h"
 #include "lora.h"
@@ -546,6 +549,22 @@ static void Send( void )
     return;
   }
 	
+#ifdef USE_WATERMARK
+  {
+    wm_result_t wm[WM_SENSOR_COUNT];
+    HW_GetBatteryLevel();
+    HW_WatermarkRead(wm);
+    wm_pack(AppData.Buff, batteryLevel_mV, wm, WM_DEFAULT_TEMP_CENTI_C);
+    AppData.Port = WM_PORT;
+    AppData.BuffSize = WM_PAYLOAD_BYTES;
+    payloadlens = WM_PAYLOAD_BYTES;
+    message_flags = 0;
+    IWDG_Refresh();
+    LORA_send(&AppData, unconfirmed_uplink_change_to_confirmed_uplink_status
+              ? LORAWAN_CONFIRMED_MSG : lora_config_reqack_get());
+    return;
+  }
+#endif
 	BSP_sensor_Read( &sensor_data,message_flags );
 	message_flags=0;
 	
