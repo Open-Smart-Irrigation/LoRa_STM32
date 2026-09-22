@@ -124,9 +124,15 @@ function decodeUplink(input) {
   var t = (b[4] << 8) | b[5]; if (t & 0x8000) t -= 65536;
   var die = (b[6] << 8) | b[7]; if (die & 0x8000) die -= 65536;
   var measured = source === 2 && t !== -32768;
+  // The firmware only ever packs a real soil word alongside source code 1
+  // (WM_STATUS_SOURCE_CONSTANT); source 0 means unknown and the C side never
+  // emits a non-sentinel word with it. Gate the firmware_estimate path on
+  // source 1 specifically, rather than on the word being non-sentinel, so a
+  // malformed or corrupted frame carrying source 0 still reports the
+  // temperature as unknown instead of reusing a stray soil word.
   var temperature = measured
     ? { value: t / 100, assumed: false, source: 'probe' }
-    : selectTemperature({variables: variables}, t, true);
+    : selectTemperature({variables: variables}, source === 1 ? t : -32768, true);
   var data = { protocol: 0xA2, profile: 3, supply_mv: (b[2] << 8) | b[3],
     temperature_c: temperature.value,
     temperature_assumed: !measured,

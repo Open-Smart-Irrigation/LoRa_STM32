@@ -113,10 +113,24 @@ overridden.variables = {...config, soil_temperature_c: 5};
 assert.equal(run(overridden).temperature_c, 5);
 assert.equal(run(overridden).temperature_source, 'server_estimate');
 
+// M1: source code 0 means unknown. The C side never packs a non-sentinel
+// soil word alongside it, but the decoder must not reuse a stray word from a
+// malformed/corrupted frame as a firmware estimate: only source code 1 may
+// feed that path.
+const unknownSource = packet(undefined, undefined, 1250, 0x00);
+assert.equal(run(unknownSource).temperature_source, 'unknown');
+assert.equal(run(unknownSource).temperature_c, null);
+assert.equal(run(unknownSource).temperature_assumed, true);
+assert.equal(run(unknownSource).sensor_1.status, 'temperature_missing');
+
 // Die temperature and its invalid sentinel
 assert.equal(run(packet()).die_temperature_c, 23.45);
 const noDie = packet(undefined, undefined, 1250, 0x0A, -32768);
 assert.equal(run(noDie).die_temperature_c, null);
+
+// M6: die_temperature_valid mirrors status bit 0x08, independent of source
+assert.equal(run(packet()).die_temperature_valid, true);
+assert.equal(run(noDie).die_temperature_valid, false);
 
 // Unsettled keeps both resistance estimates and suppresses only tension
 const uns = packet(sample(10000, 45000, 60000, 0x24));
@@ -137,6 +151,11 @@ for (const bad of [[9,0x60],[18,0xA0]]) {
 }
 const resv = packet(undefined, undefined, 1250, 0x12);
 assert.ok(decodeUplink(resv).errors);
+
+// M6: source code 3 (both source bits set) is reserved and rejected on its
+// own, distinct from the 0xF0 reserved-bits check above.
+const resvSource = packet(undefined, undefined, 1250, 0x03);
+assert.ok(decodeUplink(resvSource).errors);
 
 // Symmetric short detection: either polarity alone is enough
 const shortFwd = packet(); shortFwd.bytes[12]=0; shortFwd.bytes[13]=2;
