@@ -383,11 +383,11 @@ void HW_AdcInit( void )
   
     hadc.Init.ClockPrescaler        = ADC_CLOCK_SYNC_PCLK_DIV4;
     hadc.Init.LowPowerAutoPowerOff  = DISABLE;
-    #ifdef USE_WATERMARK
-    hadc.Init.LowPowerFrequencyMode = DISABLE; /* ADC runs at 8 MHz */
-#else
-    hadc.Init.LowPowerFrequencyMode = ENABLE;
-#endif
+    /* ST: low-frequency mode is required below 3.5 MHz ADC clock and must be
+     * off above it. Deriving it from PCLK keeps the stock battery path correct
+     * whatever the clock tree does, instead of assuming 32 MHz. */
+    hadc.Init.LowPowerFrequencyMode =
+        (HAL_RCC_GetPCLK1Freq() / 4U < 3500000U) ? ENABLE : DISABLE;
     hadc.Init.LowPowerAutoWait      = DISABLE;
     
     hadc.Init.Resolution            = ADC_RESOLUTION_12B;
