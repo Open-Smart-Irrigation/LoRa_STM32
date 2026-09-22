@@ -448,15 +448,20 @@ not undo that. The fix mirrors the forward phase's measured length onto the reve
 
 - [ ] **Step 1: Write the failing test**
 
-Add a mock knob and a test. In the `mock_t` struct add `int fail_wait_at;` and in
-`wait_until` replace the body with:
+Add two mock knobs and a test. In the `mock_t` struct add `int fail_wait_at, fail_wait_dir;`
+and in `wait_until` replace the body with:
 
 ```c
+/* fail_wait_at names a deadline to refuse; fail_wait_dir narrows the refusal to
+ * one direction (0 = both, 1 = forward, 2 = reverse), which is the only way to
+ * produce a forward phase and a reverse phase of different lengths. */
 static int wait_until(void *p, uint16_t target)
 {
     mock_t *m = p;
     if (m->fail_wait) return 0;
-    if (m->fail_wait_at != 0 && (int)target == m->fail_wait_at) return 0;
+    if (m->fail_wait_at != 0 && (int)target == m->fail_wait_at &&
+        (m->fail_wait_dir == 0 || m->fail_wait_dir == (int)m->direction + 1))
+        return 0;
     if (m->now < target) m->now = target;
     return 1;
 }
@@ -465,16 +470,30 @@ static int wait_until(void *p, uint16_t target)
 Then inside `main()`, before the final `puts`:
 
 ```c
-    /* Forward phase truncated by a timer fault: the reverse must be truncated
-     * to match, and the frame must say the charge was not balanced. */
+    /* Forward phase truncated by a timer fault: the reverse is truncated to
+     * match, so the electrodes still see balanced charge and only the timing
+     * error is raised. */
     m = normal(); m.fail_wait_at = 100; r = run(&m);
     assert(r.flags & WM_TIMING_ERROR);
     assert(m.durations[0] == m.durations[1]);
     assert(!(r.flags & WM_CHARGE_IMBALANCE));
 
-    /* A full forward phase followed by a truncated reverse is a real imbalance. */
-    m = normal(); m.fail_read = 3; m.slow_read = 0; r = run(&m);
-    assert(!(r.flags & WM_CHARGE_IMBALANCE)); /* both phases still reach 100 us */
+    /* A full forward phase followed by a truncated reverse is the case the flag
+     * exists for. This is the only positive test for WM_CHARGE_IMBALANCE; if it
+     * ever stops failing the phase lengths, the flag is dead code. */
+    m = normal(); m.fail_wait_at = 100; m.fail_wait_dir = 2; r = run(&m);
+    assert(r.flags & WM_TIMING_ERROR);
+    assert(m.durations[0] == 100);
+    assert(m.durations[1] < m.durations[0]);
+    assert(m.durations[0] - m.durations[1] > WM_PHASE_TOLERANCE_US);
+    assert(r.flags & WM_CHARGE_IMBALANCE);
+
+    /* An ADC failure truncates nothing: both phases still run their full
+     * length, so this is an error without an imbalance. */
+    m = normal(); m.fail_read = 3; r = run(&m);
+    assert(r.flags & WM_ADC_ERROR);
+    assert(m.durations[0] == 100 && m.durations[1] == 100);
+    assert(!(r.flags & WM_CHARGE_IMBALANCE));
 
     /* Nominal: both phases 100 us, no imbalance flag */
     m = normal(); r = run(&m);
