@@ -48,6 +48,7 @@
 #include "hw.h"
 #ifdef USE_WATERMARK
 #include "wm_stm32.h"
+#include "wm_temp.h"
 #endif
 #include "flash_eraseprogram.h"
 #include "low_power_manager.h"
@@ -552,9 +553,11 @@ static void Send( void )
 #ifdef USE_WATERMARK
   {
     wm_result_t wm[WM_SENSOR_COUNT];
+    wm_temperature_t wmt;
     HW_GetBatteryLevel();
+    WM_ReadTemperature(&wmt);
     HW_WatermarkRead(wm);
-    wm_pack(AppData.Buff, batteryLevel_mV, wm, WM_DEFAULT_TEMP_CENTI_C);
+    wm_pack(AppData.Buff, batteryLevel_mV, wm, &wmt);
     AppData.Port = WM_PORT;
     AppData.BuffSize = WM_PAYLOAD_BYTES;
     payloadlens = WM_PAYLOAD_BYTES;
