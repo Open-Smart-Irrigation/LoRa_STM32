@@ -10,50 +10,64 @@ void wm_result_init(wm_result_t *r)
 void wm_acquire(const wm_io_t *io, wm_result_t *r)
 {
     unsigned d;
+    uint16_t phase_len[2];
+    unsigned difference;
+    phase_len[0] = phase_len[1] = 0u;
     wm_result_init(r);
     io->idle(io->ctx);
     for (d = 0; d < 2; ++d) {
-        int ok = 1;
+        /* The reverse phase is driven for exactly as long as the forward one
+         * actually lasted, so a timer fault cannot leave net DC on the probe. */
+        uint16_t limit = (d == 0u) ? (uint16_t)WM_PHASE_US : phase_len[0];
+        int sample = limit >= WM_PHASE_US;
+        int ok = sample;
         io->excite(io->ctx, d);
-        if (!io->wait_until(io->ctx, 20)) {
-            r->flags |= WM_TIMING_ERROR;
-            ok = 0;
-        }
-        if (ok && (!io->adc(io->ctx, &r->early[d]) || r->early[d] > 4095u)) {
-            r->flags |= WM_ADC_ERROR;
-            ok = 0;
-        }
-        if (ok && !io->wait_until(io->ctx, 60)) {
-            r->flags |= WM_TIMING_ERROR;
-            ok = 0;
-        }
-        if (ok && (!io->adc(io->ctx, &r->late[d]) || r->late[d] > 4095u)) {
-            r->flags |= WM_ADC_ERROR;
-            ok = 0;
-        }
-        if (io->elapsed(io->ctx) >= 95) {
-            r->flags |= WM_TIMING_ERROR;
-            ok = 0;
+        if (sample) {
+            if (!io->wait_until(io->ctx, 20)) {
+                r->flags |= WM_TIMING_ERROR;
+                ok = 0;
+            }
+            if (ok && (!io->adc(io->ctx, &r->early[d]) || r->early[d] > 4095u)) {
+                r->flags |= WM_ADC_ERROR;
+                ok = 0;
+            }
+            if (ok && !io->wait_until(io->ctx, 60)) {
+                r->flags |= WM_TIMING_ERROR;
+                ok = 0;
+            }
+            if (ok && (!io->adc(io->ctx, &r->late[d]) || r->late[d] > 4095u)) {
+                r->flags |= WM_ADC_ERROR;
+                ok = 0;
+            }
+            if (io->elapsed(io->ctx) >= 95) {
+                r->flags |= WM_TIMING_ERROR;
+                ok = 0;
+            }
         }
         /* Even a failed ADC read gets the reverse pulse. Never leave a sink on. */
-        if (!io->wait_until(io->ctx, WM_PHASE_US)) {
+        if (!io->wait_until(io->ctx, limit)) {
             r->flags |= WM_TIMING_ERROR;
             ok = 0;
         }
+        phase_len[d] = io->elapsed(io->ctx);
         io->idle(io->ctx);
         if (!ok) {
             r->early[d] = r->late[d] = WM_INVALID_ADC;
         } else {
             unsigned a = r->early[d], b = r->late[d];
-            unsigned difference = a > b ? a - b : b - a;
+            unsigned diff = a > b ? a - b : b - a;
             /* Reverse code is near full-scale when wet. Compare the voltage
              * across the sensor in both directions, not the absolute code. */
             unsigned signal = d == 0u ? b : 4095u - b;
             unsigned tolerance = signal / 50u; /* 2%, at least 6 counts */
             if (tolerance < 6u) tolerance = 6u;
-            if (difference > tolerance) r->flags |= WM_UNSETTLED;
+            if (diff > tolerance) r->flags |= WM_UNSETTLED;
         }
     }
+    difference = phase_len[0] > phase_len[1]
+                 ? (unsigned)(phase_len[0] - phase_len[1])
+                 : (unsigned)(phase_len[1] - phase_len[0]);
+    if (difference > WM_PHASE_TOLERANCE_US) r->flags |= WM_CHARGE_IMBALANCE;
     io->idle(io->ctx);
 }
 
