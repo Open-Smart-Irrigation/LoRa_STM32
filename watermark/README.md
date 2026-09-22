@@ -15,9 +15,11 @@ The [OSI integration review dated 2026-08-17](https://github.com/Open-Smart-Irri
 
 | DS18B20 signal | Pin | Notes |
 |---|---|---|
-| Data (1-Wire) | PB3 | Default slot. Compile-time alternatives PA9 (slot 2) and PA10 (slot 3) via `WM_DS18B20_SLOT` |
+| Data (1-Wire) | PB3 | Default slot. Compile-time alternatives PA9 (slot 2) and PA10 (slot 3) via `WM_DS18B20_SLOT`. Needs an external pull-up; see below |
 | VDD | Node +3.3 V | |
 | GND | Node GND | |
+
+**The data line needs an external pull-up to VDD, conventionally about 4.7 kΩ.** `DS18B20_Mode_IPU()` in `ds18b20.c` sets `GPIO_InitStruct.Pull = GPIO_NOPULL` for all three slots, so despite its name the MCU enables no internal pull on this pin. Without one, the bus floats, the sensor never drives a presence pulse, and `DS18B20_GetTemp_SkipRom` returns its failure sentinel silently: nothing in the payload flags a missing resistor as distinct from a missing sensor. A breakout module with the resistor already on the board satisfies this without extra wiring; a bare DS18B20 does not.
 
 Use signal labels, not connector position numbers. Either WATERMARK lead may be used at either end of its pair. No probe lead connects to VDD, +5 V or GND. PA1's R15 must be **unpopulated (NC)**, as documented. PA0, PA1, PB12 and PB13 must have no other attached device or fitted bias resistor. None of PB3, PA9 or PA10 collide with those four, so the DS18B20 needs no change to the WATERMARK wiring. The existing ESD parts remain in circuit.
 
@@ -180,7 +182,7 @@ python3 tools/check_arm.py LoRa_STM32 --cc arm-none-eabi-gcc --out build/arm
 
 Before enabling moisture values:
 
-1. Verify the board marking and component population, especially PA1 R15 NC and the four proposed WATERMARK nets. Check the v2.3a delta before treating the v2.3 map as exact.
+1. Verify the board marking and component population, especially PA1 R15 NC and the four proposed WATERMARK nets. Check the v2.3a delta before treating the v2.3 map as exact. Confirm the DS18B20 data-line pull-up is present before concluding a DS18B20 is faulty: the MCU does not supply one, and a floating bus and a dead sensor look identical from the payload.
 2. With no WATERMARK attached, demonstrate that each ADC reads the divided voltage in input mode with its pull enabled. A zero/stuck code or disabling of the pull is a failed feasibility test.
 3. Use known bench loads across approximately 550 Ω, 1 kΩ, 5 kΩ, 10 kΩ and 30 kΩ, plus open and short, independently on both channels. These are temporary test equipment, not deployment components. Fit each effective pull and check that one value per direction predicts the entire intended range. Ideal estimates from one known load are `Rpu = Rload × (4095 − forward)/forward` and `Rpd = Rload × reverse/(4095 − reverse)`. One-point fitting alone does not demonstrate adequate accuracy or linearity.
 4. Scope both electrodes with an isolated/differential arrangement. Check phase timing, settling, idle differential voltage, charge imbalance and absence of DC between cycles. The second probe must remain released during the first probe's reading. Unequal charge may require a different waveform; it is not corrected by changing the decoder resistances.
