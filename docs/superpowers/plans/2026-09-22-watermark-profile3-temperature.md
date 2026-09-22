@@ -736,8 +736,13 @@ change the loop to accept explicit relative paths:
 ```python
 APP_SOURCES = ['wm_core.c', 'wm_stm32.c', 'wm_temp.c', 'main.c', 'bsp.c',
                'stm32l0xx_hw.c', 'vcom.c', 'debug.c']
-EXTRA_SOURCES = ['STM32CubeExpansion_LRWAN/Drivers/BSP/Components/ds18b20/ds18b20.c']
+EXTRA_SOURCES = ['STM32CubeExpansion_LRWAN/Drivers/BSP/Components/ds18b20/ds18b20.c',
+                 'STM32CubeExpansion_LRWAN/Drivers/BSP/Components/iwdg/iwdg.c']
 ```
+
+`iwdg.c` is in this list because Task 1 modified it and nothing in the tree type-checked the
+result: the guard test scans source text, it does not compile. Adding it here means the
+bounded-wait fix is compiled for the target at least once.
 
 and build the source list as the application sources resolved under `project.parent.parent.parent / 'src'`
 plus the extra sources resolved under `a.checkout.resolve()`. Keep `-Werror` for names starting
@@ -749,7 +754,7 @@ with `wm_`. Update the final print to `'PASS: %d target translation units. No li
 python3 watermark/tools/check_arm.py . --cc arm-none-eabi-gcc --out build/arm
 ```
 
-Expected: `ARM compile OK: wm_temp.c` among the list and `PASS: 9 target translation units`.
+Expected: `ARM compile OK: wm_temp.c` among the list and `PASS: 10 target translation units`.
 `wm_temp.c` must compile under `-Werror`. If `VREFINT_CAL_ADDR` is undefined, the
 `stm32l0xx_ll_adc.h` include is missing — `stm32l0xx_hal_adc.h` does not pull it in.
 
@@ -965,7 +970,7 @@ grep -c "ds18b20.c" 'STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/D
 python3 watermark/tools/check_arm.py . --cc arm-none-eabi-gcc --out build/arm
 ```
 
-Expected: PASS on all 9 translation units. The two pre-existing vendor warnings in `bsp.c`
+Expected: PASS on all 10 translation units. The two pre-existing vendor warnings in `bsp.c`
 (`-Wenum-compare` at line 596) and `vcom.c` (`responsetemp[0]` uninitialised at line 402) are
 unchanged and expected; do not fix them, they are outside this change.
 
