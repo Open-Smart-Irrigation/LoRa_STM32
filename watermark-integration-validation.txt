@@ -1,30 +1,48 @@
 WATERMARK integration into Open-Smart-Irrigation/LoRa_STM32
-Date: 2026-09-21
-Branch: feature/watermark-dual-prototype
+Date: 2026-09-22
+Branch: feature/watermark-profile3-temperature (based on feature/watermark-dual-prototype)
 Base: ee1ac626d1747d76d3dc110319e3242f40c7784d
 
 PASS: host C tests compiled against the actual integrated driver core
-PASS: decoder tests, including 24,192 ideal-divider cases
-PASS: portable package SHA256SUMS (all 16 listed files)
-PASS: four integrated driver files exactly match the portable package
-PASS: Cortex-M0+ compilation of seven affected translation units
+PASS: watchdog guard test, source-scanning STM32CubeExpansion_LRWAN's iwdg.c/iwdg.h
+  for the bounded LSI-capture wait this branch adds in commit 89b0308
+PASS: decoder tests, including 24,192 ideal-divider cases, profile 3
+  acceptance/profile 2 rejection, unsettled-status resistance retention, and
+  die-temperature field decoding
+PASS: portable package SHA256SUMS (all 19 listed files)
+PASS: six integrated driver files (wm_core.c/h, wm_stm32.c/h, wm_temp.c/h)
+  exactly match the portable package under watermark/firmware/
+PASS: Cortex-M0+ compilation of ten affected translation units
 
-The OSI base already fixes batteryLevel_mV reporting. That fix is preserved.
-The two unchanged legacy compiler warnings are shown below. New WATERMARK
-files compile with warnings treated as errors.
+The OSI base already fixes batteryLevel_mV reporting and a leftover unused
+local-variable declaration in stm32l0xx_hw.c. That fix predates and is
+independent of this branch; it is preserved. Applying dragino-watermark.patch
+(or running integrate.py) against the clean pinned upstream commit instead
+reproduces nine of the ten files it touches byte-for-byte against this
+branch's integrated source; stm32l0xx_hw.c differs only by that same
+pre-existing declaration and trailing whitespace, both harmless under
+check_arm.py's flags for that file. See watermark/VALIDATION.txt for the
+patch forward/reverse/whitespace checks this was verified against. The two
+unchanged legacy compiler warnings in bsp.c and vcom.c, plus four more in the
+vendor DS18B20 driver used unmodified, are shown below. New WATERMARK files
+compile with warnings treated as errors.
 
 NOT RUN: complete firmware link, flashing, physical ADC/pull behavior,
 calibration and sensor accuracy, charge balance, wet-soil isolation,
-LoRaWAN operation, sleep current and battery lifetime.
+DS18B20 accuracy against a reference thermometer, MCU die-temperature
+accuracy, LoRaWAN operation, sleep current and battery lifetime. No
+battery-life claim is made: the DS18B20 read adds roughly 74 s of awake
+time per day at a 15-minute uplink interval, and its current cost has not
+been measured.
 
-arm-none-eabi-gcc (xPack GNU Arm Embedded GCC x86_64) 15.2.1 20251203
-Copyright (C) 2025 Free Software Foundation, Inc.
+arm-none-eabi-gcc (Arch Repository) 16.2.0
+Copyright (C) 2026 Free Software Foundation, Inc.
 This is free software; see the source for copying conditions.  There is NO
 warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
 <OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/bsp.c: In function 'BSP_sensor_Init':
-<OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/bsp.c:596:66: warning: comparison between 'GPIO_PinState' and 'enum <anonymous>' [-Wenum-compare]
-  596 |                  if(HAL_GPIO_ReadPin(ULT_Echo_PORT, ULT_Echo_PIN)==RESET)
+<OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/bsp.c:601:66: warning: comparison between 'GPIO_PinState' and 'enum <anonymous>' [-Wenum-compare]
+  601 |                  if(HAL_GPIO_ReadPin(ULT_Echo_PORT, ULT_Echo_PIN)==RESET)
       |                                                                  ^~
 <OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/vcom.c: In function 'at_tfmini_data_receive':
 <OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/vcom.c:402:19: warning: 'responsetemp[0]' is used uninitialized [-Wuninitialized]
@@ -33,11 +51,30 @@ warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 <OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/vcom.c:373:17: note: 'responsetemp[0]' was declared here
   373 |         uint8_t responsetemp[1];
       |                 ^~~~~~~~~~~~
+<OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Drivers/BSP/Components/ds18b20/ds18b20.c: In function 'DS18B20_ReadBit':
+<OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Drivers/BSP/Components/ds18b20/ds18b20.c:277:22: warning: comparison between 'GPIO_PinState' and 'enum <anonymous>' [-Wenum-compare]
+  277 |      if( DOUT1_READ()==SET)
+      |                      ^~
+<OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Drivers/BSP/Components/ds18b20/ds18b20.c:290:23: warning: comparison between 'GPIO_PinState' and 'enum <anonymous>' [-Wenum-compare]
+  290 |       if( DOUT2_READ()==SET)
+      |                       ^~
+<OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Drivers/BSP/Components/ds18b20/ds18b20.c:303:23: warning: comparison between 'GPIO_PinState' and 'enum <anonymous>' [-Wenum-compare]
+  303 |       if( DOUT3_READ()==SET)
+      |                       ^~
+<OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Drivers/BSP/Components/ds18b20/ds18b20.c:311:12: warning: 'dat' may be used uninitialized [-Wmaybe-uninitialized]
+  311 |     return dat;
+      |            ^~~
+<OSI_CHECKOUT>/STM32CubeExpansion_LRWAN/Drivers/BSP/Components/ds18b20/ds18b20.c:267:12: note: 'dat' was declared here
+  267 |    uint8_t dat;
+      |            ^~~
 ARM compile OK: wm_core.c
 ARM compile OK: wm_stm32.c
+ARM compile OK: wm_temp.c
 ARM compile OK: main.c
 ARM compile OK: bsp.c
 ARM compile OK: stm32l0xx_hw.c
 ARM compile OK: vcom.c
 ARM compile OK: debug.c
-PASS: 7 target translation units. No linked or hardware-tested image produced.
+ARM compile OK: ds18b20.c
+ARM compile OK: iwdg.c
+PASS: 10 target translation units. No linked or hardware-tested image produced.
