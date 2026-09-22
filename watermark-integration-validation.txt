@@ -18,8 +18,10 @@ The OSI base already fixes batteryLevel_mV reporting and a leftover unused
 local-variable declaration in stm32l0xx_hw.c. That fix predates and is
 independent of this branch; it is preserved. Applying dragino-watermark.patch
 (or running integrate.py) against the clean pinned upstream commit instead
-reproduces nine of the ten files it touches byte-for-byte against this
-branch's integrated source; stm32l0xx_hw.c differs only by that same
+reproduces eleven of the twelve files it touches byte-for-byte against this
+branch's integrated source (twelve, not ten: the portable package now also
+carries the bounded-LSI-capture watchdog fix, ported to iwdg.c/iwdg.h against
+the pinned upstream commit); stm32l0xx_hw.c differs only by that same
 pre-existing declaration and trailing whitespace, both harmless under
 check_arm.py's flags for that file. See watermark/VALIDATION.txt for the
 patch forward/reverse/whitespace checks this was verified against. The two
