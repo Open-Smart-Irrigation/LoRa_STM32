@@ -86,6 +86,8 @@ This is a recent-decade annual site estimate, not a measured probe temperature o
 
 Change `WM_DEFAULT_TEMP_CENTI_C` at build time to adjust the fallback, or set the per-device decoder variable `soil_temperature_c` (for example, `"10.0"`) to override it. The override only fills the gap when the firmware did not report a measured value: a fitted, working DS18B20 is never shadowed by a stale site estimate. `-32768` in the payload means unknown temperature. Zero is accepted; blank, nonnumeric or out-of-range explicit overrides are rejected rather than silently replaced.
 
+One deliberate trade-off in the firmware's own DS18B20 guard (see below): a genuine soil reading of exactly 0.00 °C is indistinguishable from the failure artefact it exists to catch, so it is discarded too, and the frame falls back to the estimate with the probe-failed bit set. Soil at 0 °C is frozen and tension is not meaningful there, so this is accepted rather than closed.
+
 ### Die temperature
 
 MCU die temperature is transmitted alongside soil temperature, from ADC channel 18 against VREFINT. It exists to characterize drift in the internal pull-up and pull-down: both are MOSFETs, and their effective resistance moves with die temperature and supply voltage, which is exactly what the divider calibration in this document depends on holding still. A one-time bench fit at one temperature will not hold in the field if that drift is large.

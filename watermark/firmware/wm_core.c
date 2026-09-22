@@ -84,9 +84,12 @@ static void put_u16(uint8_t *p, uint16_t v)
  * function does, by rejecting both exact values below.
  *   - 85.0 C is the DS18B20's power-on reset value, the classic symptom of a
  *     conversion that never completed or of insufficient bus power. The
- *     driver's retry loop only fails on a *second consecutive* 85.0 reading
- *     (its flag_ftem reaches 2); a single 85.0 sample breaks out of the loop
- *     with read_status still 0 and is returned as though it were real.
+ *     driver's retry loop handles a single 85.0 correctly: read_status is
+ *     set to 1 and the loop retries. It is the SECOND CONSECUTIVE 85.0 that
+ *     the driver accepts: flag_ftem reaches 2 on that reading, and the break
+ *     it takes skips the read_status=1 assignment, leaving read_status at
+ *     the 0 that loop iteration's own top just reset it to, so 85.0 is
+ *     returned as though it were a real reading.
  *   - 0.0 C is what an all-zero scratchpad decodes to, and an all-zero
  *     scratchpad passes the driver's own CRC check: crcCalc is Dallas CRC-8
  *     seeded at 0, and the CRC of eight zero bytes is 0x00, which is exactly
