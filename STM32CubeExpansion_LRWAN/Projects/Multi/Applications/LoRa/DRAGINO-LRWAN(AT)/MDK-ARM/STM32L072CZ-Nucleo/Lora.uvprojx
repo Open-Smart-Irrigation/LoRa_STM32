@@ -616,6 +616,8 @@
 
             <File><FileName>wm_stm32.c</FileName><FileType>1</FileType><FilePath>..\..\src\wm_stm32.c</FilePath></File>
 
+            <File><FileName>wm_temp.c</FileName><FileType>1</FileType><FilePath>..\..\src\wm_temp.c</FilePath></File>
+
             <File>
               <FileName>bsp.c</FileName>
               <FileType>1</FileType>

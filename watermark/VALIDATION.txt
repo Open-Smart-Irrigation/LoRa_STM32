@@ -1,47 +1,81 @@
 LSN50 two-probe WATERMARK experiment verification
-Date: 2026-09-21
+Date: 2026-09-22
 Target: OSI-documented v2.3a; published v2.3 net assumptions, EU868
 Firmware base: b87de798f7b224888cf01b03631ba40cd691e193
-Protocol: A2 / profile 2 / FPort 10 / 24 bytes
+Protocol: A2 / profile 3 / FPort 11 / 27 bytes
 
 Host C tests: PASS
-- Both polarities, conversion failures at every sample position, timing failures
-- Pin release callbacks, reverse settling diagnostic, invalid ADC values
-- Independent channel flags, exact packet layout and 12.5 C default
+- Reversal, bounded acquisition failures at every sample position, timing failures
+- Charge-imbalance flag when only the forward wait times out
+- Temperature precedence across DS18B20 measured, firmware constant, unknown
+- Exact 27-byte packet layout including the status byte and die temperature
+Watchdog guard test (ported from feature/chameleon-v1.7-switched-5v-soft-i2c): PASS
+- Source-scans iwdg.c/iwdg.h for the bounded LSI-capture wait and its timeout constant
+- Does not compile against a target; this package now carries the fix itself (see below)
 Decoder tests: PASS
+- Profile 3 acceptance and profile 2/legacy rejection by length and tag
 - Separate calibration and validation gates, temperature overrides and sentinels
+- `unsettled` status retaining both resistance estimates instead of discarding them
+- Symmetric short/open detection, status-byte reserved-bit rejection
 - Independent channel fault suppression, malformed frames, conversion boundaries
+- Die-temperature field decoding
 - 24,192 ideal-divider cases across internal pull values of 25/45/65 kohm
-Fresh integration: PASS
-Patch forward check on clean pinned checkout: PASS
-Patch reverse check on independently integrated checkout: PASS
-Byte comparison of all 8 changed/new upstream files: PASS
-Patch whitespace check: PASS
+Fresh integration via integrate.py on a clean pinned clone: PASS
+Patch forward apply on clean pinned checkout (`git apply --check --whitespace=error`): PASS
+Patch reverse apply on that same checkout, tree returns to a clean upstream
+  checkout with no residual diff: PASS
+integrate.py and the patch produce identical output on independent clean clones: PASS
+Byte comparison, integrated output vs this branch's integrated source, all 12
+  files the patch touches (10 original plus iwdg.c/iwdg.h, added by the M8
+  watchdog-fix port below): 11 of 12 exact. `stm32l0xx_hw.c` differs by one
+  leftover `uint32_t batteryLevelmV;` declaration and trailing whitespace,
+  both already resolved independently in the OSI base commit
+  ee1ac626d1747d76d3dc110319e3242f40c7784d before this patch is applied on
+  top of it; see README-watermark.md. Harmless either way: check_arm.py does
+  not apply -Werror to this file and explicitly passes -Wno-unused-variable.
 Reckenholz data: 3,653 unique daily observations / 3,653 expected days
-2016-2025 20 cm mean: 12.52107856556255 C; chosen default 12.5 C
+2016-2025 20 cm mean: 12.52107856556255 C; fallback default unchanged at 12.5 C
+
+This package's `iwdg.c`/`iwdg.h` now carry the bounded-LSI-capture watchdog
+fix: both `integrate.py` and `dragino-watermark.patch` touch them. Clean
+pinned upstream's `GetLSIFrequency()` spins on `while(uwCaptureNumber != 2){}`
+with no timeout; the integrated branch bounds that wait in commit 89b0308
+(`fix: bound watchdog LSI startup wait`), and this package now applies the
+identical anchors against the pinned upstream commit directly (verified: the
+anchors matched the pristine `b87de798f7b224888cf01b03631ba40cd691e193`
+checkout exactly, and the resulting `iwdg.c`/`iwdg.h` are byte-identical to
+this branch's integrated source). Anyone integrating from this package no
+longer needs to port that fix separately.
 
 Full firmware link: NOT RUN
 Flashing and on-device testing: NOT RUN
+"ARM compile OK: ds18b20.c" is not evidence 1-Wire bit timing survives optimisation: check_arm.py compiles it at -Os, and DS18B20_delay is an empty non-volatile busy-wait loop that an optimiser is free to shrink or remove; the Keil target this firmware actually ships from uses a different optimisation level. NOT VERIFIED either way.
 ADC operation in digital input mode with internal pull: UNVERIFIED
 Analogue accuracy, calibration linearity, pulse charge balance: UNVERIFIED
 Two probes in shared wet soil / cable effects / sensor lifetime: UNVERIFIED
+DS18B20 accuracy against a reference thermometer: UNVERIFIED
+MCU die-temperature accuracy: UNVERIFIED
 Radio operation, sleep current and battery life: UNVERIFIED
 
 The divider tests use an ideal circuit model; they do not simulate STM32 analog
 behavior or prove that the proposed hardware configuration works.
 No .bin/.hex image is supplied. No calibration or bench acceptance is invented.
+No battery-life claim is made anywhere in this package: the DS18B20 read adds
+roughly 74 s of awake time per day at a 15-minute uplink interval, and its
+current cost has not been measured.
 
-Two warnings below are in unchanged upstream sensor code. The normal stock
-sensor paths are bypassed by this image. The new files compile with -Werror.
+Two warnings below are in unchanged upstream sensor code, and four more are in
+the vendor DS18B20 driver, used unmodified. The normal stock sensor paths are
+bypassed by this image. The new WATERMARK files compile with -Werror.
 
-arm-none-eabi-gcc (xPack GNU Arm Embedded GCC x86_64) 15.2.1 20251203
-Copyright (C) 2025 Free Software Foundation, Inc.
+arm-none-eabi-gcc (Arch Repository) 16.2.0
+Copyright (C) 2026 Free Software Foundation, Inc.
 This is free software; see the source for copying conditions.  There is NO
 warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
 <DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/bsp.c: In function 'BSP_sensor_Init':
-<DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/bsp.c:596:66: warning: comparison between 'GPIO_PinState' and 'enum <anonymous>' [-Wenum-compare]
-  596 |                  if(HAL_GPIO_ReadPin(ULT_Echo_PORT, ULT_Echo_PIN)==RESET)
+<DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/bsp.c:601:66: warning: comparison between 'GPIO_PinState' and 'enum <anonymous>' [-Wenum-compare]
+  601 |                  if(HAL_GPIO_ReadPin(ULT_Echo_PORT, ULT_Echo_PIN)==RESET)
       |                                                                  ^~
 <DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/vcom.c: In function 'at_tfmini_data_receive':
 <DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/vcom.c:402:19: warning: 'responsetemp[0]' is used uninitialized [-Wuninitialized]
@@ -50,11 +84,30 @@ warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 <DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/vcom.c:373:17: note: 'responsetemp[0]' was declared here
   373 |         uint8_t responsetemp[1];
       |                 ^~~~~~~~~~~~
+<DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Drivers/BSP/Components/ds18b20/ds18b20.c: In function 'DS18B20_ReadBit':
+<DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Drivers/BSP/Components/ds18b20/ds18b20.c:277:22: warning: comparison between 'GPIO_PinState' and 'enum <anonymous>' [-Wenum-compare]
+  277 |      if( DOUT1_READ()==SET)
+      |                      ^~
+<DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Drivers/BSP/Components/ds18b20/ds18b20.c:290:23: warning: comparison between 'GPIO_PinState' and 'enum <anonymous>' [-Wenum-compare]
+  290 |       if( DOUT2_READ()==SET)
+      |                       ^~
+<DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Drivers/BSP/Components/ds18b20/ds18b20.c:303:23: warning: comparison between 'GPIO_PinState' and 'enum <anonymous>' [-Wenum-compare]
+  303 |       if( DOUT3_READ()==SET)
+      |                       ^~
+<DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Drivers/BSP/Components/ds18b20/ds18b20.c:311:12: warning: 'dat' may be used uninitialized [-Wmaybe-uninitialized]
+  311 |     return dat;
+      |            ^~~
+<DRAGINO_CHECKOUT>/STM32CubeExpansion_LRWAN/Drivers/BSP/Components/ds18b20/ds18b20.c:267:12: note: 'dat' was declared here
+  267 |    uint8_t dat;
+      |            ^~~
 ARM compile OK: wm_core.c
 ARM compile OK: wm_stm32.c
+ARM compile OK: wm_temp.c
 ARM compile OK: main.c
 ARM compile OK: bsp.c
 ARM compile OK: stm32l0xx_hw.c
 ARM compile OK: vcom.c
 ARM compile OK: debug.c
-PASS: 7 target translation units. No linked or hardware-tested image produced.
+ARM compile OK: ds18b20.c
+ARM compile OK: iwdg.c
+PASS: 10 target translation units. No linked or hardware-tested image produced.

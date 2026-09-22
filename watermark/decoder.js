@@ -48,18 +48,20 @@ function numeric(value) {
   return Number(value);
 }
 
-function decodeSensor(b, offset, number, variables, temperature) {
+function decodeSensor(b, offset, number, variables, temperature, measured) {
   var word = function(i) { return (b[i] << 8) | b[i + 1]; };
   var d = { flags: b[offset],
     adc_forward_early: word(offset + 1), adc_forward: word(offset + 3),
     adc_reverse_early: word(offset + 5), adc_reverse: word(offset + 7),
     resistance_ohm: null, tension_kpa: null, status: 'invalid' };
-  if ((d.flags & 0x0F) || d.adc_forward > 4095 || d.adc_reverse > 4095 ||
+  // ADC, timing, setup and charge imbalance make the sample untrustworthy.
+  // Unsettled does not: the resistances are still worth reporting on the bench.
+  if ((d.flags & 0x1B) || d.adc_forward > 4095 || d.adc_reverse > 4095 ||
       d.adc_forward_early > 4095 || d.adc_reverse_early > 4095) return d;
   if (d.adc_forward >= 4087 || d.adc_reverse <= 8) {
     d.status = 'open_or_overrange'; return d;
   }
-  if (d.adc_forward <= 4 && d.adc_reverse >= 4091) {
+  if (d.adc_forward <= 4 || d.adc_reverse >= 4091) {
     d.status = 'short_or_abnormally_low'; return d;
   }
   var key = 'watermark_' + number + '_';
@@ -83,6 +85,7 @@ function decodeSensor(b, offset, number, variables, temperature) {
   d.polarity_difference_pct = Math.round(disagreement * 10) / 10;
   if (r < 300) d.status = 'short_or_abnormally_low';
   else if (disagreement > 15) d.status = 'polarity_mismatch';
+  else if (d.flags & 0x04) d.status = 'unsettled';
   else if (variables.watermark_bench_validated !== true &&
            variables.watermark_bench_validated !== 'true') d.status = 'bench_validation_required';
   else if (temperature.source === 'configuration_invalid') d.status = 'temperature_configuration_invalid';
@@ -93,39 +96,57 @@ function decodeSensor(b, offset, number, variables, temperature) {
     if (kpa === null) d.status = 'outside_200ss_range';
     else {
       d.tension_kpa = Math.round(kpa * 10) / 10;
-      d.status = r <= 550 ? 'saturated' : 'ok';
+      d.status = r <= 550 ? 'saturated' : (measured ? 'ok' : 'ok_estimated_temperature');
     }
   }
   return d;
 }
 
 function decodeUplink(input) {
-  if (!input || input.fPort !== 10) return { errors: ['Not a WATERMARK FPort 10 packet'] };
+  if (!input || input.fPort !== 11) return { errors: ['Not a WATERMARK FPort 11 packet'] };
   var b = input.bytes;
-  if (!b || b.length !== 24) return { errors: ['Expected 24 bytes for the two-probe protocol'] };
+  if (!b || b.length !== 27) return { errors: ['Expected 27 bytes for the profile 3 protocol'] };
   for (var n = 0; n < b.length; n++)
     if (typeof b[n] !== 'number' || !isFinite(b[n]) || Math.floor(b[n]) !== b[n] || b[n] < 0 || b[n] > 255)
       return { errors: ['Invalid byte'] };
-  if (b[0] !== 0xA2 || b[1] !== 2)
+  if (b[0] !== 0xA2 || b[1] !== 3)
     return { errors: ['Unsupported WATERMARK protocol or circuit profile'] };
-  if ((b[6] & ~0x6F) || (b[15] & ~0x6F)) return { errors: ['Unknown firmware status flags'] };
+  if (b[8] & 0xF0) return { errors: ['Unknown firmware status bits'] };
+  if ((b[8] & 0x03) === 0x03) return { errors: ['Unknown temperature source'] };
+  if ((b[9] & ~0x3F) || (b[18] & ~0x3F)) return { errors: ['Unknown firmware status flags'] };
   var variables = {}, k;
   for (k in WM_DEVICE_CONFIG)
     if (Object.prototype.hasOwnProperty.call(WM_DEVICE_CONFIG, k)) variables[k] = WM_DEVICE_CONFIG[k];
   if (input.variables) for (k in input.variables)
     if (Object.prototype.hasOwnProperty.call(input.variables, k)) variables[k] = input.variables[k];
+  var status = b[8];
+  var source = status & 0x03;
   var t = (b[4] << 8) | b[5]; if (t & 0x8000) t -= 65536;
-  // Profile 2 contains no physical temperature probe; always mark as estimated.
-  var temperature = selectTemperature({variables: variables}, t, true);
-  var data = { protocol: 2, profile: 2, supply_mv: (b[2] << 8) | b[3],
-    temperature_c: temperature.value, temperature_assumed: true,
+  var die = (b[6] << 8) | b[7]; if (die & 0x8000) die -= 65536;
+  var measured = source === 2 && t !== -32768;
+  // The firmware only ever packs a real soil word alongside source code 1
+  // (WM_STATUS_SOURCE_CONSTANT); source 0 means unknown and the C side never
+  // emits a non-sentinel word with it. Gate the firmware_estimate path on
+  // source 1 specifically, rather than on the word being non-sentinel, so a
+  // malformed or corrupted frame carrying source 0 still reports the
+  // temperature as unknown instead of reusing a stray soil word.
+  var temperature = measured
+    ? { value: t / 100, assumed: false, source: 'probe' }
+    : selectTemperature({variables: variables}, source === 1 ? t : -32768, true);
+  var data = { protocol: 0xA2, profile: 3, supply_mv: (b[2] << 8) | b[3],
+    temperature_c: temperature.value,
+    temperature_assumed: !measured,
     temperature_source: temperature.source,
     firmware_temperature_c: t === -32768 ? null : t / 100,
+    die_temperature_c: die === -32768 ? null : die / 100,
+    probe_read_failed: (status & 0x04) !== 0,
+    die_temperature_valid: (status & 0x08) === 0,
     experimental: true,
-    sensor_1: decodeSensor(b, 6, 1, variables, temperature),
-    sensor_2: decodeSensor(b, 15, 2, variables, temperature) };
-  var warnings = ['Experimental input-mode ADC circuit; calibration and bench validation required',
-    'Soil temperature is an estimate, not a measurement'];
+    sensor_1: decodeSensor(b, 9, 1, variables, temperature, measured),
+    sensor_2: decodeSensor(b, 18, 2, variables, temperature, measured) };
+  var warnings = ['Experimental input-mode ADC circuit; calibration and bench validation required'];
+  if (!measured) warnings.push('Soil temperature is an estimate, not a measurement');
+  if (status & 0x04) warnings.push('DS18B20 read attempted and returned no valid value');
   return { data: data, warnings: warnings };
 }
 

@@ -26,14 +26,26 @@ static void idle(void *unused)
     GPIOB->PUPDR &= ~WM_B_MASK;
 }
 
+static void idle_fenced(void)
+{
+    uint32_t primask = __get_PRIMASK();
+    __disable_irq();
+    idle(0);
+    __set_PRIMASK(primask);
+}
+
 void WM_InitPins(void)
 {
+    uint32_t primask;
     __HAL_RCC_GPIOA_CLK_ENABLE();
     __HAL_RCC_GPIOB_CLK_ENABLE();
+    primask = __get_PRIMASK();
+    __disable_irq();
     idle(0);
     GPIOB->OTYPER &= ~WM_B_PINS;
     GPIOB->OSPEEDR &= ~WM_B_MASK;
     GPIOB->BSRR = ((uint32_t)WM_B_PINS << 16);
+    __set_PRIMASK(primask);
 }
 
 static uint16_t elapsed(void *context)
@@ -126,7 +138,7 @@ static void read_one(ADC_HandleTypeDef *hadc, wm_result_t *result, unsigned sens
 setup_error:
     result->flags |= WM_SETUP_ERROR;
 cleanup:
-    idle(0);
+    idle_fenced();
     /* Upstream owns this handle; stop normally so its HAL state stays valid. */
     if (HAL_ADC_Stop(hadc) != HAL_OK) result->flags |= WM_ADC_ERROR;
     __HAL_RCC_ADC1_CLK_DISABLE();
@@ -139,5 +151,5 @@ void WM_ReadADC(ADC_HandleTypeDef *hadc, wm_result_t result[WM_SENSOR_COUNT])
     unsigned sensor;
     for (sensor = 0; sensor < WM_SENSOR_COUNT; ++sensor)
         read_one(hadc, &result[sensor], sensor);
-    idle(0);
+    idle_fenced();
 }

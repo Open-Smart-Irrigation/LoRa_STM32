@@ -19,8 +19,14 @@ defines = [x.strip() for x in control.findtext('Define').split(',')]
 assert 'USE_WATERMARK' in defines, 'Run integrate.py first'
 a.out.mkdir(parents=True, exist_ok=True)
 subprocess.run([a.cc, '--version'], check=True)
-for name in ['wm_core.c','wm_stm32.c','main.c','bsp.c','stm32l0xx_hw.c','vcom.c','debug.c']:
-    source = project.parent.parent.parent / 'src' / name
+APP_SOURCES = ['wm_core.c', 'wm_stm32.c', 'wm_temp.c', 'main.c', 'bsp.c',
+               'stm32l0xx_hw.c', 'vcom.c', 'debug.c']
+EXTRA_SOURCES = ['STM32CubeExpansion_LRWAN/Drivers/BSP/Components/ds18b20/ds18b20.c',
+                 'STM32CubeExpansion_LRWAN/Drivers/BSP/Components/iwdg/iwdg.c']
+sources = ([project.parent.parent.parent / 'src' / name for name in APP_SOURCES]
+           + [a.checkout.resolve() / name for name in EXTRA_SOURCES])
+for source in sources:
+    name = source.name
     command = [a.cc,'-c','-std=gnu99','-mcpu=cortex-m0plus','-mthumb','-Os',
                '-ffunction-sections','-fdata-sections','-fno-common',
                '-Wall','-Wextra','-Wno-unused-parameter','-Wno-unused-variable',
@@ -31,4 +37,4 @@ for name in ['wm_core.c','wm_stm32.c','main.c','bsp.c','stm32l0xx_hw.c','vcom.c'
     command += [str(source),'-o',str(a.out / (name + '.o'))]
     subprocess.run(command, check=True)
     print('ARM compile OK:', name)
-print('PASS: 7 target translation units. No linked or hardware-tested image produced.')
+print('PASS: %d target translation units. No linked or hardware-tested image produced.' % len(sources))
