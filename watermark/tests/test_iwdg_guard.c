@@ -90,8 +90,14 @@ int main(void)
                     "fallback return path");
     assert_not_contains(iwdg_c, "while(uwCaptureNumber != 2)\n  {\n  }",
                         "unbounded capture wait");
-    assert_not_contains(iwdg_h, "static uint32_t GetLSIFrequency(void);",
-                        "private LSI prototype in header");
+    /* Bare symbol name, not a full declaration: this branch's header held a
+     * non-static prototype where the reference branch had a static one, and
+     * either form re-declared in the header conflicts with the private
+     * static prototype now in iwdg.c. Matching only the full declaration
+     * text would pass vacuously against a reintroduced line in the other
+     * form, so scan for the symbol itself to catch both. */
+    assert_not_contains(iwdg_h, "GetLSIFrequency",
+                        "LSI frequency symbol in header");
 
     free(iwdg_h);
     free(iwdg_c);
