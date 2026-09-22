@@ -4,7 +4,7 @@ void wm_result_init(wm_result_t *r)
 {
     r->early[0] = r->early[1] = WM_INVALID_ADC;
     r->late[0] = r->late[1] = WM_INVALID_ADC;
-    r->flags = WM_ASSUMED_TEMPERATURE | WM_EXPERIMENTAL;
+    r->flags = WM_EXPERIMENTAL;
 }
 
 void wm_acquire(const wm_io_t *io, wm_result_t *r)
@@ -63,16 +63,70 @@ static void put_u16(uint8_t *p, uint16_t v)
     p[1] = (uint8_t)v;
 }
 
-void wm_pack(uint8_t out[WM_PAYLOAD_BYTES], uint16_t battery_mv,
-             const wm_result_t r[WM_SENSOR_COUNT], int16_t temperature_centi_c)
+/* The vendor DS18B20 driver returns 3276.7 as its failure sentinel and clamps
+ * to -55..125 on success, so a range test rejects both the sentinel and NaN. */
+int32_t wm_ds18b20_to_centi_c(float celsius)
+{
+    float scaled;
+    if (!(celsius >= -55.0f) || !(celsius <= 125.0f))
+        return WM_UNKNOWN_TEMP_CENTI_C;
+    scaled = celsius * 100.0f + (celsius >= 0.0f ? 0.5f : -0.5f);
+    return (int32_t)scaled;
+}
+
+/* ST RM0376 / DS10689 factory calibration: TS_CAL1 at 30 C and TS_CAL2 at
+ * 130 C, both taken at VDDA = 3.0 V, so the raw count is scaled to 3.0 V
+ * first. Integer arithmetic throughout; the widest intermediate is about
+ * 4.1e7, well inside int32. */
+int32_t wm_die_to_centi_c(uint16_t ts_data, uint16_t vrefint_data,
+                          uint16_t vrefint_cal, uint16_t ts_cal1, uint16_t ts_cal2)
+{
+    int32_t vdda_mv, ts_scaled, centi;
+    if (vrefint_data == 0u || ts_cal2 == ts_cal1)
+        return WM_UNKNOWN_TEMP_CENTI_C;
+    vdda_mv = (3000L * (int32_t)vrefint_cal) / (int32_t)vrefint_data;
+    ts_scaled = ((int32_t)ts_data * vdda_mv) / 3000L;
+    centi = ((ts_scaled - (int32_t)ts_cal1) * 100L * 100L)
+            / ((int32_t)ts_cal2 - (int32_t)ts_cal1) + 3000L;
+    if (centi < -5500L || centi > 15000L)
+        return WM_UNKNOWN_TEMP_CENTI_C;
+    return centi;
+}
+
+void wm_select_temperature(wm_temperature_t *t, int32_t probe_centi_c,
+                           int32_t die_centi_c, int probe_attempted)
+{
+    t->status = 0u;
+    if (die_centi_c == WM_UNKNOWN_TEMP_CENTI_C) {
+        t->die_centi_c = WM_UNKNOWN_TEMP_CENTI_C;
+        t->status |= WM_STATUS_DIE_INVALID;
+    } else {
+        t->die_centi_c = (int16_t)die_centi_c;
+    }
+    if (probe_centi_c != WM_UNKNOWN_TEMP_CENTI_C) {
+        t->soil_centi_c = (int16_t)probe_centi_c;
+        t->status |= WM_STATUS_SOURCE_PROBE;
+        return;
+    }
+    if (probe_attempted)
+        t->status |= WM_STATUS_PROBE_FAILED;
+    t->soil_centi_c = (int16_t)WM_DEFAULT_TEMP_CENTI_C;
+    t->status |= (WM_DEFAULT_TEMP_CENTI_C == WM_UNKNOWN_TEMP_CENTI_C)
+                 ? WM_STATUS_SOURCE_UNKNOWN : WM_STATUS_SOURCE_CONSTANT;
+}
+
+void wm_pack(uint8_t out[WM_PAYLOAD_BYTES], uint16_t supply_mv,
+             const wm_result_t r[WM_SENSOR_COUNT], const wm_temperature_t *t)
 {
     unsigned i;
     out[0] = WM_PROTOCOL;
     out[1] = WM_PROFILE;
-    put_u16(out + 2, battery_mv);
-    put_u16(out + 4, (uint16_t)temperature_centi_c);
+    put_u16(out + 2, supply_mv);
+    put_u16(out + 4, (uint16_t)t->soil_centi_c);
+    put_u16(out + 6, (uint16_t)t->die_centi_c);
+    out[8] = t->status;
     for (i = 0; i < WM_SENSOR_COUNT; ++i) {
-        uint8_t *p = out + 6u + 9u * i;
+        uint8_t *p = out + 9u + 9u * i;
         p[0] = r[i].flags;
         put_u16(p + 1, r[i].early[0]);
         put_u16(p + 3, r[i].late[0]);

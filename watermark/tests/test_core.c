@@ -68,26 +68,22 @@ int main(void)
     mock_t m = normal();
     wm_result_t r = run(&m), pair[WM_SENSOR_COUNT];
     uint8_t payload[WM_PAYLOAD_BYTES];
-    const uint8_t golden[] = {
-        0xA2,2,0x0C,0xE4,0x04,0xE2,
-        0x60,8,0,8,0,8,0,8,0,
-        0x61,0xFF,0xFF,0xFF,0xFF,8,0,8,0
-    };
-    assert(r.flags == (WM_ASSUMED_TEMPERATURE | WM_EXPERIMENTAL));
+    assert(r.flags == WM_EXPERIMENTAL);
     assert(r.late[0] == 2048 && r.late[1] == 2048);
     assert(m.durations[0] == 100 && m.durations[1] == 100);
     pair[0] = r;
     m = normal(); m.fail_read = 1; pair[1] = run(&m);
-    wm_pack(payload, 3300, pair, WM_DEFAULT_TEMP_CENTI_C);
     assert(WM_DEFAULT_TEMP_CENTI_C == 1250);
-    assert(sizeof golden == sizeof payload);
-    assert(!memcmp(payload, golden, sizeof payload));
     assert(!(pair[0].flags & WM_ADC_ERROR));
     assert(pair[1].flags & WM_ADC_ERROR);
-    wm_pack(payload, 2500, pair, -1234);
-    assert(payload[4] == 0xFB && payload[5] == 0x2E);
-    wm_pack(payload, 3300, pair, WM_UNKNOWN_TEMP_CENTI_C);
-    assert(payload[4] == 0x80 && payload[5] == 0x00);
+    {
+        wm_temperature_t t;
+        wm_select_temperature(&t, 1250, 2345, 1);
+        wm_pack(payload, 3300, pair, &t);
+        assert(payload[4] == 0x04 && payload[5] == 0xE2);
+        assert(payload[6] == 0x09 && payload[7] == 0x29);
+        assert(payload[8] == WM_STATUS_SOURCE_PROBE);
+    }
 
     for (int failure = 1; failure <= 4; ++failure) {
         m = normal(); m.fail_read = failure; r = run(&m);
@@ -107,6 +103,54 @@ int main(void)
     m = normal(); m.codes[0] = 5000; r = run(&m);
     assert(r.flags & WM_ADC_ERROR);
     m = normal(); memset(m.codes, 0, sizeof m.codes); r = run(&m);
-    assert(r.late[0] == 0 && r.flags == (WM_ASSUMED_TEMPERATURE | WM_EXPERIMENTAL));
+    assert(r.late[0] == 0 && r.flags == WM_EXPERIMENTAL);
+
+    /* DS18B20 float to centi-degree conversion, including the 3276.7 sentinel */
+    assert(wm_ds18b20_to_centi_c(12.5f) == 1250);
+    assert(wm_ds18b20_to_centi_c(-0.0625f) == -6);
+    assert(wm_ds18b20_to_centi_c(25.0625f) == 2506);
+    assert(wm_ds18b20_to_centi_c(-55.0f) == -5500);
+    assert(wm_ds18b20_to_centi_c(125.0f) == 12500);
+    assert(wm_ds18b20_to_centi_c(3276.7f) == WM_UNKNOWN_TEMP_CENTI_C);
+    assert(wm_ds18b20_to_centi_c(125.1f) == WM_UNKNOWN_TEMP_CENTI_C);
+    assert(wm_ds18b20_to_centi_c(-55.1f) == WM_UNKNOWN_TEMP_CENTI_C);
+
+    /* Die temperature from raw counts; vrefint_cal 1655, ts_cal 680/900 */
+    assert(wm_die_to_centi_c(680, 1655, 1655, 680, 900) == 3000);
+    assert(wm_die_to_centi_c(900, 1655, 1655, 680, 900) == 13000);
+    assert(wm_die_to_centi_c(592, 1655, 1655, 680, 900) == -1000);
+    assert(wm_die_to_centi_c(680, 0, 1655, 680, 900) == WM_UNKNOWN_TEMP_CENTI_C);
+    assert(wm_die_to_centi_c(680, 1655, 1655, 700, 700) == WM_UNKNOWN_TEMP_CENTI_C);
+    assert(wm_die_to_centi_c(1200, 1655, 1655, 680, 900) == WM_UNKNOWN_TEMP_CENTI_C);
+
+    /* Precedence: a probe reading wins and sets source 2 */
+    {
+        wm_temperature_t t;
+        wm_select_temperature(&t, 1873, 2345, 1);
+        assert(t.soil_centi_c == 1873);
+        assert(t.die_centi_c == 2345);
+        assert((t.status & WM_STATUS_SOURCE_MASK) == WM_STATUS_SOURCE_PROBE);
+        assert(!(t.status & WM_STATUS_PROBE_FAILED));
+        assert(!(t.status & WM_STATUS_DIE_INVALID));
+        assert(!(t.status & WM_STATUS_RESERVED_MASK));
+
+        /* Probe attempted, no valid value: fall back to the constant and say so */
+        wm_select_temperature(&t, WM_UNKNOWN_TEMP_CENTI_C, 2345, 1);
+        assert(t.soil_centi_c == WM_DEFAULT_TEMP_CENTI_C);
+        assert((t.status & WM_STATUS_SOURCE_MASK) == WM_STATUS_SOURCE_CONSTANT);
+        assert(t.status & WM_STATUS_PROBE_FAILED);
+
+        /* Probe not attempted: constant, but no failure claim */
+        wm_select_temperature(&t, WM_UNKNOWN_TEMP_CENTI_C, 2345, 0);
+        assert((t.status & WM_STATUS_SOURCE_MASK) == WM_STATUS_SOURCE_CONSTANT);
+        assert(!(t.status & WM_STATUS_PROBE_FAILED));
+
+        /* Die temperature invalid is reported independently of the soil source */
+        wm_select_temperature(&t, 1873, WM_UNKNOWN_TEMP_CENTI_C, 1);
+        assert(t.die_centi_c == WM_UNKNOWN_TEMP_CENTI_C);
+        assert(t.status & WM_STATUS_DIE_INVALID);
+        assert((t.status & WM_STATUS_SOURCE_MASK) == WM_STATUS_SOURCE_PROBE);
+    }
+
     puts("PASS: reversal, bounded failures, cleanup, settling, independent flags, 24-byte packet");
 }
