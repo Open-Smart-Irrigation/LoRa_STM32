@@ -7,6 +7,7 @@ import subprocess
 
 PIN = 'b87de798f7b224888cf01b03631ba40cd691e193'
 APP = Path('STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)')
+IWDG_DIR = Path('STM32CubeExpansion_LRWAN/Drivers/BSP/Components/iwdg')
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('checkout', type=Path)
 args = parser.parse_args()
@@ -19,12 +20,15 @@ if git('status', '--porcelain'):
     raise SystemExit('Checkout must be clean; use a fresh clone for this prototype.')
 
 changes = {}
-def edit(relative, old, new):
-    p = root / APP / relative
+def edit_at(p, relative, old, new):
     s = changes.get(p, p.read_bytes().decode('latin1'))
     if s.count(old) != 1:
         raise SystemExit('Expected exactly one integration anchor: ' + str(relative))
     changes[p] = s.replace(old, new)
+def edit(relative, old, new):
+    edit_at(root / APP / relative, relative, old, new)
+def edit_root(relative, old, new):
+    edit_at(root / relative, relative, old, new)
 
 for name in ['main.c', 'bsp.c']:
     edit('src/' + name, '#include "hw.h"',
@@ -108,6 +112,58 @@ edit('src/stm32l0xx_hw.c', 'hadc.Init.LowPowerFrequencyMode = ENABLE;', '''/* ST
     hadc.Init.LowPowerFrequencyMode =
         (HAL_RCC_GetPCLK1Freq() / 4U < 3500000U) ? ENABLE : DISABLE;''')
 
+# Bounded LSI-capture watchdog wait (matches this branch's commit 89b0308,
+# cherry-picked from 1ee0970 on feature/chameleon-v1.7-switched-5v-soft-i2c).
+# Clean upstream's GetLSIFrequency() spins unbounded on
+# `while(uwCaptureNumber != 2){}` waiting for a TIM21 capture interrupt; if
+# that interrupt never fires, the node hangs before iwdg_init() ever arms the
+# independent watchdog. This package targets exactly one pinned upstream
+# commit, so the fix applies to that commit's iwdg.c/iwdg.h directly, not to
+# either OSI branch's copy.
+edit_root(IWDG_DIR / 'iwdg.c', '''#include "hw.h"
+#include "iwdg.h"
+
+
+/* Private typedef -----------------------------------------------------------*/
+/* Private define ------------------------------------------------------------*/
+
+/* Private macro -------------------------------------------------------------*/
+/* Private variables ---------------------------------------------------------*/
+/* Private function prototypes -----------------------------------------------*/
+/* Exported functions ---------------------------------------------------------*/''', '''#include "hw.h"
+#include "iwdg.h"
+#include "timeServer.h"
+
+
+/* Private typedef -----------------------------------------------------------*/
+/* Private define ------------------------------------------------------------*/
+#define LSI_FALLBACK_HZ          37000U
+#define LSI_CAPTURE_TIMEOUT_MS   100U
+
+/* Private macro -------------------------------------------------------------*/
+/* Private variables ---------------------------------------------------------*/
+/* Private function prototypes -----------------------------------------------*/
+static uint32_t GetLSIFrequency(void);
+/* Exported functions ---------------------------------------------------------*/''')
+edit_root(IWDG_DIR / 'iwdg.c', '''  /* Wait until the TIM21 get 2 LSI edges */
+  while(uwCaptureNumber != 2)
+  {
+  }''', '''  /* Wait until the TIM21 get 2 LSI edges */
+  uint32_t captureStart = TimerGetCurrentTime();
+  while(uwCaptureNumber != 2U)
+  {
+    if(TimerGetElapsedTime(captureStart) >= LSI_CAPTURE_TIMEOUT_MS)
+    {
+      HAL_TIM_IC_Stop_IT(&Input_Handle, TIM_CHANNEL_1);
+      HAL_TIM_IC_DeInit(&Input_Handle);
+      uwCaptureNumber = 0U;
+      return LSI_FALLBACK_HZ;
+    }
+  }''')
+# The definition above is already `static`; drop the stale non-static
+# extern declaration from the header so the two agree, as 89b0308 did.
+edit_root(IWDG_DIR / 'iwdg.h', 'uint32_t GetLSIFrequency(void);\n', '')
+
 project = 'MDK-ARM/STM32L072CZ-Nucleo/Lora.uvprojx'
 edit(project, 'USE_SHT,REGION_EU868</Define>', 'USE_SHT,REGION_EU868,USE_WATERMARK</Define>')
 # Find the application group by its main.c file, preserving the original XML.
@@ -131,4 +187,5 @@ print('EU868 selected. Pins: probe 1 PA0/PB12; probe 2 PA1/PB13. Stock console r
 print('FPort 11, profile 3. Soil temperature: measured DS18B20 (slot 1), falling back to the')
 print('Reckenholz 20 cm default (12.5 C) if the probe read fails. Decoder withholds tension')
 print('until bench validation/calibration.')
+print('Bounded LSI-capture watchdog wait applied to iwdg.c/iwdg.h (matches branch commit 89b0308).')
 print('Source prototype only: full link, ADC input-mode behavior and hardware validation remain pending.')
