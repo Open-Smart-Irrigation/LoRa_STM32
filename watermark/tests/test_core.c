@@ -185,6 +185,17 @@ int main(void)
     assert((unsigned)(m.durations[0] - m.durations[1]) > WM_PHASE_TOLERANCE_US);
     assert(r.flags & WM_CHARGE_IMBALANCE);
 
+    /* Forward-only timer fault. This is the test that isolates the mirroring
+     * from the flag bookkeeping: an implementation that computed the difference
+     * and raised the flag but still drove the reverse for a full WM_PHASE_US
+     * would produce durations (82, 100) here and fail, while passing every
+     * other case in this file. */
+    m = normal(); m.fail_wait_at = 100; m.fail_wait_dir = 1; r = run(&m);
+    assert(r.flags & WM_TIMING_ERROR);
+    assert(m.durations[0] == m.durations[1]);
+    assert(!(r.flags & WM_CHARGE_IMBALANCE));
+    assert(r.late[1] == WM_INVALID_ADC); /* reverse took no samples */
+
     /* An ADC failure truncates nothing: both phases still run their full
      * length, so this is an error without an imbalance. */
     m = normal(); m.fail_read = 3; r = run(&m);
