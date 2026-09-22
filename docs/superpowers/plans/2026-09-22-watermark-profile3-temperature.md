@@ -178,6 +178,14 @@ Append to `watermark/tests/test_core.c`, inside `main()`, before the final `puts
     assert(wm_die_to_centi_c(680, 0, 1655, 680, 900) == WM_UNKNOWN_TEMP_CENTI_C);
     assert(wm_die_to_centi_c(680, 1655, 1655, 700, 700) == WM_UNKNOWN_TEMP_CENTI_C);
     assert(wm_die_to_centi_c(1200, 1655, 1655, 680, 900) == WM_UNKNOWN_TEMP_CENTI_C);
+    /* Raw registers out of their physical envelope must be rejected before
+     * they reach a multiply, not silently converted. */
+    assert(wm_die_to_centi_c(680, 1, 1655, 680, 900) == WM_UNKNOWN_TEMP_CENTI_C);
+    assert(wm_die_to_centi_c(680, 65535, 1655, 680, 900) == WM_UNKNOWN_TEMP_CENTI_C);
+    assert(wm_die_to_centi_c(5000, 1655, 1655, 680, 900) == WM_UNKNOWN_TEMP_CENTI_C);
+    /* A real supply of 2.61 V still converts, and moves the right way: the
+     * same raw code as TS_CAL1 at a lower VDDA means a lower true temperature. */
+    assert(wm_die_to_centi_c(680, 1900, 1655, 680, 900) == -1000);
 
     /* Precedence: a probe reading wins and sets source 2 */
     {
@@ -286,15 +294,20 @@ int32_t wm_ds18b20_to_centi_c(float celsius)
 
 /* ST RM0376 / DS10689 factory calibration: TS_CAL1 at 30 C and TS_CAL2 at
  * 130 C, both taken at VDDA = 3.0 V, so the raw count is scaled to 3.0 V
- * first. Integer arithmetic throughout; the widest intermediate is about
- * 4.1e7, well inside int32. */
+ * first. Both inputs are raw ADC registers, so both are range-checked before
+ * they reach a multiply: a glitched vrefint_data of 1 would otherwise give
+ * vdda_mv near 2e8 and overflow the product. With vdda_mv bounded to the
+ * STM32L0 supply range and ts_data to 12 bits, the widest intermediate is
+ * about 1.5e7. */
 int32_t wm_die_to_centi_c(uint16_t ts_data, uint16_t vrefint_data,
                           uint16_t vrefint_cal, uint16_t ts_cal1, uint16_t ts_cal2)
 {
     int32_t vdda_mv, ts_scaled, centi;
-    if (vrefint_data == 0u || ts_cal2 == ts_cal1)
+    if (vrefint_data == 0u || ts_cal2 == ts_cal1 || ts_data > 4095u)
         return WM_UNKNOWN_TEMP_CENTI_C;
     vdda_mv = (3000L * (int32_t)vrefint_cal) / (int32_t)vrefint_data;
+    if (vdda_mv < 1600L || vdda_mv > 3700L)
+        return WM_UNKNOWN_TEMP_CENTI_C;
     ts_scaled = ((int32_t)ts_data * vdda_mv) / 3000L;
     centi = ((ts_scaled - (int32_t)ts_cal1) * 100L * 100L)
             / ((int32_t)ts_cal2 - (int32_t)ts_cal1) + 3000L;
