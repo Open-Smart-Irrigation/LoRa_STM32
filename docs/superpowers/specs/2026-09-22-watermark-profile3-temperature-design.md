@@ -48,10 +48,12 @@ vendor sources untouched holds), but it does **not** reliably reject either of i
 failure artefacts, contrary to what this document originally claimed here. It retries three
 times and returns a `3276.7` sentinel on failure, but:
 
-- it only rejects **two consecutive** 85.0 °C readings (the power-on reset value, the classic
-  symptom of a conversion that never completed or of insufficient bus power); a single 85.0
-  sample exits the retry loop with its internal `read_status` still 0 and is returned as a
-  valid reading.
+- it handles a single 85.0 °C reading (the power-on reset value, the classic symptom of a
+  conversion that never completed or of insufficient bus power) correctly, by retrying. It is
+  the **second consecutive** 85.0 °C reading that it accepts: its `flag_ftem` reaches 2, the
+  break it takes on that path skips the `read_status = 1` assignment, and `read_status` is left
+  at the 0 that loop iteration's own top just reset it to, so 85.0 is returned as a valid
+  reading.
 - its scratchpad CRC check is not a safety property against a marginal or floating bus: the
   CRC is Dallas CRC-8 seeded at 0, so an all-zero scratchpad self-validates (CRC of eight zero
   bytes is 0x00) and 0.00 °C is returned as a valid reading.

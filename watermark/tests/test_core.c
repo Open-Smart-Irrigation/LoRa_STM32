@@ -146,10 +146,11 @@ int main(void)
     assert(wm_ds18b20_to_centi_c(125.1f) == WM_UNKNOWN_TEMP_CENTI_C);
     assert(wm_ds18b20_to_centi_c(-55.1f) == WM_UNKNOWN_TEMP_CENTI_C);
 
-    /* C1: the vendor driver can hand back 85.0 (power-on artefact, only
-     * rejected on a *second consecutive* occurrence) or 0.0 (an all-zero
-     * scratchpad, which self-validates under the driver's own CRC) as if
-     * either were a real reading. Both must be rejected here instead.
+    /* C1: the vendor driver can hand back 85.0 (power-on artefact; a single
+     * occurrence is retried correctly, but the driver accepts a SECOND
+     * consecutive occurrence as valid) or 0.0 (an all-zero scratchpad, which
+     * self-validates under the driver's own CRC) as if either were a real
+     * reading. Both must be rejected here instead.
      * The adjacent values (one LSB of 0.0625 either side) must still be
      * accepted, so this is an exact-value rejection, not a band around it;
      * each assertion below would fail if the 85.0/0.0 guard were removed,
