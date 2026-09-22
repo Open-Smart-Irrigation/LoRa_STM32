@@ -1433,9 +1433,16 @@ Changes required:
 
 - [ ] **Step 2: Rewrite `README-watermark.md`**
 
-Same substance, shorter. Update the check block to include the iwdg guard test and the 9-unit
+Same substance, shorter. Update the check block to include the iwdg guard test and the 10-unit
 ARM check. Update the statement about what is and is not included: still no linked image, still
 no hardware validation.
+
+State plainly, in the build section rather than a footnote, that the portable package under
+`watermark/` targets clean upstream and therefore does **not** carry this branch's bounded-LSI
+watchdog fix. `GetLSIFrequency()` on stock upstream spins on `while(uwCaptureNumber != 2){}`
+with no timeout, so a node whose LSI capture never completes hangs before the independent
+watchdog can reset it. Anyone integrating from the package instead of building this branch must
+apply that fix separately. Name the commit on this branch that carries it.
 
 - [ ] **Step 3: Rewrite the two validation records**
 
