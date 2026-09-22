@@ -1,5 +1,5 @@
 diff --git a/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/MDK-ARM/STM32L072CZ-Nucleo/Lora.uvprojx b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/MDK-ARM/STM32L072CZ-Nucleo/Lora.uvprojx
-index b4c8892..0c478f6 100644
+index b4c8892..5f5f598 100644
 --- a/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/MDK-ARM/STM32L072CZ-Nucleo/Lora.uvprojx
 +++ b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/MDK-ARM/STM32L072CZ-Nucleo/Lora.uvprojx
 @@ -336,7 +336,7 @@
@@ -11,7 +11,7 @@ index b4c8892..0c478f6 100644
                <Undefine></Undefine>
                <IncludePath>..\..\inc;..\..\..\..\..\..\..\Drivers\BSP\STM32L0xx_Nucleo;..\..\..\..\..\..\..\Drivers\STM32L0xx_HAL_Driver\Inc;..\..\..\..\..\..\..\Drivers\CMSIS\Device\ST\STM32L0xx\Include;..\..\..\..\..\..\..\Drivers\CMSIS\Include;..\..\..\..\..\..\..\Middlewares\Third_Party\Lora\Crypto;..\..\..\..\..\..\..\Middlewares\Third_Party\Lora\Mac;..\..\..\..\..\..\..\Middlewares\Third_Party\Lora\Phy;..\..\..\..\..\..\..\Middlewares\Third_Party\Lora\Utilities;..\..\..\..\..\..\..\Middlewares\Third_Party\Lora\Core;..\..\..\..\..\..\..\Drivers\BSP\Components\Common;..\..\..\..\..\..\..\Drivers\BSP\Components\sx1276;..\..\..\..\..\..\..\Drivers\BSP\sx1276mb1las;..\..\..\..\..\..\..\Drivers\BSP\Components\flash_eraseprogram;..\..\..\..\..\..\..\Drivers\BSP\Components\ds18b20;..\..\..\..\..\..\..\Drivers\BSP\Components\gpio_exti;..\..\..\..\..\..\..\Drivers\BSP\Components\oil_float;..\..\..\..\..\..\..\Drivers\BSP\Components\sht20;..\..\..\..\..\..\..\Drivers\BSP\Components\pwr_out;..\..\..\..\..\..\..\Drivers\BSP\Components\sht31;..\..\..\..\..\..\..\Drivers\BSP\Components\ult;..\..\..\..\..\..\..\Drivers\BSP\Components\lidar_lite_v3hp;..\..\..\..\..\..\..\Drivers\BSP\Components\weight;..\..\..\..\..\..\..\Drivers\BSP\Components\iwdg;..\..\..\..\..\..\..\Drivers\BSP\Components\bh1750;..\..\..\..\..\..\..\Drivers\BSP\Components\tfsensor</IncludePath>
              </VariousControls>
-@@ -612,6 +612,10 @@
+@@ -612,6 +612,12 @@
          <Group>
            <GroupName>Projects/End_Node</GroupName>
            <Files>
@@ -19,32 +19,34 @@ index b4c8892..0c478f6 100644
 +
 +            <File><FileName>wm_stm32.c</FileName><FileType>1</FileType><FilePath>..\..\src\wm_stm32.c</FilePath></File>
 +
++            <File><FileName>wm_temp.c</FileName><FileType>1</FileType><FilePath>..\..\src\wm_temp.c</FilePath></File>
++
              <File>
                <FileName>bsp.c</FileName>
                <FileType>1</FileType>
 diff --git a/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/inc/wm_core.h b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/inc/wm_core.h
 new file mode 100644
-index 0000000..2fb8e17
+index 0000000..a39f8f3
 --- /dev/null
 +++ b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/inc/wm_core.h
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,75 @@
 +#ifndef WM_CORE_H
 +#define WM_CORE_H
 +#include <stdint.h>
 +
 +/* Experimental two-probe profile: PA0/PB12 and PA1/PB13. */
-+#define WM_PORT 10u
++#define WM_PORT 11u
 +#define WM_SENSOR_COUNT 2u
-+#define WM_PAYLOAD_BYTES 24u
++#define WM_PAYLOAD_BYTES 27u
 +#define WM_PROTOCOL 0xA2u
-+#define WM_PROFILE 2u
++#define WM_PROFILE 3u
 +#define WM_INVALID_ADC 0xFFFFu
 +#define WM_ADC_ERROR 0x01u
 +#define WM_TIMING_ERROR 0x02u
 +#define WM_UNSETTLED 0x04u
 +#define WM_SETUP_ERROR 0x08u
++#define WM_CHARGE_IMBALANCE 0x10u
 +#define WM_EXPERIMENTAL 0x20u
-+#define WM_ASSUMED_TEMPERATURE 0x40u
 +#define WM_UNKNOWN_TEMP_CENTI_C (-32768)
 +/* Reckenholz 20 cm, 2016-2025 daily mean rounded to 0.1 C. Not measured here. */
 +#ifndef WM_DEFAULT_TEMP_CENTI_C
@@ -55,6 +57,24 @@ index 0000000..2fb8e17
 +#error "Soil temperature must be unknown or between 0 and 5000 centi-degrees C"
 +#endif
 +#define WM_PHASE_US 100u
++
++#define WM_PHASE_TOLERANCE_US 5u
++
++/* Frame status byte. Temperature provenance is a property of the frame, not of
++ * a probe, so it lives here rather than in the per-probe flags. */
++#define WM_STATUS_SOURCE_MASK     0x03u
++#define WM_STATUS_SOURCE_UNKNOWN  0x00u
++#define WM_STATUS_SOURCE_CONSTANT 0x01u
++#define WM_STATUS_SOURCE_PROBE    0x02u
++#define WM_STATUS_PROBE_FAILED    0x04u
++#define WM_STATUS_DIE_INVALID     0x08u
++#define WM_STATUS_RESERVED_MASK   0xF0u
++
++typedef struct {
++    int16_t soil_centi_c;   /* value the tension equations consume */
++    int16_t die_centi_c;    /* MCU die; never soil temperature */
++    uint8_t status;
++} wm_temperature_t;
 +
 +typedef struct {
 +    uint16_t early[2];
@@ -77,8 +97,13 @@ index 0000000..2fb8e17
 +
 +void wm_result_init(wm_result_t *r);
 +void wm_acquire(const wm_io_t *io, wm_result_t *r);
-+void wm_pack(uint8_t out[WM_PAYLOAD_BYTES], uint16_t battery_mv,
-+             const wm_result_t r[WM_SENSOR_COUNT], int16_t temperature_centi_c);
++int32_t wm_ds18b20_to_centi_c(float celsius);
++int32_t wm_die_to_centi_c(uint16_t ts_data, uint16_t vrefint_data,
++                          uint16_t vrefint_cal, uint16_t ts_cal1, uint16_t ts_cal2);
++void wm_select_temperature(wm_temperature_t *t, int32_t probe_centi_c,
++                           int32_t die_centi_c, int probe_attempted);
++void wm_pack(uint8_t out[WM_PAYLOAD_BYTES], uint16_t supply_mv,
++             const wm_result_t r[WM_SENSOR_COUNT], const wm_temperature_t *t);
 +#endif
 diff --git a/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/inc/wm_stm32.h b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/inc/wm_stm32.h
 new file mode 100644
@@ -98,21 +123,52 @@ index 0000000..d151317
 +/* Implemented beside Dragino's private ADC handle by the integration patch. */
 +void HW_WatermarkRead(wm_result_t result[WM_SENSOR_COUNT]);
 +#endif
+diff --git a/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/inc/wm_temp.h b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/inc/wm_temp.h
+new file mode 100644
+index 0000000..3c75de5
+--- /dev/null
++++ b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/inc/wm_temp.h
+@@ -0,0 +1,24 @@
++#ifndef WM_TEMP_H
++#define WM_TEMP_H
++#include "wm_core.h"
++
++/* Slot 1 = PB3, slot 2 = PA9, slot 3 = PA10 (stm32l0xx_hw_conf.h). None of the
++ * three collide with the WATERMARK pins PA0, PA1, PB12, PB13.
++ *
++ * This range must stay 1..3: ds18b20.c's DS18B20_ReadBit() dispatches on num
++ * with if/else-if 1/2/3 and no final else, so any other slot falls through
++ * with its local `dat` byte unset and returns it anyway. That is not a build
++ * failure or a runtime error, it is a fabricated temperature that can land
++ * inside a plausible range and be accepted as a real reading. */
++#ifndef WM_DS18B20_SLOT
++#define WM_DS18B20_SLOT 1u
++#endif
++#if WM_DS18B20_SLOT < 1u || WM_DS18B20_SLOT > 3u
++#error "WM_DS18B20_SLOT must be 1, 2 or 3: DS18B20_ReadBit (ds18b20.c) has no branch for other slots and returns an uninitialised byte as a fabricated temperature instead of failing"
++#endif
++
++/* Reads the DS18B20 and the MCU die sensor, then applies the precedence rule.
++ * Must run with interrupts enabled: the vendor DS18B20 driver blocks on
++ * HAL_Delay for about 770 ms per attempt. */
++void WM_ReadTemperature(wm_temperature_t *t);
++#endif
 diff --git a/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/bsp.c b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/bsp.c
-index da6bd83..873d31f 100644
+index da6bd83..35d21d8 100644
 --- a/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/bsp.c
 +++ b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/bsp.c
-@@ -48,6 +48,9 @@
+@@ -48,6 +48,10 @@
  #include <string.h>
  #include <stdlib.h>
  #include "hw.h"
 +#ifdef USE_WATERMARK
 +#include "wm_stm32.h"
++#include "wm_temp.h"
 +#endif
  #include "timeServer.h"
  #include "bsp.h"
  #include "delay.h"
-@@ -103,7 +106,26 @@ extern uint16_t power_time;
+@@ -103,7 +107,30 @@ extern uint16_t power_time;
  extern uint32_t COUNT,COUNT2;
  
  void BSP_sensor_Read( sensor_t *sensor_data, uint8_t message)
@@ -121,15 +177,19 @@ index da6bd83..873d31f 100644
 +#ifdef USE_WATERMARK
 +  {
 +    wm_result_t wm[WM_SENSOR_COUNT];
++    wm_temperature_t wmt;
 +    unsigned i;
 +    memset(sensor_data, 0, sizeof(*sensor_data));
 +    HW_GetBatteryLevel();
++    WM_ReadTemperature(&wmt);
 +    HW_WatermarkRead(wm);
 +    if (message) {
-+      PPRINTF("WATERMARK experimental; estimated soil temperature x100 C: %d\r\n",
-+              (int)WM_DEFAULT_TEMP_CENTI_C);
++      PPRINTF("WATERMARK soil x100 C:%d source:%u die x100 C:%d status:0x%02X\r\n",
++              (int)wmt.soil_centi_c,
++              (unsigned)(wmt.status & WM_STATUS_SOURCE_MASK),
++              (int)wmt.die_centi_c, (unsigned)wmt.status);
 +      for (i = 0; i < WM_SENSOR_COUNT; ++i)
-+        PPRINTF("WM%u flags=%u forward=%u,%u reverse=%u,%u\r\n",
++        PPRINTF("WM%u flags=0x%02X forward=%u,%u reverse=%u,%u\r\n",
 +          i + 1u, (unsigned)wm[i].flags,
 +          (unsigned)wm[i].early[0], (unsigned)wm[i].late[0],
 +          (unsigned)wm[i].early[1], (unsigned)wm[i].late[1]);
@@ -140,7 +200,7 @@ index da6bd83..873d31f 100644
   	#if defined(LoRa_Sensor_Node)
  
  	HW_GetBatteryLevel( );	
-@@ -481,6 +503,11 @@ void HAL_I2C_MspDeInit(I2C_HandleTypeDef *hi2c)
+@@ -481,6 +508,11 @@ void HAL_I2C_MspDeInit(I2C_HandleTypeDef *hi2c)
  
  void  BSP_sensor_Init( void  )
  {
@@ -153,29 +213,32 @@ index da6bd83..873d31f 100644
  	
  	 pwr_control_IoInit();		
 diff --git a/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/main.c b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/main.c
-index 40d6b11..38e4e60 100644
+index 40d6b11..1aa3507 100644
 --- a/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/main.c
 +++ b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/main.c
-@@ -46,6 +46,9 @@
+@@ -46,6 +46,10 @@
  
  /* Includes ------------------------------------------------------------------*/
  #include "hw.h"
 +#ifdef USE_WATERMARK
 +#include "wm_stm32.h"
++#include "wm_temp.h"
 +#endif
  #include "flash_eraseprogram.h"
  #include "low_power_manager.h"
  #include "lora.h"
-@@ -546,6 +549,22 @@ static void Send( void )
+@@ -546,6 +550,24 @@ static void Send( void )
      return;
    }
  	
 +#ifdef USE_WATERMARK
 +  {
 +    wm_result_t wm[WM_SENSOR_COUNT];
++    wm_temperature_t wmt;
 +    HW_GetBatteryLevel();
++    WM_ReadTemperature(&wmt);
 +    HW_WatermarkRead(wm);
-+    wm_pack(AppData.Buff, batteryLevel_mV, wm, WM_DEFAULT_TEMP_CENTI_C);
++    wm_pack(AppData.Buff, batteryLevel_mV, wm, &wmt);
 +    AppData.Port = WM_PORT;
 +    AppData.BuffSize = WM_PAYLOAD_BYTES;
 +    payloadlens = WM_PAYLOAD_BYTES;
@@ -190,7 +253,7 @@ index 40d6b11..38e4e60 100644
  	message_flags=0;
  	
 diff --git a/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/stm32l0xx_hw.c b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/stm32l0xx_hw.c
-index 698010e..8c69f4f 100644
+index 698010e..44d9e3c 100644
 --- a/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/stm32l0xx_hw.c
 +++ b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/stm32l0xx_hw.c
 @@ -58,6 +58,9 @@ Maintainer: Miguel Luis and Gregory Cristian
@@ -236,76 +299,91 @@ index 698010e..8c69f4f 100644
    
      hadc.Init.ClockPrescaler        = ADC_CLOCK_SYNC_PCLK_DIV4;
      hadc.Init.LowPowerAutoPowerOff  = DISABLE;
-+    #ifdef USE_WATERMARK
-+    hadc.Init.LowPowerFrequencyMode = DISABLE; /* ADC runs at 8 MHz */
-+#else
-     hadc.Init.LowPowerFrequencyMode = ENABLE;
-+#endif
+-    hadc.Init.LowPowerFrequencyMode = ENABLE;
++    /* ST: low-frequency mode is required below 3.5 MHz ADC clock and must be
++     * off above it. Deriving it from PCLK keeps the stock battery path correct
++     * whatever the clock tree does, instead of assuming 32 MHz. */
++    hadc.Init.LowPowerFrequencyMode =
++        (HAL_RCC_GetPCLK1Freq() / 4U < 3500000U) ? ENABLE : DISABLE;
      hadc.Init.LowPowerAutoWait      = DISABLE;
      
      hadc.Init.Resolution            = ADC_RESOLUTION_12B;
 diff --git a/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/wm_core.c b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/wm_core.c
 new file mode 100644
-index 0000000..99228aa
+index 0000000..fad9406
 --- /dev/null
 +++ b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/wm_core.c
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,159 @@
 +#include "wm_core.h"
 +
 +void wm_result_init(wm_result_t *r)
 +{
 +    r->early[0] = r->early[1] = WM_INVALID_ADC;
 +    r->late[0] = r->late[1] = WM_INVALID_ADC;
-+    r->flags = WM_ASSUMED_TEMPERATURE | WM_EXPERIMENTAL;
++    r->flags = WM_EXPERIMENTAL;
 +}
 +
 +void wm_acquire(const wm_io_t *io, wm_result_t *r)
 +{
 +    unsigned d;
++    uint16_t phase_len[2];
++    unsigned difference;
++    phase_len[0] = phase_len[1] = 0u;
 +    wm_result_init(r);
 +    io->idle(io->ctx);
 +    for (d = 0; d < 2; ++d) {
-+        int ok = 1;
++        /* The reverse phase is driven for exactly as long as the forward one
++         * actually lasted, so a timer fault cannot leave net DC on the probe. */
++        uint16_t limit = (d == 0u) ? (uint16_t)WM_PHASE_US : phase_len[0];
++        int sample = limit >= WM_PHASE_US;
++        int ok = sample;
 +        io->excite(io->ctx, d);
-+        if (!io->wait_until(io->ctx, 20)) {
-+            r->flags |= WM_TIMING_ERROR;
-+            ok = 0;
-+        }
-+        if (ok && (!io->adc(io->ctx, &r->early[d]) || r->early[d] > 4095u)) {
-+            r->flags |= WM_ADC_ERROR;
-+            ok = 0;
-+        }
-+        if (ok && !io->wait_until(io->ctx, 60)) {
-+            r->flags |= WM_TIMING_ERROR;
-+            ok = 0;
-+        }
-+        if (ok && (!io->adc(io->ctx, &r->late[d]) || r->late[d] > 4095u)) {
-+            r->flags |= WM_ADC_ERROR;
-+            ok = 0;
-+        }
-+        if (io->elapsed(io->ctx) >= 95) {
-+            r->flags |= WM_TIMING_ERROR;
-+            ok = 0;
++        if (sample) {
++            if (!io->wait_until(io->ctx, 20)) {
++                r->flags |= WM_TIMING_ERROR;
++                ok = 0;
++            }
++            if (ok && (!io->adc(io->ctx, &r->early[d]) || r->early[d] > 4095u)) {
++                r->flags |= WM_ADC_ERROR;
++                ok = 0;
++            }
++            if (ok && !io->wait_until(io->ctx, 60)) {
++                r->flags |= WM_TIMING_ERROR;
++                ok = 0;
++            }
++            if (ok && (!io->adc(io->ctx, &r->late[d]) || r->late[d] > 4095u)) {
++                r->flags |= WM_ADC_ERROR;
++                ok = 0;
++            }
++            if (io->elapsed(io->ctx) >= 95) {
++                r->flags |= WM_TIMING_ERROR;
++                ok = 0;
++            }
 +        }
 +        /* Even a failed ADC read gets the reverse pulse. Never leave a sink on. */
-+        if (!io->wait_until(io->ctx, WM_PHASE_US)) {
++        if (!io->wait_until(io->ctx, limit)) {
 +            r->flags |= WM_TIMING_ERROR;
 +            ok = 0;
 +        }
++        phase_len[d] = io->elapsed(io->ctx);
 +        io->idle(io->ctx);
 +        if (!ok) {
 +            r->early[d] = r->late[d] = WM_INVALID_ADC;
 +        } else {
 +            unsigned a = r->early[d], b = r->late[d];
-+            unsigned difference = a > b ? a - b : b - a;
++            unsigned diff = a > b ? a - b : b - a;
 +            /* Reverse code is near full-scale when wet. Compare the voltage
 +             * across the sensor in both directions, not the absolute code. */
 +            unsigned signal = d == 0u ? b : 4095u - b;
 +            unsigned tolerance = signal / 50u; /* 2%, at least 6 counts */
 +            if (tolerance < 6u) tolerance = 6u;
-+            if (difference > tolerance) r->flags |= WM_UNSETTLED;
++            if (diff > tolerance) r->flags |= WM_UNSETTLED;
 +        }
 +    }
++    difference = phase_len[0] > phase_len[1]
++                 ? (unsigned)(phase_len[0] - phase_len[1])
++                 : (unsigned)(phase_len[1] - phase_len[0]);
++    if (difference > WM_PHASE_TOLERANCE_US) r->flags |= WM_CHARGE_IMBALANCE;
 +    io->idle(io->ctx);
 +}
 +
@@ -315,16 +393,79 @@ index 0000000..99228aa
 +    p[1] = (uint8_t)v;
 +}
 +
-+void wm_pack(uint8_t out[WM_PAYLOAD_BYTES], uint16_t battery_mv,
-+             const wm_result_t r[WM_SENSOR_COUNT], int16_t temperature_centi_c)
++/* The vendor DS18B20 driver returns 3276.7 as its failure sentinel and clamps
++ * to -55..125 on success, so a range test rejects both the sentinel and NaN. */
++int32_t wm_ds18b20_to_centi_c(float celsius)
++{
++    float scaled;
++    if (!(celsius >= -55.0f) || !(celsius <= 125.0f))
++        return WM_UNKNOWN_TEMP_CENTI_C;
++    scaled = celsius * 100.0f + (celsius >= 0.0f ? 0.5f : -0.5f);
++    return (int32_t)scaled;
++}
++
++/* ST RM0376 / DS10689 factory calibration: TS_CAL1 at 30 C and TS_CAL2 at
++ * 130 C, both taken at VDDA = 3.0 V, so the raw count is scaled to 3.0 V
++ * first. ts_data and vrefint_data/vrefint_cal are raw ADC registers, not
++ * validated by the caller, so they are range-checked here before any
++ * multiply: ts_data is rejected above its 12-bit range, and vdda_mv is
++ * rejected outside the STM32L0's operating envelope (1.6-3.7 V). Without
++ * that second guard, a vrefint_data of 1 with a garbage vrefint_cal near
++ * 65535 would push vdda_mv near 2e8, and ts_data * vdda_mv would overflow
++ * int32 long before the calibration math ran. With both guards in place
++ * the widest intermediate (ts_data * vdda_mv, 4095 * 3700) is about 1.5e7,
++ * well inside int32. */
++int32_t wm_die_to_centi_c(uint16_t ts_data, uint16_t vrefint_data,
++                          uint16_t vrefint_cal, uint16_t ts_cal1, uint16_t ts_cal2)
++{
++    int32_t vdda_mv, ts_scaled, centi;
++    if (vrefint_data == 0u || ts_cal2 == ts_cal1 || ts_data > 4095u)
++        return WM_UNKNOWN_TEMP_CENTI_C;
++    vdda_mv = (3000L * (int32_t)vrefint_cal) / (int32_t)vrefint_data;
++    if (vdda_mv < 1600L || vdda_mv > 3700L)
++        return WM_UNKNOWN_TEMP_CENTI_C;
++    ts_scaled = ((int32_t)ts_data * vdda_mv) / 3000L;
++    centi = ((ts_scaled - (int32_t)ts_cal1) * 100L * 100L)
++            / ((int32_t)ts_cal2 - (int32_t)ts_cal1) + 3000L;
++    if (centi < -5500L || centi > 15000L)
++        return WM_UNKNOWN_TEMP_CENTI_C;
++    return centi;
++}
++
++void wm_select_temperature(wm_temperature_t *t, int32_t probe_centi_c,
++                           int32_t die_centi_c, int probe_attempted)
++{
++    t->status = 0u;
++    if (die_centi_c == WM_UNKNOWN_TEMP_CENTI_C) {
++        t->die_centi_c = WM_UNKNOWN_TEMP_CENTI_C;
++        t->status |= WM_STATUS_DIE_INVALID;
++    } else {
++        t->die_centi_c = (int16_t)die_centi_c;
++    }
++    if (probe_centi_c != WM_UNKNOWN_TEMP_CENTI_C) {
++        t->soil_centi_c = (int16_t)probe_centi_c;
++        t->status |= WM_STATUS_SOURCE_PROBE;
++        return;
++    }
++    if (probe_attempted)
++        t->status |= WM_STATUS_PROBE_FAILED;
++    t->soil_centi_c = (int16_t)WM_DEFAULT_TEMP_CENTI_C;
++    t->status |= (WM_DEFAULT_TEMP_CENTI_C == WM_UNKNOWN_TEMP_CENTI_C)
++                 ? WM_STATUS_SOURCE_UNKNOWN : WM_STATUS_SOURCE_CONSTANT;
++}
++
++void wm_pack(uint8_t out[WM_PAYLOAD_BYTES], uint16_t supply_mv,
++             const wm_result_t r[WM_SENSOR_COUNT], const wm_temperature_t *t)
 +{
 +    unsigned i;
 +    out[0] = WM_PROTOCOL;
 +    out[1] = WM_PROFILE;
-+    put_u16(out + 2, battery_mv);
-+    put_u16(out + 4, (uint16_t)temperature_centi_c);
++    put_u16(out + 2, supply_mv);
++    put_u16(out + 4, (uint16_t)t->soil_centi_c);
++    put_u16(out + 6, (uint16_t)t->die_centi_c);
++    out[8] = t->status;
 +    for (i = 0; i < WM_SENSOR_COUNT; ++i) {
-+        uint8_t *p = out + 6u + 9u * i;
++        uint8_t *p = out + 9u + 9u * i;
 +        p[0] = r[i].flags;
 +        put_u16(p + 1, r[i].early[0]);
 +        put_u16(p + 3, r[i].late[0]);
@@ -334,10 +475,10 @@ index 0000000..99228aa
 +}
 diff --git a/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/wm_stm32.c b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/wm_stm32.c
 new file mode 100644
-index 0000000..83f7863
+index 0000000..1719b19
 --- /dev/null
 +++ b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/wm_stm32.c
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,155 @@
 +#include "wm_stm32.h"
 +
 +/* EXPERIMENTAL: ADC acquisition while PA0/PA1 remain digital inputs permits
@@ -366,14 +507,26 @@ index 0000000..83f7863
 +    GPIOB->PUPDR &= ~WM_B_MASK;
 +}
 +
++static void idle_fenced(void)
++{
++    uint32_t primask = __get_PRIMASK();
++    __disable_irq();
++    idle(0);
++    __set_PRIMASK(primask);
++}
++
 +void WM_InitPins(void)
 +{
++    uint32_t primask;
 +    __HAL_RCC_GPIOA_CLK_ENABLE();
 +    __HAL_RCC_GPIOB_CLK_ENABLE();
++    primask = __get_PRIMASK();
++    __disable_irq();
 +    idle(0);
 +    GPIOB->OTYPER &= ~WM_B_PINS;
 +    GPIOB->OSPEEDR &= ~WM_B_MASK;
 +    GPIOB->BSRR = ((uint32_t)WM_B_PINS << 16);
++    __set_PRIMASK(primask);
 +}
 +
 +static uint16_t elapsed(void *context)
@@ -466,7 +619,7 @@ index 0000000..83f7863
 +setup_error:
 +    result->flags |= WM_SETUP_ERROR;
 +cleanup:
-+    idle(0);
++    idle_fenced();
 +    /* Upstream owns this handle; stop normally so its HAL state stays valid. */
 +    if (HAL_ADC_Stop(hadc) != HAL_OK) result->flags |= WM_ADC_ERROR;
 +    __HAL_RCC_ADC1_CLK_DISABLE();
@@ -479,5 +632,36 @@ index 0000000..83f7863
 +    unsigned sensor;
 +    for (sensor = 0; sensor < WM_SENSOR_COUNT; ++sensor)
 +        read_one(hadc, &result[sensor], sensor);
-+    idle(0);
++    idle_fenced();
++}
+diff --git a/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/wm_temp.c b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/wm_temp.c
+new file mode 100644
+index 0000000..1c19923
+--- /dev/null
++++ b/STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/wm_temp.c
+@@ -0,0 +1,25 @@
++#include "wm_temp.h"
++#include "hw.h"
++#include "ds18b20.h"
++#include "stm32l0xx_ll_adc.h"
++
++/* Die temperature is the board inside an above-ground enclosure. It is never
++ * soil temperature. It is transmitted so the internal pull-up and pull-down
++ * drift, which is what the divider calibration actually depends on, can be
++ * characterised against die temperature and supply on the bench. */
++static int32_t read_die_centi_c(void)
++{
++    uint16_t vrefint = HW_AdcReadChannel(ADC_CHANNEL_VREFINT);
++    uint16_t ts = HW_AdcReadChannel(ADC_CHANNEL_TEMPSENSOR);
++    if (vrefint == 0u || ts == 0u)
++        return WM_UNKNOWN_TEMP_CENTI_C;
++    return wm_die_to_centi_c(ts, vrefint, *VREFINT_CAL_ADDR,
++                             *TEMPSENSOR_CAL1_ADDR, *TEMPSENSOR_CAL2_ADDR);
++}
++
++void WM_ReadTemperature(wm_temperature_t *t)
++{
++    int32_t probe = wm_ds18b20_to_centi_c(DS18B20_GetTemp_SkipRom(WM_DS18B20_SLOT));
++    int32_t die = read_die_centi_c();
++    wm_select_temperature(t, probe, die, 1);
 +}

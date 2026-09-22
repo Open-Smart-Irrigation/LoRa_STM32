@@ -26,16 +26,20 @@ def edit(relative, old, new):
         raise SystemExit('Expected exactly one integration anchor: ' + str(relative))
     changes[p] = s.replace(old, new)
 
-for name in ['main.c', 'bsp.c', 'stm32l0xx_hw.c']:
+for name in ['main.c', 'bsp.c']:
     edit('src/' + name, '#include "hw.h"',
-         '#include "hw.h"\n#ifdef USE_WATERMARK\n#include "wm_stm32.h"\n#endif')
+         '#include "hw.h"\n#ifdef USE_WATERMARK\n#include "wm_stm32.h"\n#include "wm_temp.h"\n#endif')
+edit('src/stm32l0xx_hw.c', '#include "hw.h"',
+     '#include "hw.h"\n#ifdef USE_WATERMARK\n#include "wm_stm32.h"\n#endif')
 
 edit('src/main.c', '\tBSP_sensor_Read( &sensor_data,message_flags );', '''#ifdef USE_WATERMARK
   {
     wm_result_t wm[WM_SENSOR_COUNT];
+    wm_temperature_t wmt;
     HW_GetBatteryLevel();
+    WM_ReadTemperature(&wmt);
     HW_WatermarkRead(wm);
-    wm_pack(AppData.Buff, batteryLevel_mV, wm, WM_DEFAULT_TEMP_CENTI_C);
+    wm_pack(AppData.Buff, batteryLevel_mV, wm, &wmt);
     AppData.Port = WM_PORT;
     AppData.BuffSize = WM_PAYLOAD_BYTES;
     payloadlens = WM_PAYLOAD_BYTES;
@@ -63,15 +67,19 @@ edit('src/bsp.c', 'void BSP_sensor_Read( sensor_t *sensor_data, uint8_t message)
 #ifdef USE_WATERMARK
   {
     wm_result_t wm[WM_SENSOR_COUNT];
+    wm_temperature_t wmt;
     unsigned i;
     memset(sensor_data, 0, sizeof(*sensor_data));
     HW_GetBatteryLevel();
+    WM_ReadTemperature(&wmt);
     HW_WatermarkRead(wm);
     if (message) {
-      PPRINTF("WATERMARK experimental; estimated soil temperature x100 C: %d\\r\\n",
-              (int)WM_DEFAULT_TEMP_CENTI_C);
+      PPRINTF("WATERMARK soil x100 C:%d source:%u die x100 C:%d status:0x%02X\\r\\n",
+              (int)wmt.soil_centi_c,
+              (unsigned)(wmt.status & WM_STATUS_SOURCE_MASK),
+              (int)wmt.die_centi_c, (unsigned)wmt.status);
       for (i = 0; i < WM_SENSOR_COUNT; ++i)
-        PPRINTF("WM%u flags=%u forward=%u,%u reverse=%u,%u\\r\\n",
+        PPRINTF("WM%u flags=0x%02X forward=%u,%u reverse=%u,%u\\r\\n",
           i + 1u, (unsigned)wm[i].flags,
           (unsigned)wm[i].early[0], (unsigned)wm[i].late[0],
           (unsigned)wm[i].early[1], (unsigned)wm[i].late[1]);
@@ -94,11 +102,11 @@ edit('src/stm32l0xx_hw.c', 'else if (batteryLevelmV < VDD_MIN)',
 edit('src/stm32l0xx_hw.c', '(batteryLevelmV - VDD_MIN)*LORAWAN_MAX_BAT) /(VDD_BAT-VDD_MIN) ); ',
      '(batteryLevel_mV - VDD_MIN)*LORAWAN_MAX_BAT) /(VDD_BAT-VDD_MIN) );')
 
-edit('src/stm32l0xx_hw.c', 'hadc.Init.LowPowerFrequencyMode = ENABLE;', '''#ifdef USE_WATERMARK
-    hadc.Init.LowPowerFrequencyMode = DISABLE; /* ADC runs at 8 MHz */
-#else
-    hadc.Init.LowPowerFrequencyMode = ENABLE;
-#endif''')
+edit('src/stm32l0xx_hw.c', 'hadc.Init.LowPowerFrequencyMode = ENABLE;', '''/* ST: low-frequency mode is required below 3.5 MHz ADC clock and must be
+     * off above it. Deriving it from PCLK keeps the stock battery path correct
+     * whatever the clock tree does, instead of assuming 32 MHz. */
+    hadc.Init.LowPowerFrequencyMode =
+        (HAL_RCC_GetPCLK1Freq() / 4U < 3500000U) ? ENABLE : DISABLE;''')
 
 project = 'MDK-ARM/STM32L072CZ-Nucleo/Lora.uvprojx'
 edit(project, 'USE_SHT,REGION_EU868</Define>', 'USE_SHT,REGION_EU868,USE_WATERMARK</Define>')
@@ -108,7 +116,7 @@ s = changes.get(p, p.read_bytes().decode('latin1'))
 main_at = s.index('<FileName>main.c</FileName>')
 files_at = s.rfind('<Files>', 0, main_at) + len('<Files>')
 entries = ''
-for f in ['wm_core.c', 'wm_stm32.c']:
+for f in ['wm_core.c', 'wm_stm32.c', 'wm_temp.c']:
     entries += '\n            <File><FileName>' + f + '</FileName><FileType>1</FileType><FilePath>..\\..\\src\\' + f + '</FilePath></File>\n'
 changes[p] = s[:files_at] + entries + s[files_at:]
 
@@ -120,5 +128,7 @@ for p in (package / 'firmware').iterdir():
     shutil.copy2(p, root / APP / ('inc' if p.suffix == '.h' else 'src') / p.name)
 print('Applied experimental TWO-probe WATERMARK source for the documented v2.3(a) nets.')
 print('EU868 selected. Pins: probe 1 PA0/PB12; probe 2 PA1/PB13. Stock console retained.')
-print('Reckenholz 20 cm default: 12.5 C estimated. Decoder withholds tension until bench validation/calibration.')
+print('FPort 11, profile 3. Soil temperature: measured DS18B20 (slot 1), falling back to the')
+print('Reckenholz 20 cm default (12.5 C) if the probe read fails. Decoder withholds tension')
+print('until bench validation/calibration.')
 print('Source prototype only: full link, ADC input-mode behavior and hardware validation remain pending.')
