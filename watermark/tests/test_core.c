@@ -82,14 +82,38 @@ int main(void)
     m = normal(); m.fail_read = 1; pair[1] = run(&m);
     assert(WM_DEFAULT_TEMP_CENTI_C == 1250);
     assert(!(pair[0].flags & WM_ADC_ERROR));
+    assert(!(pair[0].flags & 0x40u));
     assert(pair[1].flags & WM_ADC_ERROR);
     {
         wm_temperature_t t;
+        const uint8_t golden[] = {
+            0xA2, 0x03,             /* protocol, profile               */
+            0x0C, 0xE4,             /* supply 3300 mV                  */
+            0x04, 0xE2,             /* soil  12.50 C                   */
+            0x09, 0x29,             /* die   23.45 C                   */
+            0x02,                   /* status: source = DS18B20 probe  */
+            0x20, 8,0, 8,0, 8,0, 8,0,          /* probe 1, all 2048    */
+            0x21, 0xFF,0xFF, 0xFF,0xFF, 8,0, 8,0 /* probe 2, fwd failed */
+        };
         wm_select_temperature(&t, 1250, 2345, 1);
         wm_pack(payload, 3300, pair, &t);
+        assert(sizeof golden == sizeof payload);
+        assert(sizeof payload == WM_PAYLOAD_BYTES);
+        assert(WM_PAYLOAD_BYTES == 27u);
+        assert(!memcmp(payload, golden, sizeof payload));
+
+        /* Negative soil temperature and the unknown sentinel round-trip */
+        wm_select_temperature(&t, -1234, WM_UNKNOWN_TEMP_CENTI_C, 1);
+        wm_pack(payload, 2500, pair, &t);
+        assert(payload[4] == 0xFB && payload[5] == 0x2E);
+        assert(payload[6] == 0x80 && payload[7] == 0x00);
+        assert(payload[8] == (WM_STATUS_SOURCE_PROBE | WM_STATUS_DIE_INVALID));
+
+        /* No probe: the constant is packed and the status says so */
+        wm_select_temperature(&t, WM_UNKNOWN_TEMP_CENTI_C, 2345, 1);
+        wm_pack(payload, 3300, pair, &t);
         assert(payload[4] == 0x04 && payload[5] == 0xE2);
-        assert(payload[6] == 0x09 && payload[7] == 0x29);
-        assert(payload[8] == WM_STATUS_SOURCE_PROBE);
+        assert(payload[8] == (WM_STATUS_SOURCE_CONSTANT | WM_STATUS_PROBE_FAILED));
     }
 
     for (int failure = 1; failure <= 4; ++failure) {
@@ -208,5 +232,5 @@ int main(void)
     assert(!(r.flags & WM_CHARGE_IMBALANCE));
     assert(m.durations[0] == 100 && m.durations[1] == 100);
 
-    puts("PASS: reversal, bounded failures, cleanup, settling, independent flags, 24-byte packet");
+    puts("PASS: reversal, bounded failures, charge balance, temperature precedence, 27-byte packet");
 }
