@@ -78,11 +78,36 @@ static void put_u16(uint8_t *p, uint16_t v)
 }
 
 /* The vendor DS18B20 driver returns 3276.7 as its failure sentinel and clamps
- * to -55..125 on success, so a range test rejects both the sentinel and NaN. */
+ * to -55..125 on success, so a range test rejects both the sentinel and NaN.
+ * That range test is not enough by itself: DS18B20_GetTemp_SkipRom
+ * (ds18b20.c) does NOT reliably reject two further failure modes, so this
+ * function does, by rejecting both exact values below.
+ *   - 85.0 C is the DS18B20's power-on reset value, the classic symptom of a
+ *     conversion that never completed or of insufficient bus power. The
+ *     driver's retry loop only fails on a *second consecutive* 85.0 reading
+ *     (its flag_ftem reaches 2); a single 85.0 sample breaks out of the loop
+ *     with read_status still 0 and is returned as though it were real.
+ *   - 0.0 C is what an all-zero scratchpad decodes to, and an all-zero
+ *     scratchpad passes the driver's own CRC check: crcCalc is Dallas CRC-8
+ *     seeded at 0, and the CRC of eight zero bytes is 0x00, which is exactly
+ *     what an all-zero ninth (CRC) byte matches. A marginal or floating
+ *     1-Wire bus can produce exactly this all-zero scratchpad, so the
+ *     driver's CRC check is not a safety property against that failure; it
+ *     only catches corruption that happens not to land on the zero codeword.
+ * Both 85.0 and 0.0 are exactly representable in IEEE-754 float (the driver
+ * computes raw * 0.0625, and 0.0625 is 2^-4), so an exact equality compare
+ * is the correct test here, not a tolerance compare: no rounding can move a
+ * genuine reading onto either value from a neighbouring one. Rejecting them
+ * still leaves a residual risk unaddressed here: a marginal bus could in
+ * principle fabricate some other in-range, non-85/non-0 value. That residual
+ * is not caught by this function; it is covered by the bench acceptance
+ * steps instead. */
 int32_t wm_ds18b20_to_centi_c(float celsius)
 {
     float scaled;
     if (!(celsius >= -55.0f) || !(celsius <= 125.0f))
+        return WM_UNKNOWN_TEMP_CENTI_C;
+    if (celsius == 85.0f || celsius == 0.0f)
         return WM_UNKNOWN_TEMP_CENTI_C;
     scaled = celsius * 100.0f + (celsius >= 0.0f ? 0.5f : -0.5f);
     return (int32_t)scaled;

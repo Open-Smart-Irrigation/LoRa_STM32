@@ -146,6 +146,21 @@ int main(void)
     assert(wm_ds18b20_to_centi_c(125.1f) == WM_UNKNOWN_TEMP_CENTI_C);
     assert(wm_ds18b20_to_centi_c(-55.1f) == WM_UNKNOWN_TEMP_CENTI_C);
 
+    /* C1: the vendor driver can hand back 85.0 (power-on artefact, only
+     * rejected on a *second consecutive* occurrence) or 0.0 (an all-zero
+     * scratchpad, which self-validates under the driver's own CRC) as if
+     * either were a real reading. Both must be rejected here instead.
+     * The adjacent values (one LSB of 0.0625 either side) must still be
+     * accepted, so this is an exact-value rejection, not a band around it;
+     * each assertion below would fail if the 85.0/0.0 guard were removed,
+     * since 8500 and 0 are not WM_UNKNOWN_TEMP_CENTI_C (-32768). */
+    assert(wm_ds18b20_to_centi_c(85.0f) == WM_UNKNOWN_TEMP_CENTI_C);
+    assert(wm_ds18b20_to_centi_c(0.0f) == WM_UNKNOWN_TEMP_CENTI_C);
+    assert(wm_ds18b20_to_centi_c(84.9375f) == 8494);
+    assert(wm_ds18b20_to_centi_c(85.0625f) == 8506);
+    assert(wm_ds18b20_to_centi_c(0.0625f) == 6);
+    assert(wm_ds18b20_to_centi_c(-0.0625f) == -6);
+
     /* Die temperature from raw counts; vrefint_cal 1655, ts_cal 680/900 */
     assert(wm_die_to_centi_c(680, 1655, 1655, 680, 900) == 3000);
     assert(wm_die_to_centi_c(900, 1655, 1655, 680, 900) == 13000);
