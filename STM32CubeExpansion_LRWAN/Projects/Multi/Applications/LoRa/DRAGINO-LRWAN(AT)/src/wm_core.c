@@ -76,15 +76,24 @@ int32_t wm_ds18b20_to_centi_c(float celsius)
 
 /* ST RM0376 / DS10689 factory calibration: TS_CAL1 at 30 C and TS_CAL2 at
  * 130 C, both taken at VDDA = 3.0 V, so the raw count is scaled to 3.0 V
- * first. Integer arithmetic throughout; the widest intermediate is about
- * 4.1e7, well inside int32. */
+ * first. ts_data and vrefint_data/vrefint_cal are raw ADC registers, not
+ * validated by the caller, so they are range-checked here before any
+ * multiply: ts_data is rejected above its 12-bit range, and vdda_mv is
+ * rejected outside the STM32L0's operating envelope (1.6-3.7 V). Without
+ * that second guard, a vrefint_data of 1 with a garbage vrefint_cal near
+ * 65535 would push vdda_mv near 2e8, and ts_data * vdda_mv would overflow
+ * int32 long before the calibration math ran. With both guards in place
+ * the widest intermediate (ts_data * vdda_mv, 4095 * 3700) is about 1.5e7,
+ * well inside int32. */
 int32_t wm_die_to_centi_c(uint16_t ts_data, uint16_t vrefint_data,
                           uint16_t vrefint_cal, uint16_t ts_cal1, uint16_t ts_cal2)
 {
     int32_t vdda_mv, ts_scaled, centi;
-    if (vrefint_data == 0u || ts_cal2 == ts_cal1)
+    if (vrefint_data == 0u || ts_cal2 == ts_cal1 || ts_data > 4095u)
         return WM_UNKNOWN_TEMP_CENTI_C;
     vdda_mv = (3000L * (int32_t)vrefint_cal) / (int32_t)vrefint_data;
+    if (vdda_mv < 1600L || vdda_mv > 3700L)
+        return WM_UNKNOWN_TEMP_CENTI_C;
     ts_scaled = ((int32_t)ts_data * vdda_mv) / 3000L;
     centi = ((ts_scaled - (int32_t)ts_cal1) * 100L * 100L)
             / ((int32_t)ts_cal2 - (int32_t)ts_cal1) + 3000L;

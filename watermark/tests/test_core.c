@@ -122,6 +122,14 @@ int main(void)
     assert(wm_die_to_centi_c(680, 0, 1655, 680, 900) == WM_UNKNOWN_TEMP_CENTI_C);
     assert(wm_die_to_centi_c(680, 1655, 1655, 700, 700) == WM_UNKNOWN_TEMP_CENTI_C);
     assert(wm_die_to_centi_c(1200, 1655, 1655, 680, 900) == WM_UNKNOWN_TEMP_CENTI_C);
+    /* Raw registers out of their physical envelope must be rejected before
+     * they reach a multiply, not silently converted. */
+    assert(wm_die_to_centi_c(680, 1, 1655, 680, 900) == WM_UNKNOWN_TEMP_CENTI_C);
+    assert(wm_die_to_centi_c(680, 65535, 1655, 680, 900) == WM_UNKNOWN_TEMP_CENTI_C);
+    assert(wm_die_to_centi_c(5000, 1655, 1655, 680, 900) == WM_UNKNOWN_TEMP_CENTI_C);
+    /* A real supply of 2.61 V still converts, and moves the right way: the
+     * same raw code as TS_CAL1 at a lower VDDA means a lower true temperature. */
+    assert(wm_die_to_centi_c(680, 1900, 1655, 680, 900) == -1000);
 
     /* Precedence: a probe reading wins and sets source 2 */
     {
