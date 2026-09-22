@@ -43,9 +43,25 @@ for the LSN50 and the pin the OSI fleet already uses for `ext_temperature_c`. Th
 selectable at compile time through `WM_DS18B20_SLOT` (default 1; slot 2 is PA9, slot 3 is
 PA10). None of the three collide with PA0, PA1, PB12 or PB13.
 
-The vendor driver `DS18B20_GetTemp_SkipRom` is used unmodified. It already retries three
-times, verifies the scratchpad CRC, rejects the 85 °C power-on artefact, and returns a
-`3276.7` sentinel on failure. A read costs about 770 ms of blocking `HAL_Delay`, worst case
+The vendor driver `DS18B20_GetTemp_SkipRom` is used unmodified (the standing ruling to leave
+vendor sources untouched holds), but it does **not** reliably reject either of its two known
+failure artefacts, contrary to what this document originally claimed here. It retries three
+times and returns a `3276.7` sentinel on failure, but:
+
+- it only rejects **two consecutive** 85.0 °C readings (the power-on reset value, the classic
+  symptom of a conversion that never completed or of insufficient bus power); a single 85.0
+  sample exits the retry loop with its internal `read_status` still 0 and is returned as a
+  valid reading.
+- its scratchpad CRC check is not a safety property against a marginal or floating bus: the
+  CRC is Dallas CRC-8 seeded at 0, so an all-zero scratchpad self-validates (CRC of eight zero
+  bytes is 0x00) and 0.00 °C is returned as a valid reading.
+
+`wm_ds18b20_to_centi_c` in `wm_core.c` rejects both exact values (`85.0f` and `0.0f`) itself,
+in addition to the existing range/sentinel check. That closes both known artefacts but not the
+category: a marginal bus could in principle still fabricate some other in-range, non-85/non-0
+value that this function cannot distinguish from a real reading. That residual risk is not
+software-closeable and belongs in the bench acceptance steps (`watermark/README.md`), not in
+this function. A read costs about 770 ms of blocking `HAL_Delay`, worst case
 2.3 s with retries, which fits inside the 28.3 s IWDG window (reload 4095, prescaler 256,
 LSI near 37 kHz). At a 15-minute uplink interval that adds roughly 74 s of awake time per
 day. The resulting current cost has not been measured and belongs in bench step 6 with the
@@ -82,8 +98,12 @@ operator who distrusts a probe fixes the probe; there is no override-the-measure
 ## Payload: profile 3 on FPort 11, 27 bytes
 
 FPort 10 is already spoken for by AQUASCOPE_LORAIN on the OSI edge, which accepts both
-FPort 10 and legacy FPort 2. FPort 11 is unclaimed: 2 and 5 are LSN50 sensor and config,
-12 and 13 are the STREGA Gen1 clock and ML3, 14 through 21 and 25 are the STREGA scheduler.
+FPort 10 and legacy FPort 2. FPort 11 is unclaimed for an uplink decoder: 2 and 5 are LSN50
+sensor and config, 12 and 13 are the STREGA Gen1 clock and ML3, 14 through 21 and 25 are the
+STREGA scheduler. FPort 11 is also used on the OSI edge for a STREGA interval-config
+**downlink** — a different device and the opposite direction from this firmware's uplink, so
+there is no decoder collision and no change to this firmware is needed, but the inventory
+above was incomplete without saying so.
 
 | Bytes | Field |
 |---|---|
@@ -179,7 +199,7 @@ Changes beyond the new layout:
 |---|---|
 | Unbounded LSI capture spin in `iwdg.c:161` hangs before the watchdog can act | Cherry-pick the `iwdg.c` and `iwdg.h` hunks of `1ee0970` from `feature/chameleon-v1.7-switched-5v-soft-i2c`; port its source-scanning guard test into `watermark/tests/` |
 | `WM_InitPins()` and the `cleanup:` idle do non-atomic read-modify-writes on `GPIOA->MODER` and `PUPDR` with interrupts enabled, while GPIOA carries the radio SPI pins | Fence both in the same critical section the acquisition already uses |
-| A failed `wait_until(WM_PHASE_US)` truncates the forward phase while the reverse may run full length, leaving net DC across the electrodes | Run the reverse phase for the measured forward duration and raise `0x10` |
+| A failed `wait_until(WM_PHASE_US)` truncates the forward phase while the reverse may run full length, leaving net DC across the electrodes | Mirror the reverse phase to the measured forward duration. A correctly mirrored truncation raises `WM_TIMING_ERROR` alone; `0x10` (`WM_CHARGE_IMBALANCE`) fires only when the two achieved phase lengths still differ by more than tolerance, e.g. a second fault during the reverse phase itself |
 | `hadc.Init.LowPowerFrequencyMode` hardcoded to `DISABLE`, correct only at 32 MHz, and the guard that checks the clock covers only the WATERMARK path | Derive it from `HAL_RCC_GetPCLK1Freq()` at init |
 | `data.protocol` reports the profile | Report `0xA2` |
 | `0x04 unsettled` discards both resistance estimates | Own status, resistances retained |
