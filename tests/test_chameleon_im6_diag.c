@@ -176,6 +176,43 @@ static void test_diag_fault_ends_whole_cycle(void) {
     }
 }
 
+/* A clean NACK of 0x24 is an answer, not a fault: both dumps run to the end. */
+static void test_diag_ref_nack_continues(void) {
+    int i;
+    mock_im6_reset();
+    mock_im6_nack_reg(CHAMELEON_CMD_REF);
+    via_chameleon_im6_diag_cycle();
+    ASSERT_EQ(mock_im6_reads_of(CHAMELEON_CMD_REF), 2, "reference tried in both dumps");
+    ASSERT_EQ(mock_im6_reads_of(CHAMELEON_CMD_ID), 2, "ID read after the NACK");
+    ASSERT_EQ(mock_im6_reads_of(CHAMELEON_CMD_WAKE), 2, "wake count read after the NACK");
+    ASSERT_EQ(lines_tagged("done"), 1, "cycle completes");
+    ASSERT_EQ(mock_im6_reinit_count(), 0, "no bus reset");
+    i = reg_line_index(0, CHAMELEON_CMD_REF, 0);
+    ASSERT_TRUE(i >= 0, "reference line");
+    ASSERT_EQ(mock_im6_diag_c((size_t)i), 2, "logged as NACK");
+    /* a NACK anywhere else still ends the cycle, as does a timeout on 0x24 */
+    mock_im6_reset();
+    mock_im6_nack_reg(CHAMELEON_CMD_RES_RAW1);
+    via_chameleon_im6_diag_cycle();
+    ASSERT_EQ(lines_tagged("done"), 0, "other NACK ends the cycle");
+    mock_im6_reset();
+    mock_im6_timeout_next_read_of(CHAMELEON_CMD_REF);
+    via_chameleon_im6_diag_cycle();
+    ASSERT_EQ(lines_tagged("done"), 0, "timeout on 0x24 ends the cycle");
+    ASSERT_EQ(mock_im6_reads_of(CHAMELEON_CMD_ID), 0, "nothing after the timeout");
+}
+
+/* 0x01 is signed: -127.00 C must not read as 52836. */
+static void test_diag_temp_signed(void) {
+    int i;
+    mock_im6_reset();
+    mock_im6_set_temp_x100(-12700);
+    via_chameleon_im6_diag_cycle();
+    i = reg_line_index(0, CHAMELEON_CMD_TEMP, 0);
+    ASSERT_TRUE(i >= 0, "temperature line");
+    ASSERT_TRUE((int32_t)mock_im6_diag_b((size_t)i) == -12700, "sign-extended");
+}
+
 /* A stalled UART cannot hold the node: each line is dropped after its bound. */
 static void test_diag_print_is_bounded(void) {
     mock_im6_reset();
@@ -302,6 +339,8 @@ int main(void) {
     test_diag_cycle_captures_twice();
     test_diag_no_transition_dumps_once();
     test_diag_fault_ends_whole_cycle();
+    test_diag_ref_nack_continues();
+    test_diag_temp_signed();
     test_diag_print_is_bounded();
     test_diag_uart_does_not_shift_capture();
     test_diag_second_dump_exact_for_any_poll_phase();

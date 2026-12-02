@@ -91,6 +91,14 @@ def main():
     # 5 V is switched off before anything is initialised that could hang.
     assert diag_init.index("pwr_control_IoInit") < diag_init.index("TraceInit"), \
         "switched 5 V must be off first"
+    # The watchdog is armed without waiting for TIM21 captures.
+    with open(os.path.join(PROJ, "../../../../../../Drivers/BSP/Components/iwdg/iwdg.c")) as f:
+        wdg = calls(diag_branch(func_body(f.read(), "iwdg_init")))
+    assert "GetLSIFrequency" not in wdg, "diag iwdg_init waits for TIM21"
+    assert "HAL_IWDG_Init" in wdg, "diag iwdg_init does not arm the watchdog"
+    # Register values print signed (0x01 can be negative).
+    tr = func_body(read("bsp.c"), "chameleon_board_diag_try")
+    assert "IM6 %s %lu %ld %lu" in tr, "diag register values must print signed"
     print("test_im6_diag_startup OK")
 
 

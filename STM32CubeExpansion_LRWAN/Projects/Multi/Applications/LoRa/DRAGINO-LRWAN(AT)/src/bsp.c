@@ -802,7 +802,12 @@ int chameleon_board_i2c_is_ready(void) { return g_chameleon_i2c_ready; }
 #ifdef CHAMELEON_IM6_DIAG
 int chameleon_board_diag_try(const char *tag, uint32_t a, uint32_t b, uint32_t c)
 {
-    return TraceSend("IM6 %s %lu %lu %lu\r\n", tag, (unsigned long)a, (unsigned long)b,
+    /* id words are raw 32-bit; every other b is a value that may be signed. */
+    if (tag[0] == 'i' && tag[1] == 'd') {
+        return TraceSend("IM6 %s %lu %lu %lu\r\n", tag, (unsigned long)a, (unsigned long)b,
+                         (unsigned long)c) == 0 ? 0 : -1;
+    }
+    return TraceSend("IM6 %s %lu %ld %lu\r\n", tag, (unsigned long)a, (long)(int32_t)b,
                      (unsigned long)c) == 0 ? 0 : -1;
 }
 

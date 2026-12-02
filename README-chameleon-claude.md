@@ -76,7 +76,7 @@ of milliseconds a line and would move the captures, so each line is recorded
 with the time taken at I2C completion (milliseconds from the trigger) and the
 whole transcript is printed once the cycle ends (the boot status lines
 likewise, after the third read). The record buffer holds 128 lines (2 KiB of
-static RAM; the image uses about 10.4 KiB of 20 KiB); a line that does not fit
+static RAM); a line that does not fit
 is counted and reported as `IM6 ovf <n> 0 0`. A UART that does not drain drops
 a line after 100 ms; the IWDG is refreshed per line and in the wait.
 
@@ -146,7 +146,7 @@ IM6 image SHA-256 (`.bin`):
 |---|---|
 | `LSN50-chameleon-im6.bin` | `fd53107b065593d9ad37a0a6a138e082fc049ac3033a668671ab06c6de3e77be` |
 | `LSN50-chameleon-im6-dummy.bin` | `20d0f4063b6d7880aa723eac914009dfa15db3aed9faf57bcdbd436aba73ff83` |
-| `LSN50-chameleon-im6-diag.bin` | `f07c8d0e4d71485406359867d33fea1e124e1c77288b6d444e8b394cd608fcce` |
+| `LSN50-chameleon-im6-diag.bin` | `6c942687b279229badec3e266da4a5dd13a4622a6e966fe6762c6bc852f62fb6` |
 
 ## Wiring
 

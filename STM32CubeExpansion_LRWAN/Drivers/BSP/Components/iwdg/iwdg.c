@@ -76,7 +76,9 @@ void iwdg_init(void)
   __HAL_RCC_CLEAR_RESET_FLAGS();
 
   /*##-2- Get the LSI frequency: TIM21 is used to measure the LSI frequency ###*/
+#ifndef CHAMELEON_IM6_DIAG
   uwLsiFreq = GetLSIFrequency();
+#endif /* the result is unused below; the bench image must not wait for TIM21 */
 //  PRINTF("LSI=%d\r",uwLsiFreq);
   /*##-3- Configure & Start the IWDG peripheral #########################################*/
   /* Set counter reload value to obtain 25 sec. IWDG TimeOut.

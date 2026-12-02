@@ -276,6 +276,8 @@ static int diag_dump(uint32_t t0, uint32_t round) {
         rc = txn_read(t0, DIAG_LIMIT, r, b, len);
         if (rc != RC_OK) {
             diag_line("reg", (round << 8) | r, 0, (uint32_t)rc);
+            /* A clean NACK of the reference is an answer; anything else ends the cycle. */
+            if (r == CHAMELEON_CMD_REF && rc == RC_FAIL) continue;
             return 0;
         }
         if (len == 8U) {
@@ -283,7 +285,10 @@ static int diag_dump(uint32_t t0, uint32_t round) {
         } else if (len == 4U) {
             diag_line("reg", (round << 8) | r, le32(b), 0);
         } else {
-            diag_line("reg", (round << 8) | r, (uint32_t)(uint16_t)le16(b), 0);
+            /* 0x01 is signed, 0x42 is not. */
+            diag_line("reg", (round << 8) | r,
+                      r == CHAMELEON_CMD_TEMP ? (uint32_t)(int32_t)le16(b)
+                                              : (uint32_t)(uint16_t)le16(b), 0);
         }
     }
     return 1;
