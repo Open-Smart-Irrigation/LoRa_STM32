@@ -235,6 +235,7 @@ static void test_im6_bus_timeout_aborts(void) {
         ASSERT_TRUE(k < n, "failing call found");
         ASSERT_TRUE(c[n - 1].end_ms - c[k].start_ms <= 100, "returns within 100 ms of the failing call");
         ASSERT_EQ(k, n - 1, "nothing after the failure");
+        ASSERT_TRUE(mock_im6_sim_ms() - c[k].start_ms <= 100, "no sleep after the failing status read");
     }
     check_scope_clean("abort scope");
 }
@@ -280,12 +281,156 @@ static void test_im6_recovers_next_cycle(void) {
     ASSERT_EQ(s.ref_ohm, 10000, "cycle 2 ref");
 }
 
+static const mock_im6_call_t *call_at(size_t i) { size_t n; const mock_im6_call_t *c = mock_im6_calls(&n); return i < n ? &c[i] : 0; }
+
+/* Mutation guard: the 250 ms settle between the FRESH read and the first
+ * register read. */
+static void test_im6_settle_gap_after_fresh(void) {
+    size_t n; const mock_im6_call_t *c; int idx;
+    chameleon_im6_sample_t s;
+    mock_im6_reset();
+    ASSERT_EQ(via_chameleon_im6_acquire(&s), 1, "healthy");
+    idx = mock_im6_first_ready_call();
+    ASSERT_TRUE(idx >= 0, "ready read found");
+    c = mock_im6_calls(&n);
+    ASSERT_EQ(c[idx + 1].reg, CHAMELEON_CMD_TEMP, "first register read follows FRESH");
+    ASSERT_TRUE(c[idx + 1].start_ms - c[idx].end_ms >= CHAMELEON_IM6_SETTLE_MS, "FRESH to first read >= settle");
+    ASSERT_TRUE(c[idx + 1].start_ms - c[idx].end_ms <= CHAMELEON_IM6_SETTLE_MS + 5, "FRESH to first read ~ settle");
+}
+
+/* Mutation guard: the 75 ms admission reserve. Sweep the call duration so a
+ * poll lands at every phase near the end of the budget; no transaction may
+ * start with less than 75 ms left, and every call ends inside the budget. */
+static void test_im6_admission_reserve_sweep(void) {
+    chameleon_im6_sample_t s;
+    uint32_t k, over;
+    for (over = 0; over <= 1; over++) {
+        for (k = 1; k <= 50; k++) {
+            size_t n, i; const mock_im6_call_t *c;
+            mock_im6_reset();
+            mock_im6_set_delay_overshoot_ms(over);
+            mock_im6_set_status_stuck(1, 0x00);
+            mock_im6_set_call_ms(k);
+            ASSERT_EQ(via_chameleon_im6_acquire(&s), 0, "stuck: not usable");
+            ASSERT_TRUE(s.status_flags & CHAMELEON_FLAG_TIMEOUT, "stuck: TIMEOUT");
+            c = mock_im6_calls(&n);
+            for (i = 0; i < n; i++) {
+                ASSERT_TRUE(c[i].start_ms + 75U <= BUDGET, "sweep: start with >= 75 ms left");
+                ASSERT_TRUE(c[i].end_ms <= BUDGET, "sweep: call ends inside the budget");
+            }
+            ASSERT_TRUE(mock_im6_sim_ms() <= BUDGET, "sweep: returns by 3000 ms");
+        }
+    }
+}
+
+/* A sleep clipped to the budget must not carry the cycle past 3000 ms even
+ * when the board delay ends a tick late. Ready at 2800 ms: the 250 ms settle
+ * is clipped. */
+static void test_im6_clipped_sleep_stays_in_budget(void) {
+    chameleon_im6_sample_t s;
+    uint32_t over;
+    for (over = 0; over <= 2; over++) {
+        mock_im6_reset();
+        mock_im6_set_delay_overshoot_ms(over);
+        mock_im6_set_ready_delay_ms(2800);
+        ASSERT_EQ(via_chameleon_im6_acquire(&s), 0, "late ready: not usable");
+        ASSERT_TRUE(s.status_flags & CHAMELEON_FLAG_TIMEOUT, "late ready: TIMEOUT");
+        ASSERT_TRUE(mock_im6_sim_ms() <= BUDGET, "clipped sleep returns by 3000 ms");
+        ASSERT_EQ(s.r1_ohm_comp, 0, "no values from a clipped settle");
+    }
+}
+
+/* A transaction that overruns its bound (tick granularity, a slow HAL exit)
+ * and finishes past 3000 ms must not be accepted. */
+static void test_im6_deadline_checked_before_accept(void) {
+    chameleon_im6_sample_t s;
+    mock_im6_reset();
+    mock_im6_set_ready_delay_ms(2300);
+    mock_im6_set_extra_ms_on_reg(CHAMELEON_CMD_REF, 500);
+    ASSERT_EQ(via_chameleon_im6_acquire(&s), 0, "overrun past 3000: not usable");
+    ASSERT_TRUE(s.status_flags & CHAMELEON_FLAG_TIMEOUT, "overrun: TIMEOUT");
+    ASSERT_EQ(s.r2_ohm_comp, 0, "overrun: nothing kept");
+    ASSERT_EQ(s.ref_read, 0, "overrun: ref not kept");
+}
+
+/* Budget expiry between two mandatory reads aborts with TIMEOUT. */
+static void test_im6_expiry_between_mandatory_reads(void) {
+    chameleon_im6_sample_t s;
+    size_t n; const mock_im6_call_t *c;
+    mock_im6_reset();
+    mock_im6_set_ready_delay_ms(1000);
+    mock_im6_set_extra_ms_on_reg(CHAMELEON_CMD_RES_CAL2, 2500);
+    ASSERT_EQ(via_chameleon_im6_acquire(&s), 0, "expiry: not usable");
+    ASSERT_TRUE(s.status_flags & CHAMELEON_FLAG_TIMEOUT, "expiry: TIMEOUT");
+    ASSERT_EQ(s.status_flags & CHAMELEON_FLAG_I2C_MISSING, 0, "expiry is not a bus fault");
+    ASSERT_EQ(s.r1_ohm_comp, 0, "expiry: earlier reads dropped");
+    ASSERT_EQ(s.soil_temp_c_x100, 0, "expiry: temperature dropped");
+    c = mock_im6_calls(&n);
+    ASSERT_EQ(c[n - 1].reg, CHAMELEON_CMD_RES_CAL2, "no transaction after the budget is gone");
+    ASSERT_EQ(mock_im6_reads_of(CHAMELEON_CMD_RES_CAL3), 0, "CAL3 never started");
+    ASSERT_EQ(mock_im6_reinit_count(), 0, "no re-init for an exhausted budget");
+}
+
+/* Reference outcomes: clean NACK keeps the sample, timeout/busy re-inits and
+ * drops it as I2C_MISSING, an exhausted reserve is TIMEOUT. */
+static void test_im6_ref_timeout_is_i2c_missing(void) {
+    chameleon_im6_sample_t s;
+    mock_im6_reset();
+    mock_im6_timeout_next_read_of(CHAMELEON_CMD_REF);
+    ASSERT_EQ(via_chameleon_im6_acquire(&s), 0, "ref timeout: not usable");
+    ASSERT_TRUE(s.status_flags & CHAMELEON_FLAG_I2C_MISSING, "ref timeout: I2C_MISSING");
+    ASSERT_EQ(s.status_flags & CHAMELEON_FLAG_TIMEOUT, 0, "ref timeout: not TIMEOUT");
+    ASSERT_EQ(mock_im6_reinit_count(), 1, "ref timeout: I2C re-init once");
+    ASSERT_EQ(s.r2_ohm_comp, 0, "ref timeout: data dropped");
+    ASSERT_EQ(s.ref_read, 0, "ref timeout: ref not read");
+    check_scope_clean("ref timeout scope");
+}
+
+static void test_im6_ref_no_reserve_is_timeout(void) {
+    chameleon_im6_sample_t s;
+    mock_im6_reset();
+    mock_im6_set_ready_delay_ms(100);
+    mock_im6_set_extra_ms_on_reg(CHAMELEON_CMD_ID, 2700);
+    ASSERT_EQ(via_chameleon_im6_acquire(&s), 0, "no reserve: not usable");
+    ASSERT_TRUE(s.status_flags & CHAMELEON_FLAG_TIMEOUT, "no reserve: TIMEOUT");
+    ASSERT_EQ(s.status_flags & CHAMELEON_FLAG_I2C_MISSING, 0, "no reserve: not I2C_MISSING");
+    ASSERT_EQ(mock_im6_reads_of(CHAMELEON_CMD_REF), 0, "REF not started");
+    ASSERT_EQ(s.r1_ohm_comp, 0, "no reserve: data dropped");
+}
+
+/* A NACKed trigger ends the cycle at once: no status read, no sleep. */
+static void test_im6_trigger_nack_ends_cycle(void) {
+    chameleon_im6_sample_t s;
+    mock_im6_reset();
+    mock_im6_nack_trigger(1);
+    ASSERT_EQ(via_chameleon_im6_acquire(&s), 0, "trigger NACK: not usable");
+    ASSERT_TRUE(s.status_flags & CHAMELEON_FLAG_I2C_MISSING, "trigger NACK: I2C_MISSING");
+    ASSERT_EQ(mock_im6_reads_of(CHAMELEON_CMD_STATUS), 0, "no status read after a NACKed trigger");
+    ASSERT_EQ(mock_im6_sleep_total_ms(), 0, "no sleep after a NACKed trigger");
+    ASSERT_EQ(mock_im6_reinit_count(), 0, "clean NACK does not re-init");
+}
+
+/* Nothing sleeps after a failing status read. */
+static void test_im6_no_sleep_after_failed_status_read(void) {
+    chameleon_im6_sample_t s;
+    const mock_im6_call_t *f;
+    size_t i = 0;
+    mock_im6_reset();
+    mock_im6_nack_reg(CHAMELEON_CMD_STATUS);
+    ASSERT_EQ(via_chameleon_im6_acquire(&s), 0, "status NACK: not usable");
+    ASSERT_TRUE(s.status_flags & CHAMELEON_FLAG_I2C_MISSING, "status NACK: I2C_MISSING");
+    while ((f = call_at(i)) != 0 && !f->failed) i++;
+    ASSERT_TRUE(f != 0, "failing call found");
+    ASSERT_TRUE(mock_im6_sim_ms() - f->start_ms <= 20, "no sleep after the failing read");
+    ASSERT_EQ(mock_im6_sleep_total_ms(), 0, "nothing slept at all");
+}
+
 /* ---- V3 payload ---- */
 
 static const uint8_t V3_HEALTHY_R2_OPEN[41] = {
     0x03, 0xf2, 0x07, 0xe4, 0x0b, 0xd6, 0x08, 0x21,
     0x03,
-    0x00,
+    0x20,
     0x07, 0xc3,
     0x00, 0x04, 0x4c,
     0x98, 0x96, 0x7f,
@@ -321,6 +466,25 @@ static void test_payload_v3_layout(void) {
     ASSERT_EQ(chameleon_payload_encode_v3(buf, 40, &s), 0, "short buffer");
     ASSERT_EQ(chameleon_payload_encode_v3(0, 41, &s), 0, "null buffer");
     ASSERT_EQ(chameleon_payload_encode_v3(buf, 41, 0), 0, "null sample");
+}
+
+static void test_payload_v3_open_from_values(void) {
+    uint8_t buf[41];
+    chameleon_im6_sample_t s;
+    fill_vector_sample(&s);
+    s.r2_ohm_comp = 10000; s.r2_ohm_raw = 10200;       /* R2 connected */
+    s.r1_ohm_comp = OPEN;                              /* CH1: comp only */
+    s.r3_ohm_comp = 101200; s.r3_ohm_raw = OPEN;       /* CH3: raw only */
+    s.status_flags = 0;                                /* caller sets nothing */
+    (void)chameleon_payload_encode_v3(buf, sizeof(buf), &s);
+    ASSERT_EQ(buf[9], CHAMELEON_FLAG_CH1_OPEN | CHAMELEON_FLAG_CH3_OPEN, "open bits derived from comp or raw");
+    s.r1_ohm_comp = OPEN - 1U; s.r3_ohm_raw = OPEN - 1U;
+    (void)chameleon_payload_encode_v3(buf, sizeof(buf), &s);
+    ASSERT_EQ(buf[9], 0, "9999998 is not open");
+    fill_vector_sample(&s);
+    s.status_flags = CHAMELEON_FLAG_TIMEOUT;
+    (void)chameleon_payload_encode_v3(buf, sizeof(buf), &s);
+    ASSERT_EQ(buf[9], CHAMELEON_FLAG_TIMEOUT | CHAMELEON_FLAG_CH2_OPEN, "caller flags kept, open ORed in");
 }
 
 static void test_payload_v3_saturation(void) {
@@ -371,7 +535,17 @@ int main(void) {
     test_im6_probe_bounded();
     test_im6_ref_nack();
     test_im6_recovers_next_cycle();
+    test_im6_settle_gap_after_fresh();
+    test_im6_admission_reserve_sweep();
+    test_im6_clipped_sleep_stays_in_budget();
+    test_im6_deadline_checked_before_accept();
+    test_im6_expiry_between_mandatory_reads();
+    test_im6_ref_timeout_is_i2c_missing();
+    test_im6_ref_no_reserve_is_timeout();
+    test_im6_trigger_nack_ends_cycle();
+    test_im6_no_sleep_after_failed_status_read();
     test_payload_v3_layout();
+    test_payload_v3_open_from_values();
     test_payload_v3_saturation();
     printf("test_chameleon_im6 OK\n");
     return 0;

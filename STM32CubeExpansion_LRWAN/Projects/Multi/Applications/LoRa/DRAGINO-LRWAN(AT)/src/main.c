@@ -263,6 +263,11 @@ int main( void )
   CMD_Init();
 	
 	iwdg_init();		
+#ifdef CHAMELEON_IM6_DIAG
+	/* Bench capture image: no LoRa stack, no join, no uplink, no ordinary
+	 * acquire. The diagnostic loop refreshes the IWDG itself. */
+	via_chameleon_im6_diag_main();
+#endif
 	
  	StartIWDGRefresh(); 
 		

@@ -4,7 +4,10 @@
 /* IM6 acquisition. Every board I2C call goes through txn_write/txn_read, which
  * open a tick scope around the call, cap its timeout by the remaining budget
  * and re-initialise I2C1 on a bus timeout. Time is read from the RTC-backed
- * board clock only; HAL_GetTick is frozen on this target. */
+ * board clock only; HAL_GetTick is frozen on this target. Sleeps wait against
+ * one RTC deadline: HAL_Delay is DelayMs -> HW_RTC_DelayMs, a busy poll on the
+ * 1/1024 s RTC tick that floors the requested ticks, so a relative delay can
+ * end a tick either side of its request. */
 
 typedef enum {
     RC_OK = 0,
@@ -21,9 +24,9 @@ static int16_t le16(const uint8_t *p) {
     return (int16_t)(((uint16_t)p[0]) | ((uint16_t)p[1] << 8));
 }
 
-static uint32_t remaining_ms(uint32_t t0) {
+static uint32_t remaining_ms(uint32_t t0, uint32_t limit) {
     uint32_t e = chameleon_board_elapsed_ms(t0);
-    return e >= CHAMELEON_IM6_BUDGET_MS ? 0U : CHAMELEON_IM6_BUDGET_MS - e;
+    return e >= limit ? 0U : limit - e;
 }
 
 /* Valid only when rem >= CHAMELEON_IM6_MIN_TXN_MS. */
@@ -41,8 +44,8 @@ static rc_t classify(chameleon_i2c_status_t st) {
     return RC_FAIL;
 }
 
-static rc_t txn_write(uint32_t t0, const uint8_t *data, size_t len) {
-    uint32_t rem = remaining_ms(t0);
+static rc_t txn_write(uint32_t t0, uint32_t limit, const uint8_t *data, size_t len) {
+    uint32_t rem = remaining_ms(t0, limit);
     chameleon_i2c_status_t st;
     if (rem < CHAMELEON_IM6_MIN_TXN_MS) return RC_NOBUDGET;
     chameleon_board_tick_scope(1);
@@ -51,8 +54,8 @@ static rc_t txn_write(uint32_t t0, const uint8_t *data, size_t len) {
     return classify(st);
 }
 
-static rc_t txn_read(uint32_t t0, uint8_t reg, uint8_t *buf, size_t len) {
-    uint32_t rem = remaining_ms(t0);
+static rc_t txn_read(uint32_t t0, uint32_t limit, uint8_t reg, uint8_t *buf, size_t len) {
+    uint32_t rem = remaining_ms(t0, limit);
     chameleon_i2c_status_t st;
     if (rem < CHAMELEON_IM6_MIN_TXN_MS) return RC_NOBUDGET;
     chameleon_board_tick_scope(1);
@@ -61,16 +64,23 @@ static rc_t txn_read(uint32_t t0, uint8_t reg, uint8_t *buf, size_t len) {
     return classify(st);
 }
 
-/* Sleeps never run past the budget. */
-static void sleep_bounded(uint32_t t0, uint32_t ms) {
-    uint32_t rem = remaining_ms(t0);
-    if (ms > rem) ms = rem;
-    if (ms) chameleon_board_delay_ms(ms);
+/* Wait ms from now, but never past the same RTC deadline the transactions are
+ * admitted against: the target is clipped to limit minus a tick margin and the
+ * wait loops on elapsed time, so a delay that ends a tick early or late cannot
+ * carry the cycle past limit. */
+static void sleep_until(uint32_t t0, uint32_t limit, uint32_t ms) {
+    uint32_t cap = limit > CHAMELEON_IM6_TICK_MARGIN_MS ? limit - CHAMELEON_IM6_TICK_MARGIN_MS : 0U;
+    uint32_t e = chameleon_board_elapsed_ms(t0);
+    uint32_t target = e + ms;
+    if (target > cap) target = cap;
+    while ((e = chameleon_board_elapsed_ms(t0)) < target) {
+        chameleon_board_delay_ms(target - e);
+    }
 }
 
 int via_chameleon_im6_probe(void) {
     uint32_t t0 = chameleon_board_millis();
-    return txn_write(t0, 0, 0) == RC_OK ? 1 : 0;
+    return txn_write(t0, CHAMELEON_IM6_BUDGET_MS, 0, 0) == RC_OK ? 1 : 0;
 }
 
 /* Abort: no measurement from this cycle is kept. */
@@ -80,6 +90,8 @@ static int abort_cycle(chameleon_im6_sample_t *s, rc_t rc) {
     s->r1_ohm_comp = s->r2_ohm_comp = s->r3_ohm_comp = 0;
     s->r1_ohm_raw = s->r2_ohm_raw = s->r3_ohm_raw = 0;
     memset(s->array_id, 0, sizeof(s->array_id));
+    s->ref_read = 0;
+    s->ref_ohm = 0;
     s->battery_mv = chameleon_board_battery_mv();
     return 0;
 }
@@ -115,12 +127,12 @@ int via_chameleon_im6_acquire(chameleon_im6_sample_t *s) {
 
     t0 = chameleon_board_millis();
 
-    rc = txn_write(t0, &cmd_trigger, 1);
+    rc = txn_write(t0, CHAMELEON_IM6_BUDGET_MS, &cmd_trigger, 1);
     if (rc != RC_OK) return abort_cycle(s, rc);
 
     /* Rule A: accept only after FRESH was seen clear and then set again. */
     for (;;) {
-        rc = txn_read(t0, CHAMELEON_CMD_STATUS, b, 1);
+        rc = txn_read(t0, CHAMELEON_IM6_BUDGET_MS, CHAMELEON_CMD_STATUS, b, 1);
         if (rc != RC_OK) return abort_cycle(s, rc);
         s->module_status = b[0];
         s->status_read = 1;
@@ -129,35 +141,42 @@ int via_chameleon_im6_acquire(chameleon_im6_sample_t *s) {
         } else if (cleared) {
             break;
         }
-        sleep_bounded(t0, CHAMELEON_IM6_POLL_MS);
+        sleep_until(t0, CHAMELEON_IM6_BUDGET_MS, CHAMELEON_IM6_POLL_MS);
     }
 
-    sleep_bounded(t0, CHAMELEON_IM6_SETTLE_MS);
+    sleep_until(t0, CHAMELEON_IM6_BUDGET_MS, CHAMELEON_IM6_SETTLE_MS);
 
-    rc = txn_read(t0, CHAMELEON_CMD_TEMP, b, 2);
+    rc = txn_read(t0, CHAMELEON_IM6_BUDGET_MS, CHAMELEON_CMD_TEMP, b, 2);
     if (rc != RC_OK) return abort_cycle(s, rc);
     s->soil_temp_c_x100 = le16(b);
 
     for (i = 0; i < 3; i++) {
-        rc = txn_read(t0, (uint8_t)(CHAMELEON_CMD_RES_CAL1 + i), b, 4);
+        rc = txn_read(t0, CHAMELEON_IM6_BUDGET_MS, (uint8_t)(CHAMELEON_CMD_RES_CAL1 + i), b, 4);
         if (rc != RC_OK) return abort_cycle(s, rc);
         *comp[i] = le32(b);
     }
     for (i = 0; i < 3; i++) {
-        rc = txn_read(t0, (uint8_t)(CHAMELEON_CMD_RES_RAW1 + i), b, 4);
+        rc = txn_read(t0, CHAMELEON_IM6_BUDGET_MS, (uint8_t)(CHAMELEON_CMD_RES_RAW1 + i), b, 4);
         if (rc != RC_OK) return abort_cycle(s, rc);
         *raw[i] = le32(b);
     }
-    rc = txn_read(t0, CHAMELEON_CMD_ID, s->array_id, 8);
+    rc = txn_read(t0, CHAMELEON_IM6_BUDGET_MS, CHAMELEON_CMD_ID, s->array_id, 8);
     if (rc != RC_OK) return abort_cycle(s, rc);
 
-    /* Reference last. It is diagnostic: a failure or an exhausted budget leaves
-     * the data intact and only ref_read false. */
-    rc = txn_read(t0, CHAMELEON_CMD_REF, b, 4);
+    /* Reference last. It is diagnostic: only a clean NACK leaves the data
+     * intact with ref_read false. A bus timeout or busy (I2C1 re-initialised)
+     * is I2C_MISSING and an exhausted budget is TIMEOUT; both drop the sample. */
+    rc = txn_read(t0, CHAMELEON_IM6_BUDGET_MS, CHAMELEON_CMD_REF, b, 4);
     if (rc == RC_OK) {
         s->ref_ohm = le32(b);
         s->ref_read = 1;
+    } else if (rc != RC_FAIL) {
+        return abort_cycle(s, rc);
     }
+
+    /* A transaction that ran long, or the last sleep, may have crossed the
+     * deadline: no sample is accepted after 3000 ms. */
+    if (chameleon_board_elapsed_ms(t0) > CHAMELEON_IM6_BUDGET_MS) return abort_cycle(s, RC_NOBUDGET);
 
     if ((s->module_status & CHAMELEON_IM6_STATUS_PROBE_OK) == 0U) {
         /* Temperature and ROM are invalid; no array ID, so no SWT. */
@@ -183,16 +202,35 @@ int via_chameleon_im6_acquire(chameleon_im6_sample_t *s) {
     return 1;
 }
 
-#ifdef CHAMELEON_IM6_DIAG
-/* Bench-only dump. Same scoped, bounded transactions; every print lives here. */
 
-static void diag_status_line(uint32_t t0, rc_t rc, const uint8_t *b) {
-    chameleon_board_diag_line("st", chameleon_board_elapsed_ms(t0), rc == RC_OK ? b[0] : 0xFFFFU, (uint32_t)rc);
+#ifdef CHAMELEON_IM6_DIAG
+/* Bench-only capture. The diagnostic image never runs the ordinary acquire,
+ * never joins and never sends an uplink: main() hands control to
+ * via_chameleon_im6_diag_main() before the LoRa stack starts. Every
+ * transaction is scoped and bounded like the acquire's, against the larger
+ * CHAMELEON_IM6_DIAG_LIMIT_MS; any bus fault ends the whole cycle. */
+
+#define DIAG_LIMIT CHAMELEON_IM6_DIAG_LIMIT_MS
+
+/* Prints are bounded: a stalled UART drops the line after DIAG_PRINT_MS. */
+static void diag_line(const char *tag, uint32_t a, uint32_t b, uint32_t c) {
+    uint32_t ts = chameleon_board_millis();
+    chameleon_board_diag_wdg();
+    while (chameleon_board_diag_try(tag, a, b, c) != 0) {
+        if (chameleon_board_elapsed_ms(ts) >= CHAMELEON_IM6_DIAG_PRINT_MS) return;
+    }
 }
 
-static void diag_dump_regs(uint32_t t0, uint32_t round) {
+static rc_t diag_status(uint32_t t0, uint8_t *st) {
+    rc_t rc = txn_read(t0, DIAG_LIMIT, CHAMELEON_CMD_STATUS, st, 1);
+    diag_line("st", chameleon_board_elapsed_ms(t0), rc == RC_OK ? st[0] : 0xFFFFU, (uint32_t)rc);
+    return rc;
+}
+
+/* 0x01, 0x11-0x13, 0x21-0x23, 0x24, 0x30, 0x42. Returns 0 on a fault. */
+static int diag_dump(uint32_t t0, uint32_t round) {
     static const uint8_t regs[] = {
-        CHAMELEON_CMD_STATUS, CHAMELEON_CMD_TEMP,
+        CHAMELEON_CMD_TEMP,
         CHAMELEON_CMD_RES_CAL1, CHAMELEON_CMD_RES_CAL2, CHAMELEON_CMD_RES_CAL3,
         CHAMELEON_CMD_RES_RAW1, CHAMELEON_CMD_RES_RAW2, CHAMELEON_CMD_RES_RAW3,
         CHAMELEON_CMD_REF, CHAMELEON_CMD_ID, CHAMELEON_CMD_WAKE
@@ -201,36 +239,34 @@ static void diag_dump_regs(uint32_t t0, uint32_t round) {
     size_t i;
     for (i = 0; i < sizeof(regs); i++) {
         uint8_t r = regs[i];
-        size_t len = (r == CHAMELEON_CMD_STATUS) ? 1U : (r == CHAMELEON_CMD_TEMP || r == CHAMELEON_CMD_WAKE) ? 2U
+        size_t len = (r == CHAMELEON_CMD_TEMP || r == CHAMELEON_CMD_WAKE) ? 2U
                    : (r == CHAMELEON_CMD_ID) ? 8U : 4U;
         rc_t rc;
         memset(b, 0, sizeof(b));
-        rc = txn_read(t0, r, b, len);
+        rc = txn_read(t0, DIAG_LIMIT, r, b, len);
         if (rc != RC_OK) {
-            chameleon_board_diag_line("reg", (round << 8) | r, 0, (uint32_t)rc);
-            return; /* a bus fault ends the dump */
+            diag_line("reg", (round << 8) | r, 0, (uint32_t)rc);
+            return 0;
         }
         if (len == 8U) {
-            chameleon_board_diag_line("id", round, le32(b), le32(b + 4));
+            diag_line("id", round, le32(b), le32(b + 4));
         } else if (len == 4U) {
-            chameleon_board_diag_line("reg", (round << 8) | r, le32(b), 0);
-        } else if (len == 2U) {
-            chameleon_board_diag_line("reg", (round << 8) | r, (uint32_t)(uint16_t)le16(b), 0);
+            diag_line("reg", (round << 8) | r, le32(b), 0);
         } else {
-            chameleon_board_diag_line("reg", (round << 8) | r, b[0], 0);
+            diag_line("reg", (round << 8) | r, (uint32_t)(uint16_t)le16(b), 0);
         }
     }
+    return 1;
 }
 
+/* Status only, before any trigger. */
 void via_chameleon_im6_diag_boot(void) {
     uint32_t t0 = chameleon_board_millis();
     uint8_t b[1] = {0};
     int k;
     for (k = 0; k < 3; k++) {
-        rc_t rc = txn_read(t0, CHAMELEON_CMD_STATUS, b, 1);
-        diag_status_line(t0, rc, b);
-        if (rc != RC_OK) return;
-        sleep_bounded(t0, CHAMELEON_IM6_POLL_MS);
+        if (diag_status(t0, b) != RC_OK) return;
+        sleep_until(t0, DIAG_LIMIT, CHAMELEON_IM6_POLL_MS);
     }
 }
 
@@ -238,21 +274,64 @@ void via_chameleon_im6_diag_cycle(void) {
     static const uint8_t cmd_trigger = CHAMELEON_CMD_TRIGGER;
     uint32_t t0 = chameleon_board_millis();
     uint8_t b[1] = {0};
-    rc_t rc = txn_write(t0, &cmd_trigger, 1);
-    chameleon_board_diag_line("trig", chameleon_board_elapsed_ms(t0), 0, (uint32_t)rc);
+    uint8_t cleared = 0, transition = 0, dumped1 = 0;
+    uint32_t t_cap = 0;
+    rc_t rc = txn_write(t0, DIAG_LIMIT, &cmd_trigger, 1);
+    diag_line("trig", chameleon_board_elapsed_ms(t0), 0, (uint32_t)rc);
     if (rc != RC_OK) return;
-    /* Every status read for the whole window, not stopping at FRESH. */
-    while (remaining_ms(t0) >= CHAMELEON_IM6_MIN_TXN_MS) {
-        rc = txn_read(t0, CHAMELEON_CMD_STATUS, b, 1);
-        diag_status_line(t0, rc, b);
-        if (rc != RC_OK) return;
-        sleep_bounded(t0, CHAMELEON_IM6_POLL_MS);
+    while (chameleon_board_elapsed_ms(t0) < CHAMELEON_IM6_BUDGET_MS) {
+        if (diag_status(t0, b) != RC_OK) return;
+        if ((b[0] & CHAMELEON_IM6_STATUS_FRESH) == 0U) {
+            cleared = 1;
+        } else if (cleared && !transition) {
+            transition = 1;
+            t_cap = chameleon_board_elapsed_ms(t0);
+            diag_line("cap", t_cap, 0, 0);
+            if (!diag_dump(t0, 0)) return;
+        }
+        if (transition && !dumped1 && chameleon_board_elapsed_ms(t0) >= t_cap + CHAMELEON_IM6_DIAG_GAP_MS) {
+            if (!diag_dump(t0, 1)) return;
+            dumped1 = 1;
+        }
+        sleep_until(t0, DIAG_LIMIT, CHAMELEON_IM6_POLL_MS);
     }
-    {
-        uint32_t t1 = chameleon_board_millis();
-        diag_dump_regs(t1, 0);
-        sleep_bounded(t1, 500U);
-        diag_dump_regs(t1, 1);
+    if (!transition) {
+        diag_line("notrans", chameleon_board_elapsed_ms(t0), cleared, 0);
+        if (!diag_dump(t0, 0)) return;
+    } else if (!dumped1) {
+        uint32_t e = chameleon_board_elapsed_ms(t0);
+        if (e < t_cap + CHAMELEON_IM6_DIAG_GAP_MS) sleep_until(t0, DIAG_LIMIT, t_cap + CHAMELEON_IM6_DIAG_GAP_MS - e);
+        if (!diag_dump(t0, 1)) return;
     }
+    diag_line("done", chameleon_board_elapsed_ms(t0), 0, 0);
+}
+
+/* Wait out the rest of a period in one-second slices, refreshing the watchdog. */
+static void diag_wait(uint32_t start, uint32_t period_ms) {
+    uint32_t e;
+    while ((e = chameleon_board_elapsed_ms(start)) < period_ms) {
+        uint32_t d = period_ms - e;
+        chameleon_board_diag_wdg();
+        chameleon_board_delay_ms(d > 1000U ? 1000U : d);
+    }
+}
+
+/* Boot status, then one capture cycle per period. cycles == 0 runs forever. */
+void via_chameleon_im6_diag_run(unsigned cycles) {
+    unsigned n = 0;
+    via_chameleon_im6_diag_boot();
+    for (;;) {
+        uint32_t t = chameleon_board_millis();
+        chameleon_board_diag_wdg();
+        via_chameleon_im6_diag_cycle();
+        diag_wait(t, CHAMELEON_IM6_DIAG_PERIOD_MS);
+        n++;
+        if (cycles != 0U && n >= cycles) return;
+    }
+}
+
+void via_chameleon_im6_diag_main(void) {
+    if (!chameleon_board_diag_i2c_open()) diag_line("i2c_open_failed", 0, 0, 0);
+    via_chameleon_im6_diag_run(0U);
 }
 #endif /* CHAMELEON_IM6_DIAG */

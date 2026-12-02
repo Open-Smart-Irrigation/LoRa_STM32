@@ -42,6 +42,7 @@ size_t chameleon_payload_encode_v1(uint8_t *buf, size_t buf_len,
 #ifdef CHAMELEON_IM6
 #define CHAMELEON_PAYLOAD_VERSION_V3   0x03
 #define CHAMELEON_PAYLOAD_LEN_V3       41U
+#define CHAMELEON_V3_OPEN_OHMS         9999999U  /* IM6 open-circuit value */
 
 /* IM6 sample: the V1 fields plus the module status and the reference reading.
  * status_read / ref_read are false unless the register was actually read. */

@@ -13,7 +13,7 @@ application port, default FPort 2.
 | `chameleon-dummy` | `-UUSE_SHT -DUSE_CHAMELEON -DCHAMELEON_DUMMY` | Same shape; canned values, no I2C |
 | `chameleon-im6` | `-UUSE_SHT -DUSE_CHAMELEON -DCHAMELEON_IM6` | 41-byte V3 payload for the VIA IM6 module |
 | `chameleon-im6-dummy` | `... -DCHAMELEON_IM6 -DCHAMELEON_DUMMY` | V3 frame with canned values (R2 connected, 10000 ohm), no I2C |
-| `chameleon-im6-diag` | `... -DCHAMELEON_IM6 -DCHAMELEON_IM6_DIAG` | Bench only, not an uplink image: UART register dump per cycle |
+| `chameleon-im6-diag` | `... -DCHAMELEON_IM6 -DCHAMELEON_IM6_DIAG` | Bench only, not an uplink image: no LoRa stack, no join, no uplink; UART capture every 60 s |
 
 The `chameleon` images are for the IM1/IM5 reader (V1 payload). The
 `chameleon-im6` images are for the IM6 module (V3 payload); do not flash one
@@ -40,7 +40,11 @@ reading only after FRESH was seen clear and set again, waits 250 ms, reads
 `0x01`, `0x11-0x13`, `0x21-0x23`, `0x30` and last `0x24`. The cycle has a hard
 3000 ms budget, each I2C transaction is capped at 50 ms (plus the HAL's 25 ms
 bus-busy wait), and a bus timeout re-initialises I2C1. A timeout sets
-`TIMEOUT`, a bus fault `I2C_MISSING`; neither sends old values. A status read
+`TIMEOUT`, a bus fault `I2C_MISSING`; neither sends old values. A NACK on the
+reference read (`0x24`) alone keeps the sample with the reference marked not read;
+a timeout or busy on it is `I2C_MISSING`, and an exhausted budget is `TIMEOUT`.
+Sleeps wait against the same RTC deadline as the transactions and no sample is
+accepted after 3000 ms. A status read
 with PROBE_OK clear sets `TEMP_FAULT|ID_FAULT` and sends no array ID. A
 resistance of 9999999 ohm or more (compensated or raw) sets that channel's
 open bit. Frame layout: see `chameleon_payload.h`.
@@ -49,14 +53,25 @@ open bit. Frame layout: see `chameleon_payload.h`.
 only inside one foreground IM6 I2C transaction, where it follows the RTC
 measured from that transaction's start; everywhere else it returns `uwTick`.
 The legacy images are unchanged and byte-identical to the previous build.
+The IM6 transactions go through `chameleon_im6_i2c.c`, which checks NACKF after
+every call: the bundled HAL returns OK for a NACKed single data byte and a
+timeout for a NACKed read address (the HAL is not edited).
+
+The diagnostic image skips the boot probe, logs `0x41` three times before any
+trigger, then once per 60 s triggers and logs `0x41` every ~50 ms for 3000 ms.
+At the first FRESH clear-to-set it dumps `0x01`, `0x11-0x13`, `0x21-0x23`,
+`0x24`, `0x30`, `0x42`, and again 500 ms later; with no transition it says so
+and dumps once. A bus fault ends the cycle; UART writes drop a line after
+100 ms; the IWDG is refreshed per line and in the wait. Lines are
+`IM6 <tag> <a> <b> <c>`.
 
 IM6 image SHA-256 (`.bin`):
 
 | Image | SHA-256 |
 |---|---|
-| `LSN50-chameleon-im6.bin` | `c876ed096f4e44490bc72fcc48cb70451b128d28bba1f481375c114f1ab1c325` |
-| `LSN50-chameleon-im6-dummy.bin` | `e492a62ff647c5b9b44ae3e47a9dac69efe948a701f7fd552340b8d0e621732c` |
-| `LSN50-chameleon-im6-diag.bin` | `a12538c2d75f6b03bc917a1426ee187fead81255af48d7a0b0bec034f7eb61a2` |
+| `LSN50-chameleon-im6.bin` | `33898611e90d7a1c06a3fe5e65997bc2d9cbf2fa1a15aac7acf208d4e666450d` |
+| `LSN50-chameleon-im6-dummy.bin` | `374cb702d64e4748c2461c4cb1ea9197a3390f6339639169ea020a9eea39c53b` |
+| `LSN50-chameleon-im6-diag.bin` | `fc3f21bab391049027586a292aff888720f8ecc9b13c16cc1e29f35ef3d38ded` |
 
 ## Wiring
 

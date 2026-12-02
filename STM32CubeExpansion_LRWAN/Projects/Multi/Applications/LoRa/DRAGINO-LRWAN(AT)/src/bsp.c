@@ -363,9 +363,6 @@ void BSP_sensor_Read( sensor_t *sensor_data, uint8_t message)
         /* Keep stock MOD=3 ADC values in sensor_data, then append the
          * Chameleon I2C sample for main.c to encode in the same uplink. */
 #ifdef CHAMELEON_IM6
-#ifdef CHAMELEON_IM6_DIAG
-        via_chameleon_im6_diag_cycle();
-#endif
         (void)via_chameleon_im6_acquire(&g_chameleon_last_sample);
 #else
         (void)via_chameleon_acquire(&g_chameleon_last_sample,
@@ -615,6 +612,13 @@ void  BSP_sensor_Init( void  )
 	{
 		if (!chameleon_i2c1_init_400khz()) {
 			PRINTF("\r\nChameleon I2C disabled; uplinks will set I2C missing\r\n");
+#if defined(CHAMELEON_IM6) && defined(CHAMELEON_IM6_DIAG)
+		} else {
+			/* Diagnostic image: no probe, so nothing touches the module before
+			 * the first logged status read. */
+			PRINTF("\r\nIM6 diag: boot probe skipped\r\n");
+		}
+#else
 #ifdef CHAMELEON_IM6
 		} else if (via_chameleon_im6_probe()) {
 #else
@@ -624,8 +628,6 @@ void  BSP_sensor_Init( void  )
 		} else {
 			PRINTF("\r\nChameleon NOT detected at 0x08\r\n");
 		}
-#if defined(CHAMELEON_IM6) && defined(CHAMELEON_IM6_DIAG)
-		via_chameleon_im6_diag_boot();
 #endif
 	}
 #endif
@@ -793,39 +795,22 @@ void chameleon_board_i2c_reinit(void)
     (void)chameleon_i2c1_init_400khz();
 }
 
-static chameleon_i2c_status_t chameleon_im6_map(HAL_StatusTypeDef hs)
-{
-    if (hs == HAL_OK)      return CHAMELEON_I2C_OK;
-    if (hs == HAL_TIMEOUT || hs == HAL_BUSY) return CHAMELEON_I2C_ERR_TIMEOUT;
-    return CHAMELEON_I2C_ERR_NACK;
-}
+int chameleon_board_i2c_is_ready(void) { return g_chameleon_i2c_ready; }
 
-chameleon_i2c_status_t chameleon_board_i2c_write_to(uint8_t addr7, const uint8_t *data,
-                                                    size_t len, uint32_t timeout_ms)
-{
-    uint16_t addr8 = (uint16_t)addr7 << 1;
-    if (!g_chameleon_i2c_ready) { return CHAMELEON_I2C_ERR_NACK; }
-    if (len == 0) {
-        return chameleon_im6_map(HAL_I2C_IsDeviceReady(&I2cHandle1, addr8, 1, timeout_ms));
-    }
-    return chameleon_im6_map(HAL_I2C_Master_Transmit(&I2cHandle1, addr8, (uint8_t *)data,
-                                                     (uint16_t)len, timeout_ms));
-}
-
-chameleon_i2c_status_t chameleon_board_i2c_read_reg_to(uint8_t addr7, uint8_t reg,
-                                                       uint8_t *rdata, size_t rlen,
-                                                       uint32_t timeout_ms)
-{
-    if (!g_chameleon_i2c_ready) { return CHAMELEON_I2C_ERR_NACK; }
-    return chameleon_im6_map(HAL_I2C_Mem_Read(&I2cHandle1, (uint16_t)addr7 << 1, reg,
-                                              I2C_MEMADD_SIZE_8BIT, rdata, (uint16_t)rlen,
-                                              timeout_ms));
-}
+/* chameleon_board_i2c_write_to / read_reg_to live in chameleon_im6_i2c.c. */
 
 #ifdef CHAMELEON_IM6_DIAG
-void chameleon_board_diag_line(const char *tag, uint32_t a, uint32_t b, uint32_t c)
+int chameleon_board_diag_try(const char *tag, uint32_t a, uint32_t b, uint32_t c)
 {
-    PPRINTF("IM6 %s %lu %lu %lu\r\n", tag, (unsigned long)a, (unsigned long)b, (unsigned long)c);
+    return TraceSend("IM6 %s %lu %lu %lu\r\n", tag, (unsigned long)a, (unsigned long)b,
+                     (unsigned long)c) == 0 ? 0 : -1;
+}
+
+void chameleon_board_diag_wdg(void) { IWDG_Refresh(); }
+
+int chameleon_board_diag_i2c_open(void)
+{
+    return g_chameleon_i2c_ready ? 1 : chameleon_i2c1_init_400khz();
 }
 #endif
 #endif /* CHAMELEON_IM6 */

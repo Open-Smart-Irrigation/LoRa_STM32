@@ -26,6 +26,16 @@ static int      g_nack_valid;
 static uint8_t  g_nack_reg;
 static int      g_nack_trigger;
 
+static uint32_t g_overshoot;
+static uint32_t g_extra_reg_ms[256];
+static uint8_t  g_script[64];
+static size_t   g_script_n, g_script_i;
+static int      g_diag_stall;
+#define MAX_DIAG 512
+static struct { char tag[16]; uint32_t a, b, c; uint64_t at; } g_diag[MAX_DIAG];
+static size_t g_diag_n, g_diag_dropped, g_wdg;
+static int g_fault_call;
+
 static int      g_triggered;
 static uint64_t g_trigger_at;
 static int      g_extra_used;
@@ -57,7 +67,42 @@ void mock_im6_reset(void) {
     g_triggered = 0; g_trigger_at = 0; g_extra_used = 0;
     g_ncalls = 0; g_triggers = g_reinits = g_outside = g_enters = g_exits = 0;
     g_scope = 0; g_scope_start_rtc = 0; g_first_ready = -1;
+    g_overshoot = 0; memset(g_extra_reg_ms, 0, sizeof(g_extra_reg_ms));
+    g_script_n = g_script_i = 0; g_diag_stall = 0; g_diag_n = g_diag_dropped = g_wdg = 0;
+    g_fault_call = -1;
 }
+
+void mock_im6_set_delay_overshoot_ms(uint32_t ms) { g_overshoot = ms; }
+void mock_im6_set_extra_ms_on_reg(uint8_t reg, uint32_t ms) { g_extra_reg_ms[reg] = ms; }
+void mock_im6_set_status_script(const uint8_t *seq, size_t n) {
+    if (n > sizeof(g_script)) n = sizeof(g_script);
+    memcpy(g_script, seq, n); g_script_n = n; g_script_i = 0;
+}
+void mock_im6_diag_stall(int on) { g_diag_stall = on; }
+size_t mock_im6_diag_line_count(void) { return g_diag_n; }
+const char *mock_im6_diag_tag(size_t i) { return g_diag[i].tag; }
+uint32_t mock_im6_diag_a(size_t i) { return g_diag[i].a; }
+uint32_t mock_im6_diag_b(size_t i) { return g_diag[i].b; }
+uint32_t mock_im6_diag_c(size_t i) { return g_diag[i].c; }
+uint64_t mock_im6_diag_at_ms(size_t i) { return g_diag[i].at; }
+size_t mock_im6_diag_dropped(void) { return g_diag_dropped; }
+size_t mock_im6_wdg_count(void) { return g_wdg; }
+int mock_im6_fault_at_call(int n) { int old = g_fault_call; g_fault_call = n; return old; }
+
+int chameleon_board_diag_try(const char *tag, uint32_t a, uint32_t b, uint32_t c) {
+    if (g_diag_stall) { g_sim += 1; g_diag_dropped++; return -1; }
+    if (g_diag_n < MAX_DIAG) {
+        size_t n = strlen(tag); if (n > 15) n = 15;
+        memcpy(g_diag[g_diag_n].tag, tag, n); g_diag[g_diag_n].tag[n] = 0;
+        g_diag[g_diag_n].a = a; g_diag[g_diag_n].b = b; g_diag[g_diag_n].c = c;
+        g_diag[g_diag_n].at = g_sim;
+        g_diag_n++;
+    }
+    return 0;
+}
+void chameleon_board_diag_wdg(void) { g_wdg++; }
+int chameleon_board_diag_i2c_open(void) { return 1; }
+int chameleon_board_i2c_is_ready(void) { return 1; }
 
 uint64_t mock_im6_sim_ms(void)                  { return g_sim; }
 void mock_im6_set_rtc_origin(uint32_t o)        { g_origin = o; }
@@ -102,7 +147,7 @@ uint32_t chameleon_board_elapsed_ms(uint32_t start) {
     return (uint32_t)(((uint64_t)now + MOCK_IM6_RTC_MOD_MS - start) % MOCK_IM6_RTC_MOD_MS);
 }
 
-void chameleon_board_delay_ms(uint32_t ms) { g_sim += ms; g_sleep_total += ms; }
+void chameleon_board_delay_ms(uint32_t ms) { g_sim += ms + (ms ? g_overshoot : 0U); g_sleep_total += ms; }
 uint16_t chameleon_board_battery_mv(void)  { return g_battery; }
 void chameleon_board_i2c_reinit(void)      { g_reinits++; }
 
@@ -150,7 +195,9 @@ static mock_im6_call_t *begin(uint8_t reg, int is_write, uint32_t timeout_ms) {
 
 chameleon_i2c_status_t chameleon_board_i2c_write_to(uint8_t addr7, const uint8_t *data,
                                                     size_t len, uint32_t timeout_ms) {
+    int idx = (int)g_ncalls;
     mock_im6_call_t *c = begin(len == 0 ? 0xFF : data[0], 1, timeout_ms);
+    if (idx == g_fault_call) return finish(c, timeout_ms + 25U, CHAMELEON_I2C_ERR_TIMEOUT);
     if (g_stuck_bus) return finish(c, timeout_ms + 25U, CHAMELEON_I2C_ERR_TIMEOUT);
     if (!g_present || addr7 != CHAMELEON_I2C_ADDR_7BIT) return finish(c, g_call_ms, CHAMELEON_I2C_ERR_NACK);
     if (len == 1 && data[0] == CHAMELEON_CMD_TRIGGER) {
@@ -166,9 +213,11 @@ chameleon_i2c_status_t chameleon_board_i2c_write_to(uint8_t addr7, const uint8_t
 chameleon_i2c_status_t chameleon_board_i2c_read_reg_to(uint8_t addr7, uint8_t reg,
                                                        uint8_t *rdata, size_t rlen,
                                                        uint32_t timeout_ms) {
+    int idx = (int)g_ncalls;
     mock_im6_call_t *c = begin(reg, 0, timeout_ms);
-    uint32_t dur = g_call_ms;
+    uint32_t dur = g_call_ms + g_extra_reg_ms[reg];
     int done;
+    if (idx == g_fault_call) return finish(c, timeout_ms + 25U, CHAMELEON_I2C_ERR_TIMEOUT);
     if (g_stuck_bus) return finish(c, timeout_ms + 25U, CHAMELEON_I2C_ERR_TIMEOUT);
     if (g_timeout_next_valid && g_timeout_next_reg == reg) {
         g_timeout_next_valid = 0;
@@ -186,6 +235,8 @@ chameleon_i2c_status_t chameleon_board_i2c_read_reg_to(uint8_t addr7, uint8_t re
             v = g_stuck_status;
         } else if (!g_triggered) {
             v = g_status_ready;                              /* power-up reading */
+        } else if (g_triggered && g_script_i < g_script_n) {
+            v = g_script[g_script_i++];
         } else if (done) {
             v = g_status_ready;
         } else {
@@ -217,6 +268,10 @@ chameleon_i2c_status_t chameleon_board_i2c_read_reg_to(uint8_t addr7, uint8_t re
     case CHAMELEON_CMD_REF:
         if (rlen != 4) return finish(c, dur, CHAMELEON_I2C_ERR_BUS);
         le32put(rdata, g_ref);
+        break;
+    case CHAMELEON_CMD_WAKE:
+        if (rlen != 2) return finish(c, dur, CHAMELEON_I2C_ERR_BUS);
+        rdata[0] = 0x34; rdata[1] = 0x12;
         break;
     case CHAMELEON_CMD_ID:
         if (rlen != 8) return finish(c, dur, CHAMELEON_I2C_ERR_BUS);

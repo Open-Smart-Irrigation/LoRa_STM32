@@ -76,10 +76,16 @@ size_t chameleon_payload_encode_v3(uint8_t *buf, size_t buf_len,
     }
     put_u16_be(&buf[39], ref);
 
+    /* A channel is open when its compensated or raw value is at or above the
+     * IM6 open sentinel, whatever the caller put in status_flags. Saturation
+     * implies it (0xFFFFFF > 9999999). */
     flags = (uint8_t)(sample->status_flags & 0x7FU);
-    if (sat[0] || sat[3]) flags |= CHAMELEON_FLAG_CH1_OPEN;
-    if (sat[1] || sat[4]) flags |= CHAMELEON_FLAG_CH2_OPEN;
-    if (sat[2] || sat[5]) flags |= CHAMELEON_FLAG_CH3_OPEN;
+    if (sat[0] || sat[3] || sample->r1_ohm_comp >= CHAMELEON_V3_OPEN_OHMS ||
+        sample->r1_ohm_raw >= CHAMELEON_V3_OPEN_OHMS) flags |= CHAMELEON_FLAG_CH1_OPEN;
+    if (sat[1] || sat[4] || sample->r2_ohm_comp >= CHAMELEON_V3_OPEN_OHMS ||
+        sample->r2_ohm_raw >= CHAMELEON_V3_OPEN_OHMS) flags |= CHAMELEON_FLAG_CH2_OPEN;
+    if (sat[2] || sat[5] || sample->r3_ohm_comp >= CHAMELEON_V3_OPEN_OHMS ||
+        sample->r3_ohm_raw >= CHAMELEON_V3_OPEN_OHMS) flags |= CHAMELEON_FLAG_CH3_OPEN;
     buf[9] = flags;
     return CHAMELEON_PAYLOAD_LEN_V3;
 }

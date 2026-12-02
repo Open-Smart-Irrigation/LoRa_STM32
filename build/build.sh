@@ -282,9 +282,12 @@ OBJS="$OBJS ./build/obj/aes_fc1b9773.o"
 echo "CC cmac.c"
 arm-none-eabi-gcc @'./build/cflags.rsp' "${EXTRA_CFLAGS[@]}" -c './STM32CubeExpansion_LRWAN/Middlewares/Third_Party/Lora/Crypto/cmac.c' -o './build/obj/cmac_a4bbb0de.o'
 OBJS="$OBJS ./build/obj/cmac_a4bbb0de.o"
+if [ "${IM6:-0}" != "1" ]; then
+# The IM6 images use via_chameleon_im6.c; the legacy driver is compiled out.
 echo "CC via_chameleon.c"
 arm-none-eabi-gcc @'./build/cflags.rsp' "${EXTRA_CFLAGS[@]}" -c './STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/via_chameleon.c' -o './build/obj/via_chameleon.o'
 OBJS="$OBJS ./build/obj/via_chameleon.o"
+fi
 echo "CC chameleon_payload.c"
 arm-none-eabi-gcc @'./build/cflags.rsp' "${EXTRA_CFLAGS[@]}" -c './STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/chameleon_payload.c' -o './build/obj/chameleon_payload.o'
 OBJS="$OBJS ./build/obj/chameleon_payload.o"
@@ -292,6 +295,9 @@ if [ "${IM6:-0}" = "1" ]; then
 echo "CC via_chameleon_im6.c"
 arm-none-eabi-gcc @'./build/cflags.rsp' "${EXTRA_CFLAGS[@]}" -c './STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/via_chameleon_im6.c' -o './build/obj/via_chameleon_im6.o'
 OBJS="$OBJS ./build/obj/via_chameleon_im6.o"
+echo "CC chameleon_im6_i2c.c"
+arm-none-eabi-gcc @'./build/cflags.rsp' "${EXTRA_CFLAGS[@]}" -c './STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/chameleon_im6_i2c.c' -o './build/obj/chameleon_im6_i2c.o'
+OBJS="$OBJS ./build/obj/chameleon_im6_i2c.o"
 fi
 
 echo "LINK"

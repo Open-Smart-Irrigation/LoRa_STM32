@@ -57,6 +57,21 @@ void mock_im6_stuck_bus(int on);                        /* every call times out 
 void mock_im6_timeout_next_read_of(uint8_t reg);        /* one-shot timeout */
 void mock_im6_nack_reg(uint8_t reg);                    /* persistent NACK on reads of reg */
 void mock_im6_nack_trigger(int on);
+void mock_im6_set_delay_overshoot_ms(uint32_t ms);      /* every board delay ends this much late (RTC tick granularity) */
+void mock_im6_set_extra_ms_on_reg(uint8_t reg, uint32_t ms); /* reads of reg run this much longer than the caller's bound */
+void mock_im6_set_status_script(const uint8_t *seq, size_t n); /* status reads return seq[0..n-1] in turn after the trigger, then the ready value */
+
+/* diagnostic image hooks */
+void mock_im6_diag_stall(int on);                       /* chameleon_board_diag_try always fails */
+size_t mock_im6_diag_line_count(void);
+const char *mock_im6_diag_tag(size_t i);
+uint32_t mock_im6_diag_a(size_t i);
+uint32_t mock_im6_diag_b(size_t i);
+uint32_t mock_im6_diag_c(size_t i);
+uint64_t mock_im6_diag_at_ms(size_t i);
+size_t mock_im6_diag_dropped(void);
+size_t mock_im6_wdg_count(void);
+int    mock_im6_fault_at_call(int n);                   /* the n-th I2C call (0-based) times out; -1 off */
 
 /* observers */
 const mock_im6_call_t *mock_im6_calls(size_t *n);
