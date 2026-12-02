@@ -55,23 +55,98 @@ measured from that transaction's start; everywhere else it returns `uwTick`.
 The legacy images are unchanged and byte-identical to the previous build.
 The IM6 transactions go through `chameleon_im6_i2c.c`, which checks NACKF after
 every call: the bundled HAL returns OK for a NACKed single data byte and a
-timeout for a NACKed read address (the HAL is not edited).
+timeout for a NACKed read address (the HAL is not edited). A timeout counts as
+a clean NACK only when NACKF and STOPF are set and the bus is idle (BUSY
+clear); NACKF without a completed STOP, or with the bus still busy, is a bus
+timeout and re-initialises I2C1.
 
-The diagnostic image skips the boot probe, logs `0x41` three times before any
-trigger, then once per 60 s triggers and logs `0x41` every ~50 ms for 3000 ms.
-At the first FRESH clear-to-set it dumps `0x01`, `0x11-0x13`, `0x21-0x23`,
-`0x24`, `0x30`, `0x42`, and again 500 ms later; with no transition it says so
-and dumps once. A bus fault ends the cycle; UART writes drop a line after
-100 ms; the IWDG is refreshed per line and in the wait. Lines are
-`IM6 <tag> <a> <b> <c>`.
+The diagnostic image has its own startup: `main()` calls `HW_DiagInit()`, not
+`HW_Init()`. It drives the switched 5 V output off, starts the RTC and the
+trace UART and arms the watchdog, then opens I2C1 on PB6/PB7. It never reads
+the saved configuration, so a saved `AT+MOD` cannot start another sensor or
+switch 5 V on, it writes nothing to the EEPROM, and it skips the ADC, SPI,
+radio and LoRa stack. It skips the boot probe, logs `0x41` three times before
+any trigger, then once per 60 s triggers and logs `0x41` every ~50 ms for
+3000 ms. At the first FRESH clear-to-set it dumps `0x01`, `0x11-0x13`,
+`0x21-0x23`, `0x24`, `0x30`, `0x42`, and again 500 ms later; with no
+transition it says so and dumps once. A bus fault ends the cycle.
+
+Nothing is printed while a capture runs. UART output at 9600 baud costs tens
+of milliseconds a line and would move the captures, so each line is recorded
+with the time taken at I2C completion (milliseconds from the trigger) and the
+whole transcript is printed once the cycle ends (the boot status lines
+likewise, after the third read). The record buffer holds 128 lines (2 KiB of
+static RAM; the image uses about 10.4 KiB of 20 KiB); a line that does not fit
+is counted and reported as `IM6 ovf <n> 0 0`. A UART that does not drain drops
+a line after 100 ms; the IWDG is refreshed per line and in the wait.
+
+### Bench capture
+
+Serial console: the LSN50 AT console on LPUART1, PA2 (TX) and PA3 (RX), 9600
+baud, 8 data bits, no parity, 1 stop bit (8N1), no flow control. The
+diagnostic image only transmits; it ignores input.
+
+The repo documents no flashing method. Flash `build/LSN50-chameleon-im6-diag.bin`
+to the LSN50 with whatever SWD or bootloader tool you already use for it, then
+check what is on the board against the table below: the image identifies
+itself by printing `IM6 st ...` lines within a few seconds of reset and never
+a LoRaWAN join line; the file identifies itself by SHA-256
+(`sha256sum build/LSN50-chameleon-im6-diag.bin`).
+
+Line format: `IM6 <tag> <a> <b> <c>`, decimal. `rc` is 0 OK, 1 no budget, 2 NACK or
+bus error, 3 bus timeout (I2C1 re-initialised).
+
+| Tag | a | b | c |
+|---|---|---|---|
+| `st` | ms since cycle start | `0x41` status byte, 65535 on a failed read | rc |
+| `trig` | ms | 0 | rc |
+| `cap` | ms of the FRESH clear-to-set | 0 | 0 |
+| `reg` | `(round << 8) \| register` | value (`0x01`: signed, x100 C) | rc (0 on a good read) |
+| `id` | round | `0x30` bytes 0-3, little-endian | bytes 4-7 |
+| `notrans` | ms | 1 if FRESH was ever seen clear | 0 |
+| `done` | ms | 0 | 0 |
+
+Sample, one cycle (R2 connected; `0x42` is read as a 2-byte value):
+
+```
+IM6 st 3 7 0
+IM6 st 56 7 0
+IM6 st 109 7 0
+IM6 trig 3 0 0
+IM6 st 16 6 0
+IM6 st 69 6 0
+IM6 st 1021 7 0
+IM6 cap 1021 0 0
+IM6 reg 1 1987 0
+IM6 reg 17 1100 0
+IM6 reg 18 10000 0
+IM6 reg 19 101200 0
+IM6 reg 33 1200 0
+IM6 reg 34 10000 0
+IM6 reg 35 102200 0
+IM6 reg 36 10000 0
+IM6 id 0 3681185064 4043309071
+IM6 reg 66 0 0
+...
+IM6 reg 257 1987 0
+...
+IM6 id 1 3681185064 4043309071
+IM6 reg 322 0 0
+IM6 done 3016 0 0
+```
+
+The first three `st` lines are the boot status (before any trigger); the lines
+from `trig` are one cycle. Register `0x24` (`reg 36` and `reg 292`) is the
+reference read: a NACK there shows as `reg 36 0 2`. Round-1 dump: `reg 257`
+onward, a = 256 + the register number, starting 500 ms after `cap`.
 
 IM6 image SHA-256 (`.bin`):
 
 | Image | SHA-256 |
 |---|---|
-| `LSN50-chameleon-im6.bin` | `33898611e90d7a1c06a3fe5e65997bc2d9cbf2fa1a15aac7acf208d4e666450d` |
-| `LSN50-chameleon-im6-dummy.bin` | `374cb702d64e4748c2461c4cb1ea9197a3390f6339639169ea020a9eea39c53b` |
-| `LSN50-chameleon-im6-diag.bin` | `fc3f21bab391049027586a292aff888720f8ecc9b13c16cc1e29f35ef3d38ded` |
+| `LSN50-chameleon-im6.bin` | `fd53107b065593d9ad37a0a6a138e082fc049ac3033a668671ab06c6de3e77be` |
+| `LSN50-chameleon-im6-dummy.bin` | `20d0f4063b6d7880aa723eac914009dfa15db3aed9faf57bcdbd436aba73ff83` |
+| `LSN50-chameleon-im6-diag.bin` | `f07c8d0e4d71485406359867d33fea1e124e1c77288b6d444e8b394cd608fcce` |
 
 ## Wiring
 

@@ -127,6 +127,14 @@ uint8_t HW_GetBatteryLevel( void );
  */
 void HW_Init( void );
 
+#ifdef CHAMELEON_IM6_DIAG
+/*!
+ * \brief Startup of the IM6 diagnostic image: 5 V off, RTC, trace UART. No
+ *        saved-configuration read, no mode-driven sensor init.
+ */
+void HW_DiagInit( void );
+#endif
+
   /*!
  * \brief De-initializes the target board peripherals to decrease power
  *        consumption.

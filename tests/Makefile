@@ -22,6 +22,7 @@ all: test
 test: $(addprefix $(OBJDIR)/test_,$(TESTS))
 	python3 ../build/check_sscanf_widths.py
 	python3 test_at_mod_parser.py
+	python3 test_im6_diag_startup.py
 	@set -e; for t in $^; do \
 		printf "running %s ... " "$$t"; \
 		"./$$t" || { echo FAIL; exit 1; }; \

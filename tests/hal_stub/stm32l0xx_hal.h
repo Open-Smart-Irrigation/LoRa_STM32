@@ -19,6 +19,7 @@ typedef struct {
 
 #define I2C_ISR_NACKF      (1U << 4)
 #define I2C_ISR_STOPF      (1U << 5)
+#define I2C_ISR_BUSY       (1U << 15)
 #define I2C_ICR_NACKCF     (1U << 4)
 #define I2C_ICR_STOPCF     (1U << 5)
 #define I2C_CR2_SADD       (0x3FFU)

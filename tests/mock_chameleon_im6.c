@@ -31,6 +31,7 @@ static uint32_t g_extra_reg_ms[256];
 static uint8_t  g_script[64];
 static size_t   g_script_n, g_script_i;
 static int      g_diag_stall;
+static uint32_t g_diag_cost;
 #define MAX_DIAG 512
 static struct { char tag[16]; uint32_t a, b, c; uint64_t at; } g_diag[MAX_DIAG];
 static size_t g_diag_n, g_diag_dropped, g_wdg;
@@ -68,7 +69,7 @@ void mock_im6_reset(void) {
     g_ncalls = 0; g_triggers = g_reinits = g_outside = g_enters = g_exits = 0;
     g_scope = 0; g_scope_start_rtc = 0; g_first_ready = -1;
     g_overshoot = 0; memset(g_extra_reg_ms, 0, sizeof(g_extra_reg_ms));
-    g_script_n = g_script_i = 0; g_diag_stall = 0; g_diag_n = g_diag_dropped = g_wdg = 0;
+    g_script_n = g_script_i = 0; g_diag_stall = 0; g_diag_cost = 0; g_diag_n = g_diag_dropped = g_wdg = 0;
     g_fault_call = -1;
 }
 
@@ -79,6 +80,7 @@ void mock_im6_set_status_script(const uint8_t *seq, size_t n) {
     memcpy(g_script, seq, n); g_script_n = n; g_script_i = 0;
 }
 void mock_im6_diag_stall(int on) { g_diag_stall = on; }
+void mock_im6_diag_print_cost(uint32_t ms) { g_diag_cost = ms; }
 size_t mock_im6_diag_line_count(void) { return g_diag_n; }
 const char *mock_im6_diag_tag(size_t i) { return g_diag[i].tag; }
 uint32_t mock_im6_diag_a(size_t i) { return g_diag[i].a; }
@@ -91,6 +93,7 @@ int mock_im6_fault_at_call(int n) { int old = g_fault_call; g_fault_call = n; re
 
 int chameleon_board_diag_try(const char *tag, uint32_t a, uint32_t b, uint32_t c) {
     if (g_diag_stall) { g_sim += 1; g_diag_dropped++; return -1; }
+    g_sim += g_diag_cost;
     if (g_diag_n < MAX_DIAG) {
         size_t n = strlen(tag); if (n > 15) n = 15;
         memcpy(g_diag[g_diag_n].tag, tag, n); g_diag[g_diag_n].tag[n] = 0;

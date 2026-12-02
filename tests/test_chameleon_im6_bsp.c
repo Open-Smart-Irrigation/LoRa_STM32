@@ -38,7 +38,11 @@ typedef enum {
     B_NACK_ADDR_TIMEOUT,  /* Mem_Read: HAL_TIMEOUT after the timeout, NACKF|STOPF set */
     B_TIMEOUT,            /* HAL_TIMEOUT, no NACK flag */
     B_BUSY,               /* HAL_BUSY */
-    B_ERROR_AF            /* HAL_ERROR, flags already cleared by the HAL */
+    B_ERROR_AF,           /* HAL_ERROR, flags already cleared by the HAL */
+    B_TIMEOUT_NACK_BUSY,  /* HAL_TIMEOUT, NACKF set, STOPF not set, bus still BUSY */
+    B_TIMEOUT_NACK_STOP_BUSY, /* HAL_TIMEOUT, NACKF|STOPF set but the bus is still BUSY */
+    B_TIMEOUT_NACK_NO_STOP, /* HAL_TIMEOUT, NACKF set, STOPF not set, bus idle */
+    B_TIMEOUT_STOP_ONLY   /* HAL_TIMEOUT, STOPF set, no NACKF */
 } behaviour_t;
 
 static uint64_t g_sim;
@@ -76,6 +80,8 @@ HAL_StatusTypeDef HAL_I2C_Master_Transmit(I2C_HandleTypeDef *h, uint16_t addr, u
     case B_NACK_DATA_HAL_OK:
         g_sim += 3; g_i2c.ISR |= I2C_ISR_NACKF | I2C_ISR_STOPF; return HAL_OK;
     case B_TIMEOUT: g_sim += to + 25; return HAL_TIMEOUT;
+    case B_TIMEOUT_NACK_BUSY:
+        g_sim += to; g_i2c.ISR |= I2C_ISR_NACKF | I2C_ISR_BUSY; return HAL_TIMEOUT;
     case B_BUSY: return HAL_BUSY;
     case B_ERROR_AF: g_sim += 3; return HAL_ERROR;
     default: break;
@@ -102,6 +108,14 @@ HAL_StatusTypeDef HAL_I2C_Mem_Read(I2C_HandleTypeDef *h, uint16_t addr, uint16_t
     case B_NACK_ADDR_TIMEOUT:
         g_sim += to; g_i2c.ISR |= I2C_ISR_NACKF | I2C_ISR_STOPF; return HAL_TIMEOUT;
     case B_TIMEOUT: g_sim += to + 25; return HAL_TIMEOUT;
+    case B_TIMEOUT_NACK_BUSY:
+        g_sim += to; g_i2c.ISR |= I2C_ISR_NACKF | I2C_ISR_BUSY; return HAL_TIMEOUT;
+    case B_TIMEOUT_NACK_STOP_BUSY:
+        g_sim += to; g_i2c.ISR |= I2C_ISR_NACKF | I2C_ISR_STOPF | I2C_ISR_BUSY; return HAL_TIMEOUT;
+    case B_TIMEOUT_NACK_NO_STOP:
+        g_sim += to; g_i2c.ISR |= I2C_ISR_NACKF; return HAL_TIMEOUT;
+    case B_TIMEOUT_STOP_ONLY:
+        g_sim += to; g_i2c.ISR |= I2C_ISR_STOPF; return HAL_TIMEOUT;
     case B_BUSY: return HAL_BUSY;
     case B_ERROR_AF: g_sim += 3; return HAL_ERROR;
     default: break;
@@ -199,6 +213,29 @@ static void test_bsp_ref_real_timeout_is_i2c_missing(void) {
     ASSERT_EQ(s.r2_ohm_comp, 0, "data dropped");
 }
 
+/* Review round 2, finding 1: HAL_TIMEOUT with NACKF but no completed STOP, or a
+ * bus still BUSY, is a bus fault: I2C_MISSING and an I2C1 re-init, never a
+ * usable sample. Only NACKF|STOPF with an idle bus is a clean NACK. */
+static void test_bsp_ref_mixed_timeout_status_is_fault(void) {
+    chameleon_im6_sample_t s;
+    behaviour_t cases[4] = { B_TIMEOUT_NACK_BUSY, B_TIMEOUT_NACK_STOP_BUSY, B_TIMEOUT_NACK_NO_STOP, B_TIMEOUT_STOP_ONLY };
+    int i;
+    for (i = 0; i < 4; i++) {
+        reset();
+        g_read_beh[CHAMELEON_CMD_REF] = cases[i];
+        ASSERT_EQ(via_chameleon_im6_acquire(&s), 0, "mixed-status timeout: sample not usable");
+        ASSERT_TRUE(s.status_flags & CHAMELEON_FLAG_I2C_MISSING, "mixed-status timeout: I2C_MISSING");
+        ASSERT_EQ(g_reinits, 1, "mixed-status timeout: I2C re-init");
+        ASSERT_EQ(s.r2_ohm_comp, 0, "mixed-status timeout: data dropped");
+    }
+    /* trigger write: NACKF + BUSY, no STOPF, as a timeout */
+    reset();
+    g_write_beh = B_TIMEOUT_NACK_BUSY;
+    ASSERT_EQ(via_chameleon_im6_acquire(&s), 0, "write mixed-status timeout: not usable");
+    ASSERT_EQ(g_reinits, 1, "write mixed-status timeout: re-init");
+    ASSERT_EQ(g_status_reads, 0, "write mixed-status timeout: no status read");
+}
+
 static void test_bsp_ref_busy_is_i2c_missing(void) {
     chameleon_im6_sample_t s;
     reset();
@@ -250,6 +287,7 @@ int main(void) {
     test_bsp_trigger_byte_nack_is_nack();
     test_bsp_ref_repeated_start_nack_keeps_sample();
     test_bsp_ref_real_timeout_is_i2c_missing();
+    test_bsp_ref_mixed_timeout_status_is_fault();
     test_bsp_ref_busy_is_i2c_missing();
     test_bsp_status_busy_and_timeout_reinit();
     test_bsp_status_nack_no_reinit();

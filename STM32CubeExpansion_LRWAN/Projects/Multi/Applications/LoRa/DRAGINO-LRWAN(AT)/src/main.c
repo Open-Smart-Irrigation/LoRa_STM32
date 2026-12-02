@@ -255,6 +255,17 @@ int main( void )
   /* Configure the debug mode*/
   DBG_Init( );
   
+#ifdef CHAMELEON_IM6_DIAG
+  /* Bench capture image: its own startup. HW_Init would read the saved
+   * configuration and run the mode-driven sensor init, which can switch 5 V
+   * on and hang before the watchdog is armed. Nothing here reads or writes
+   * the EEPROM: 5 V off, RTC, trace UART, watchdog, I2C1, then the capture
+   * loop. No LoRa stack, no join, no uplink, no ordinary acquire; the loop
+   * refreshes the IWDG itself. */
+  HW_DiagInit( );
+  iwdg_init( );
+  via_chameleon_im6_diag_main( );
+#else
   /* Configure the hardware*/
   HW_Init( );
  
@@ -263,10 +274,6 @@ int main( void )
   CMD_Init();
 	
 	iwdg_init();		
-#ifdef CHAMELEON_IM6_DIAG
-	/* Bench capture image: no LoRa stack, no join, no uplink, no ordinary
-	 * acquire. The diagnostic loop refreshes the IWDG itself. */
-	via_chameleon_im6_diag_main();
 #endif
 	
  	StartIWDGRefresh(); 

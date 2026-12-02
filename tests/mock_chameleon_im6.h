@@ -62,6 +62,7 @@ void mock_im6_set_extra_ms_on_reg(uint8_t reg, uint32_t ms); /* reads of reg run
 void mock_im6_set_status_script(const uint8_t *seq, size_t n); /* status reads return seq[0..n-1] in turn after the trigger, then the ready value */
 
 /* diagnostic image hooks */
+void mock_im6_diag_print_cost(uint32_t ms);            /* every accepted print takes this long (9600 baud ~ 25 ms a line) */
 void mock_im6_diag_stall(int on);                       /* chameleon_board_diag_try always fails */
 size_t mock_im6_diag_line_count(void);
 const char *mock_im6_diag_tag(size_t i);

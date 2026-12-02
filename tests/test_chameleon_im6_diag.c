@@ -55,7 +55,7 @@ static void test_diag_boot_status_only(void) {
  * the full register set at clear->set and again 500 ms later, no ordinary acquire. */
 static void test_diag_cycle_captures_twice(void) {
     size_t n, i, st = 0; const mock_im6_call_t *c;
-    int d0, d1;
+    int d0 = 0, d1 = 0;
     uint64_t t_cap, t1;
     mock_im6_reset();
     via_chameleon_im6_diag_cycle();
@@ -97,19 +97,24 @@ static void test_diag_cycle_captures_twice(void) {
             ASSERT_EQ(mock_im6_reads_of(regs[r]), 2, "each register read exactly twice");
         }
     }
-    /* the second dump starts >= 500 ms after the capture, the first at the capture */
+    /* the second dump starts 500 ms after the capture, the first at it; times
+     * are the I2C calls' own start times, not the print times */
     {
-        size_t k;
+        size_t k, first_temp = 0, second_temp = 0, nt = 0;
+        uint64_t t0 = c[0].start_ms;
         for (k = 0; k < mock_im6_diag_line_count(); k++) if (strcmp(mock_im6_diag_tag(k), "cap") == 0) break;
         t_cap = mock_im6_diag_a(k);
-        d0 = reg_line_index(0, CHAMELEON_CMD_TEMP, 0);
-        d1 = reg_line_index(1, CHAMELEON_CMD_TEMP, 0);
-        ASSERT_TRUE(d0 >= 0 && d1 >= 0, "dumps found");
-        t1 = mock_im6_diag_at_ms((size_t)d1);
+        for (k = 0; k < n; k++) {
+            if (!c[k].is_write && c[k].reg == CHAMELEON_CMD_TEMP) { if (nt == 0) first_temp = k; else second_temp = k; nt++; }
+        }
+        ASSERT_EQ(nt, 2, "two dumps");
+        ASSERT_TRUE(c[first_temp].start_ms - t0 >= t_cap, "first dump not before the capture");
+        ASSERT_TRUE(c[first_temp].start_ms - t0 <= t_cap + 5, "first dump at the transition");
+        t1 = c[second_temp].start_ms - t0;
         ASSERT_TRUE(t1 >= t_cap + 500, "second dump 500 ms after the capture");
-        ASSERT_TRUE(t1 <= t_cap + 700, "second dump not late");
-        ASSERT_TRUE(mock_im6_diag_at_ms((size_t)d0) <= t_cap + 100, "first dump at the transition");
+        ASSERT_TRUE(t1 <= t_cap + 505, "second dump on time");
     }
+    (void)d0; (void)d1;
     ASSERT_EQ(mock_im6_calls_outside_scope(), 0, "no call outside a scope");
     ASSERT_EQ(mock_im6_scope_open(), 0, "scope closed");
 }
@@ -185,6 +190,93 @@ static void test_diag_print_is_bounded(void) {
     ASSERT_TRUE(mock_im6_sim_ms() < 60000U, "a cycle with a dead UART ends");
 }
 
+/* Review round 2, finding 3: UART output must not move the capture. With a slow
+ * UART (25 ms a line) and with a dead one, every I2C call starts at the same
+ * moment as with an instant UART, so FRESH is stamped at I2C completion and the
+ * dumps land at 0 and 500 ms. The transcript prints only after the cycle. */
+static void record_times(uint64_t *out, size_t cap, size_t *nout, uint64_t *t0) {
+    size_t n, i; const mock_im6_call_t *c = mock_im6_calls(&n);
+    for (i = 0; i < n && i < cap; i++) out[i] = c[i].start_ms - c[0].start_ms;
+    *nout = n < cap ? n : cap; *t0 = c[0].start_ms;
+}
+
+static void test_diag_uart_does_not_shift_capture(void) {
+    static uint64_t base[512], other[512];
+    size_t nb, no, i, k; uint64_t t0b, t0o;
+    uint32_t t_cap = 0;
+    int mode;
+    mock_im6_reset();
+    via_chameleon_im6_diag_cycle();
+    record_times(base, 512, &nb, &t0b);
+    for (k = 0; k < mock_im6_diag_line_count(); k++) if (strcmp(mock_im6_diag_tag(k), "cap") == 0) t_cap = mock_im6_diag_a(k);
+    ASSERT_TRUE(t_cap > 0, "baseline has a capture");
+    for (mode = 0; mode < 2; mode++) {
+        mock_im6_reset();
+        if (mode == 0) mock_im6_diag_print_cost(25); else mock_im6_diag_stall(1);
+        via_chameleon_im6_diag_cycle();
+        record_times(other, 512, &no, &t0o);
+        ASSERT_EQ(no, nb, "same number of I2C calls");
+        for (i = 0; i < nb; i++) ASSERT_EQ(other[i], base[i], "I2C call timestamp unchanged by the UART");
+    }
+    /* and with a slow UART the first dump is at the capture, the second 500 ms later */
+    {
+        const mock_im6_call_t *c; size_t n, nt = 0; uint64_t first = 0, second = 0;
+        mock_im6_reset();
+        mock_im6_diag_print_cost(25);
+        via_chameleon_im6_diag_cycle();
+        c = mock_im6_calls(&n);
+        for (k = 0; k < n; k++) if (!c[k].is_write && c[k].reg == CHAMELEON_CMD_TEMP) { if (nt == 0) first = c[k].start_ms - c[0].start_ms; else second = c[k].start_ms - c[0].start_ms; nt++; }
+        ASSERT_EQ(nt, 2, "two dumps with a slow UART");
+        ASSERT_TRUE(first >= t_cap && first <= t_cap + 5, "slow UART: first dump at 0");
+        ASSERT_TRUE(second >= t_cap + 500 && second <= t_cap + 505, "slow UART: second dump at 500");
+        /* nothing printed before the capture ended: the first print is after the last I2C call */
+        ASSERT_TRUE(mock_im6_diag_at_ms(0) >= c[n - 1].end_ms, "transcript printed after the capture");
+    }
+}
+
+/* The second dump lands 500 ms after the capture whatever the poll phase: with
+ * calls of 7, 11 and 13 ms the polls do not fall on t_cap + 500. It can be late
+ * only by the status read already in flight when 500 ms passes. */
+static void test_diag_second_dump_exact_for_any_poll_phase(void) {
+    static const uint32_t call_ms[] = { 7, 11, 13 };
+    size_t j, k, n, nt;
+    for (j = 0; j < 3; j++) {
+        const mock_im6_call_t *c; uint32_t t_cap = 0; uint64_t first = 0, second = 0;
+        mock_im6_reset();
+        mock_im6_set_call_ms(call_ms[j]);
+        via_chameleon_im6_diag_cycle();
+        for (k = 0; k < mock_im6_diag_line_count(); k++) if (strcmp(mock_im6_diag_tag(k), "cap") == 0) t_cap = mock_im6_diag_a(k);
+        ASSERT_TRUE(t_cap > 0, "capture found");
+        c = mock_im6_calls(&n); nt = 0;
+        for (k = 0; k < n; k++) if (!c[k].is_write && c[k].reg == CHAMELEON_CMD_TEMP) { if (nt == 0) first = c[k].start_ms - c[0].start_ms; else second = c[k].start_ms - c[0].start_ms; nt++; }
+        ASSERT_EQ(nt, 2, "two dumps");
+        ASSERT_TRUE(first >= t_cap && first <= t_cap + 5, "first dump at the capture");
+        /* late by at most the one status read that was already in flight */
+        ASSERT_TRUE(second >= t_cap + 500 && second <= t_cap + 505 + call_ms[j], "second dump at 500 ms for any poll phase");
+    }
+}
+
+/* Boot status log likewise: the three polls keep their 50 ms spacing under a slow UART. */
+static void test_diag_boot_not_shifted_by_uart(void) {
+    size_t n; const mock_im6_call_t *c;
+    mock_im6_reset();
+    mock_im6_diag_print_cost(25);
+    via_chameleon_im6_diag_boot();
+    c = mock_im6_calls(&n);
+    ASSERT_EQ(n, 3, "three status reads");
+    ASSERT_TRUE(c[1].start_ms - c[0].start_ms <= 55, "boot poll 1 not delayed by a print");
+    ASSERT_TRUE(c[2].start_ms - c[1].start_ms <= 55, "boot poll 2 not delayed by a print");
+    ASSERT_TRUE(mock_im6_diag_at_ms(0) >= c[2].end_ms, "boot transcript printed after the polls");
+}
+
+/* The transcript buffer is bounded: a flood is counted, not overrun. */
+static void test_diag_transcript_bounded(void) {
+    mock_im6_reset();
+    via_chameleon_im6_diag_cycle();
+    ASSERT_TRUE(mock_im6_diag_line_count() <= 128, "a full cycle fits the buffer");
+    ASSERT_EQ(lines_tagged("ovf"), 0, "no overflow in a normal cycle");
+}
+
 /* One capture cycle per period, watchdog refreshed in slices, no uplink path. */
 static void test_diag_run_period_and_watchdog(void) {
     size_t n; const mock_im6_call_t *c;
@@ -211,6 +303,10 @@ int main(void) {
     test_diag_no_transition_dumps_once();
     test_diag_fault_ends_whole_cycle();
     test_diag_print_is_bounded();
+    test_diag_uart_does_not_shift_capture();
+    test_diag_second_dump_exact_for_any_poll_phase();
+    test_diag_boot_not_shifted_by_uart();
+    test_diag_transcript_bounded();
     test_diag_run_period_and_watchdog();
     printf("test_chameleon_im6_diag OK\n");
     return 0;

@@ -147,6 +147,27 @@ void HW_Init( void )
   }
 }
 
+#ifdef CHAMELEON_IM6_DIAG
+/**
+  * @brief Startup of the IM6 bench-capture image. It never reads the saved
+  *        EEPROM/flash configuration and never runs the mode-driven sensor
+  *        init, so a saved MOD cannot switch 5 V on or start another sensor
+  *        before the watchdog is armed. Only what the capture loop needs: the
+  *        switched 5 V output driven off, the RTC clock the loop times
+  *        against, and the trace UART (with its DMA and interrupts, set up by
+  *        the HAL MSP init). The ADC, SPI, radio and LoRa stack stay off. The
+  *        caller arms the watchdog next and opens I2C1.
+  */
+void HW_DiagInit( void )
+{
+  pwr_control_IoInit( );   /* PB open-drain high: switched 5 V off */
+
+  HW_RTC_Init( );
+
+  TraceInit( );
+}
+#endif
+
 /**
   * @brief This function Deinitializes the hardware
   * @param None
