@@ -3023,7 +3023,7 @@ LOAD /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
                 0x08000000                g_pfnVectors
                 0x080000c0                        . = ALIGN (0x4)
 
-.text           0x080000c0    0x15104
+.text           0x080000c0    0x15118
                 0x080000c0                        . = ALIGN (0x4)
  *(.text)
  .text          0x080000c0       0x14 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_thumb1_case_uqi.o)
@@ -4933,545 +4933,545 @@ LOAD /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
                 0x080116f0       0x5c ./build/obj/via_chameleon_im6.o
                 0x080116f0                via_chameleon_im6_acquire
  .text.im6_finish
-                0x0801174c       0x34 ./build/obj/chameleon_im6_i2c.o
+                0x0801174c       0x48 ./build/obj/chameleon_im6_i2c.o
  .text.chameleon_board_i2c_write_to
-                0x08011780       0x3c ./build/obj/chameleon_im6_i2c.o
-                0x08011780                chameleon_board_i2c_write_to
+                0x08011794       0x3c ./build/obj/chameleon_im6_i2c.o
+                0x08011794                chameleon_board_i2c_write_to
  .text.__muldi3
-                0x080117bc       0x3e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_muldi3.o)
-                0x080117bc                __aeabi_lmul
-                0x080117bc                __muldi3
+                0x080117d0       0x3e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_muldi3.o)
+                0x080117d0                __aeabi_lmul
+                0x080117d0                __muldi3
  .text.__fixunssfsi
-                0x080117fa       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_fixunssfsi.o)
-                0x080117fa                __aeabi_f2uiz
-                0x080117fa                __fixunssfsi
+                0x0801180e       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_fixunssfsi.o)
+                0x0801180e                __aeabi_f2uiz
+                0x0801180e                __fixunssfsi
  .text.__fixunsdfsi
-                0x08011828       0x38 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_fixunsdfsi.o)
-                0x08011828                __fixunsdfsi
-                0x08011828                __aeabi_d2uiz
+                0x0801183c       0x38 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_fixunsdfsi.o)
+                0x0801183c                __fixunsdfsi
+                0x0801183c                __aeabi_d2uiz
  .text.__udivmoddi4
-                0x08011860       0xe0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_udivmoddi4.o)
-                0x08011860                __udivmoddi4
+                0x08011874       0xe0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_udivmoddi4.o)
+                0x08011874                __udivmoddi4
  .text.__aeabi_fdiv
-                0x08011940      0x200 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(divsf3.o)
-                0x08011940                __aeabi_fdiv
- .text.__eqsf2  0x08011b40       0x46 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(eqsf2.o)
-                0x08011b40                __nesf2
-                0x08011b40                __eqsf2
- .text.__gesf2  0x08011b86       0x6c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(gesf2.o)
-                0x08011b86                __gtsf2
-                0x08011b86                __gesf2
- .text.__lesf2  0x08011bf2       0x6a /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(lesf2.o)
-                0x08011bf2                __lesf2
-                0x08011bf2                __ltsf2
+                0x08011954      0x200 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(divsf3.o)
+                0x08011954                __aeabi_fdiv
+ .text.__eqsf2  0x08011b54       0x46 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(eqsf2.o)
+                0x08011b54                __nesf2
+                0x08011b54                __eqsf2
+ .text.__gesf2  0x08011b9a       0x6c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(gesf2.o)
+                0x08011b9a                __gtsf2
+                0x08011b9a                __gesf2
+ .text.__lesf2  0x08011c06       0x6a /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(lesf2.o)
+                0x08011c06                __lesf2
+                0x08011c06                __ltsf2
  .text.__aeabi_fmul
-                0x08011c5c      0x1f8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(mulsf3.o)
-                0x08011c5c                __aeabi_fmul
+                0x08011c70      0x1f8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(mulsf3.o)
+                0x08011c70                __aeabi_fmul
  .text.__aeabi_fsub
-                0x08011e54      0x2fc /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(subsf3.o)
-                0x08011e54                __aeabi_fsub
+                0x08011e68      0x2fc /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(subsf3.o)
+                0x08011e68                __aeabi_fsub
  .text.__aeabi_f2iz
-                0x08012150       0x3c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(fixsfsi.o)
-                0x08012150                __aeabi_f2iz
+                0x08012164       0x3c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(fixsfsi.o)
+                0x08012164                __aeabi_f2iz
  .text.__aeabi_i2f
-                0x0801218c       0x84 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatsisf.o)
-                0x0801218c                __aeabi_i2f
+                0x080121a0       0x84 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatsisf.o)
+                0x080121a0                __aeabi_i2f
  .text.__aeabi_ui2f
-                0x08012210       0x78 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatunsisf.o)
-                0x08012210                __aeabi_ui2f
+                0x08012224       0x78 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatunsisf.o)
+                0x08012224                __aeabi_ui2f
  .text.__aeabi_dadd
-                0x08012288      0x598 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(adddf3.o)
-                0x08012288                __aeabi_dadd
+                0x0801229c      0x598 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(adddf3.o)
+                0x0801229c                __aeabi_dadd
  .text.__aeabi_ddiv
-                0x08012820      0x534 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(divdf3.o)
-                0x08012820                __aeabi_ddiv
- .text.__eqdf2  0x08012d54       0x74 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(eqdf2.o)
-                0x08012d54                __eqdf2
-                0x08012d54                __nedf2
- .text.__gedf2  0x08012dc8       0xc8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(gedf2.o)
-                0x08012dc8                __gtdf2
-                0x08012dc8                __gedf2
- .text.__ledf2  0x08012e90       0xc8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(ledf2.o)
-                0x08012e90                __ltdf2
-                0x08012e90                __ledf2
+                0x08012834      0x534 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(divdf3.o)
+                0x08012834                __aeabi_ddiv
+ .text.__eqdf2  0x08012d68       0x74 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(eqdf2.o)
+                0x08012d68                __eqdf2
+                0x08012d68                __nedf2
+ .text.__gedf2  0x08012ddc       0xc8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(gedf2.o)
+                0x08012ddc                __gtdf2
+                0x08012ddc                __gedf2
+ .text.__ledf2  0x08012ea4       0xc8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(ledf2.o)
+                0x08012ea4                __ltdf2
+                0x08012ea4                __ledf2
  .text.__aeabi_dmul
-                0x08012f58      0x444 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(muldf3.o)
-                0x08012f58                __aeabi_dmul
+                0x08012f6c      0x444 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(muldf3.o)
+                0x08012f6c                __aeabi_dmul
  .text.__aeabi_dsub
-                0x0801339c      0x5a4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(subdf3.o)
-                0x0801339c                __aeabi_dsub
+                0x080133b0      0x5a4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(subdf3.o)
+                0x080133b0                __aeabi_dsub
  .text.__aeabi_d2iz
-                0x08013940       0x68 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(fixdfsi.o)
-                0x08013940                __aeabi_d2iz
+                0x08013954       0x68 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(fixdfsi.o)
+                0x08013954                __aeabi_d2iz
  .text.__aeabi_i2d
-                0x080139a8       0x50 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatsidf.o)
-                0x080139a8                __aeabi_i2d
+                0x080139bc       0x50 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatsidf.o)
+                0x080139bc                __aeabi_i2d
  .text.__aeabi_ui2d
-                0x080139f8       0x40 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatunsidf.o)
-                0x080139f8                __aeabi_ui2d
+                0x08013a0c       0x40 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatunsidf.o)
+                0x08013a0c                __aeabi_ui2d
  .text.__aeabi_f2d
-                0x08013a38       0x84 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(extendsfdf2.o)
-                0x08013a38                __aeabi_f2d
+                0x08013a4c       0x84 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(extendsfdf2.o)
+                0x08013a4c                __aeabi_f2d
  .text.__aeabi_d2f
-                0x08013abc       0xdc /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(truncdfsf2.o)
-                0x08013abc                __aeabi_d2f
- .text.atoi     0x08013b98        0xc /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-atoi.o)
-                0x08013b98                atoi
+                0x08013ad0       0xdc /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(truncdfsf2.o)
+                0x08013ad0                __aeabi_d2f
+ .text.atoi     0x08013bac        0xc /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-atoi.o)
+                0x08013bac                atoi
  .text._strtol_l.isra.0
-                0x08013ba4      0x108 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtol.o)
+                0x08013bb8      0x108 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtol.o)
  .text._strtol_r
-                0x08013cac        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtol.o)
-                0x08013cac                _strtol_r
- .text.strtol   0x08013cb4       0x18 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtol.o)
-                0x08013cb4                strtol
- .text.sscanf   0x08013ccc       0x54 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sscanf.o)
-                0x08013ccc                sscanf
-                0x08013ccc                siscanf
+                0x08013cc0        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtol.o)
+                0x08013cc0                _strtol_r
+ .text.strtol   0x08013cc8       0x18 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtol.o)
+                0x08013cc8                strtol
+ .text.sscanf   0x08013ce0       0x54 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sscanf.o)
+                0x08013ce0                sscanf
+                0x08013ce0                siscanf
  .text.__seofread
-                0x08013d20        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-stdio.o)
-                0x08013d20                __seofread
+                0x08013d34        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-stdio.o)
+                0x08013d34                __seofread
  .text._vsnprintf_r
-                0x08013d24       0x54 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-vsnprintf.o)
-                0x08013d24                _vsnprintf_r
-                0x08013d24                _vsniprintf_r
+                0x08013d38       0x54 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-vsnprintf.o)
+                0x08013d38                _vsnprintf_r
+                0x08013d38                _vsniprintf_r
  .text.vsnprintf
-                0x08013d78       0x18 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-vsnprintf.o)
-                0x08013d78                vsnprintf
-                0x08013d78                vsniprintf
- .text.memset   0x08013d90       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memset.o)
-                0x08013d90                memset
- .text.strncmp  0x08013da0       0x24 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strncmp.o)
-                0x08013da0                strncmp
- .text.__errno  0x08013dc4        0xc /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-errno.o)
-                0x08013dc4                __errno
+                0x08013d8c       0x18 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-vsnprintf.o)
+                0x08013d8c                vsnprintf
+                0x08013d8c                vsniprintf
+ .text.memset   0x08013da4       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memset.o)
+                0x08013da4                memset
+ .text.strncmp  0x08013db4       0x24 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strncmp.o)
+                0x08013db4                strncmp
+ .text.__errno  0x08013dd8        0xc /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-errno.o)
+                0x08013dd8                __errno
  .text.__libc_init_array
-                0x08013dd0       0x48 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-init.o)
-                0x08013dd0                __libc_init_array
+                0x08013de4       0x48 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-init.o)
+                0x08013de4                __libc_init_array
  .text.__retarget_lock_acquire_recursive
-                0x08013e18        0x2 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-lock.o)
-                0x08013e18                __retarget_lock_acquire_recursive
+                0x08013e2c        0x2 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-lock.o)
+                0x08013e2c                __retarget_lock_acquire_recursive
  .text.__retarget_lock_release_recursive
-                0x08013e1a        0x2 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-lock.o)
-                0x08013e1a                __retarget_lock_release_recursive
- .text.memcpy   0x08013e1c       0x12 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memcpy-stub.o)
-                0x08013e1c                memcpy
- *fill*         0x08013e2e        0x2 
- .text._free_r  0x08013e30       0x94 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-freer.o)
-                0x08013e30                _free_r
+                0x08013e2e        0x2 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-lock.o)
+                0x08013e2e                __retarget_lock_release_recursive
+ .text.memcpy   0x08013e30       0x12 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memcpy-stub.o)
+                0x08013e30                memcpy
+ *fill*         0x08013e42        0x2 
+ .text._free_r  0x08013e44       0x94 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-freer.o)
+                0x08013e44                _free_r
  .text.sbrk_aligned
-                0x08013ec4       0x44 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mallocr.o)
+                0x08013ed8       0x44 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mallocr.o)
  .text._malloc_r
-                0x08013f08      0x100 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mallocr.o)
-                0x08013f08                _malloc_r
+                0x08013f1c      0x100 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mallocr.o)
+                0x08013f1c                _malloc_r
  .text.__malloc_lock
-                0x08014008       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mlock.o)
-                0x08014008                __malloc_lock
+                0x0801401c       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mlock.o)
+                0x0801401c                __malloc_lock
  .text.__malloc_unlock
-                0x08014018       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mlock.o)
-                0x08014018                __malloc_unlock
+                0x0801402c       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mlock.o)
+                0x0801402c                __malloc_unlock
  .text.__ssputs_r
-                0x08014028       0xc4 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfprintf.o)
-                0x08014028                __ssputs_r
+                0x0801403c       0xc4 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfprintf.o)
+                0x0801403c                __ssputs_r
  .text._svfprintf_r
-                0x080140ec      0x1e8 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfprintf.o)
-                0x080140ec                _svfprintf_r
-                0x080140ec                _svfiprintf_r
+                0x08014100      0x1e8 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfprintf.o)
+                0x08014100                _svfprintf_r
+                0x08014100                _svfiprintf_r
  .text._sungetc_r
-                0x080142d4       0x78 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
-                0x080142d4                _sungetc_r
+                0x080142e8       0x78 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
+                0x080142e8                _sungetc_r
  .text.__ssrefill_r
-                0x0801434c       0x3e /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
-                0x0801434c                __ssrefill_r
- *fill*         0x0801438a        0x2 
+                0x08014360       0x3e /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
+                0x08014360                __ssrefill_r
+ *fill*         0x0801439e        0x2 
  .text.__ssvfscanf_r
-                0x0801438c      0x2b0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
-                0x0801438c                __ssvfscanf_r
-                0x0801438c                __ssvfiscanf_r
+                0x080143a0      0x2b0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
+                0x080143a0                __ssvfscanf_r
+                0x080143a0                __ssvfiscanf_r
  .text._printf_common
-                0x0801463c       0xda /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfprintf_i.o)
-                0x0801463c                _printf_common
- *fill*         0x08014716        0x2 
+                0x08014650       0xda /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfprintf_i.o)
+                0x08014650                _printf_common
+ *fill*         0x0801472a        0x2 
  .text._printf_i
-                0x08014718      0x21c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfprintf_i.o)
-                0x08014718                _printf_i
+                0x0801472c      0x21c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfprintf_i.o)
+                0x0801472c                _printf_i
  .text._scanf_chars
-                0x08014934       0xc0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
-                0x08014934                _scanf_chars
+                0x08014948       0xc0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
+                0x08014948                _scanf_chars
  .text._scanf_i
-                0x080149f4      0x1f0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
-                0x080149f4                _scanf_i
- .text.__sccl   0x08014be4       0x7a /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sccl.o)
-                0x08014be4                __sccl
- *fill*         0x08014c5e        0x2 
+                0x08014a08      0x1f0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
+                0x08014a08                _scanf_i
+ .text.__sccl   0x08014bf8       0x7a /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sccl.o)
+                0x08014bf8                __sccl
+ *fill*         0x08014c72        0x2 
  .text.__submore
-                0x08014c60       0x7c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-ungetc.o)
-                0x08014c60                __submore
- .text.memmove  0x08014cdc       0x28 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memmove.o)
-                0x08014cdc                memmove
- .text._sbrk_r  0x08014d04       0x24 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sbrkr.o)
-                0x08014d04                _sbrk_r
- .text.memchr   0x08014d28       0x16 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memchr-stub.o)
-                0x08014d28                memchr
+                0x08014c74       0x7c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-ungetc.o)
+                0x08014c74                __submore
+ .text.memmove  0x08014cf0       0x28 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memmove.o)
+                0x08014cf0                memmove
+ .text._sbrk_r  0x08014d18       0x24 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sbrkr.o)
+                0x08014d18                _sbrk_r
+ .text.memchr   0x08014d3c       0x16 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memchr-stub.o)
+                0x08014d3c                memchr
  .text._realloc_r
-                0x08014d3e       0x5e /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-reallocr.o)
-                0x08014d3e                _realloc_r
+                0x08014d52       0x5e /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-reallocr.o)
+                0x08014d52                _realloc_r
  .text._strtoul_l.isra.0
-                0x08014d9c      0x100 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtoul.o)
+                0x08014db0      0x100 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtoul.o)
  .text._strtoul_r
-                0x08014e9c        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtoul.o)
-                0x08014e9c                _strtoul_r
+                0x08014eb0        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtoul.o)
+                0x08014eb0                _strtoul_r
  .text._malloc_usable_size_r
-                0x08014ea4       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-msizer.o)
-                0x08014ea4                _malloc_usable_size_r
- .text._sbrk    0x08014eb4       0x1c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libnosys.a(sbrk.o)
-                0x08014eb4                _sbrk
- .text.ceil     0x08014ed0      0x118 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libm.a(libm_a-s_ceil.o)
-                0x08014ed0                ceil
- .text.floor    0x08014fe8      0x124 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libm.a(libm_a-s_floor.o)
-                0x08014fe8                floor
- .text.round    0x0801510c       0xa0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libm.a(libm_a-s_round.o)
-                0x0801510c                round
+                0x08014eb8       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-msizer.o)
+                0x08014eb8                _malloc_usable_size_r
+ .text._sbrk    0x08014ec8       0x1c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libnosys.a(sbrk.o)
+                0x08014ec8                _sbrk
+ .text.ceil     0x08014ee4      0x118 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libm.a(libm_a-s_ceil.o)
+                0x08014ee4                ceil
+ .text.floor    0x08014ffc      0x124 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libm.a(libm_a-s_floor.o)
+                0x08014ffc                floor
+ .text.round    0x08015120       0xa0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libm.a(libm_a-s_round.o)
+                0x08015120                round
  *(.glue_7)
- .glue_7        0x080151ac        0x0 linker stubs
+ .glue_7        0x080151c0        0x0 linker stubs
  *(.glue_7t)
- .glue_7t       0x080151ac        0x0 linker stubs
+ .glue_7t       0x080151c0        0x0 linker stubs
  *(.eh_frame)
- .eh_frame      0x080151ac        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
+ .eh_frame      0x080151c0        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
  *(.init)
- .init          0x080151ac        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crti.o
-                0x080151ac                _init
- .init          0x080151b0        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
+ .init          0x080151c0        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crti.o
+                0x080151c0                _init
+ .init          0x080151c4        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
  *(.fini)
- .fini          0x080151b8        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crti.o
-                0x080151b8                _fini
- .fini          0x080151bc        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
-                0x080151c4                        . = ALIGN (0x4)
-                0x080151c4                        _etext = .
+ .fini          0x080151cc        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crti.o
+                0x080151cc                _fini
+ .fini          0x080151d0        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
+                0x080151d8                        . = ALIGN (0x4)
+                0x080151d8                        _etext = .
 
-.vfp11_veneer   0x080151c4        0x0
- .vfp11_veneer  0x080151c4        0x0 linker stubs
+.vfp11_veneer   0x080151d8        0x0
+ .vfp11_veneer  0x080151d8        0x0 linker stubs
 
-.v4_bx          0x080151c4        0x0
- .v4_bx         0x080151c4        0x0 linker stubs
+.v4_bx          0x080151d8        0x0
+ .v4_bx         0x080151d8        0x0 linker stubs
 
-.iplt           0x080151c4        0x0
- .iplt          0x080151c4        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
+.iplt           0x080151d8        0x0
+ .iplt          0x080151d8        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
 
-.rodata         0x080151c8     0x26ec
-                0x080151c8                        . = ALIGN (0x4)
+.rodata         0x080151d8     0x26ec
+                0x080151d8                        . = ALIGN (0x4)
  *(.rodata)
- .rodata        0x080151c8        0xb ./build/obj/tfsensor_f8521127.o
- *fill*         0x080151d3        0x1 
- .rodata        0x080151d4       0x24 ./build/obj/RegionEU868_fd21cf6c.o
- .rodata        0x080151f8        0xb ./build/obj/via_chameleon_im6.o
- *fill*         0x08015203        0x1 
- .rodata        0x08015204        0xc /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
+ .rodata        0x080151d8        0xb ./build/obj/tfsensor_f8521127.o
+ *fill*         0x080151e3        0x1 
+ .rodata        0x080151e4       0x24 ./build/obj/RegionEU868_fd21cf6c.o
+ .rodata        0x08015208        0xb ./build/obj/via_chameleon_im6.o
+ *fill*         0x08015213        0x1 
+ .rodata        0x08015214        0xc /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
  *(.rodata*)
  .rodata.EEPROM_program.str1.1
-                0x08015210     0x1aff ./build/obj/flash_eraseprogram_078ea408.o
+                0x08015220     0x1aff ./build/obj/flash_eraseprogram_078ea408.o
                                  0x1d (size before relaxing)
  .rodata.EEPROM_erase_one_address.str1.1
-                0x08016d0f        0x0 ./build/obj/flash_eraseprogram_078ea408.o
+                0x08016d1f        0x0 ./build/obj/flash_eraseprogram_078ea408.o
                                  0x22 (size before relaxing)
  .rodata.SX1276OnDio0Irq.str1.1
-                0x08016d0f        0x0 ./build/obj/sx1276_174cd5fd.o
+                0x08016d1f        0x0 ./build/obj/sx1276_174cd5fd.o
                                  0x31 (size before relaxing)
  .rodata.SX1276OnDio1Irq.str1.1
-                0x08016d0f        0x0 ./build/obj/sx1276_174cd5fd.o
+                0x08016d1f        0x0 ./build/obj/sx1276_174cd5fd.o
                                   0xc (size before relaxing)
- *fill*         0x08016d0f        0x1 
+ *fill*         0x08016d1f        0x1 
  .rodata.CSWTCH.94
-                0x08016d10       0x18 ./build/obj/sx1276_174cd5fd.o
+                0x08016d20       0x18 ./build/obj/sx1276_174cd5fd.o
  .rodata.FskBandwidths
-                0x08016d28       0xb0 ./build/obj/sx1276_174cd5fd.o
-                0x08016d28                FskBandwidths
+                0x08016d38       0xb0 ./build/obj/sx1276_174cd5fd.o
+                0x08016d38                FskBandwidths
  .rodata.RadioRegsInit
-                0x08016dd8       0x30 ./build/obj/sx1276_174cd5fd.o
-                0x08016dd8                RadioRegsInit
+                0x08016de8       0x30 ./build/obj/sx1276_174cd5fd.o
+                0x08016de8                RadioRegsInit
  .rodata.waitbusy.str1.1
-                0x08016e08        0x0 ./build/obj/lidar_lite_v3hp_29c3a030.o
+                0x08016e18        0x0 ./build/obj/lidar_lite_v3hp_29c3a030.o
                                   0x2 (size before relaxing)
  .rodata.LidarLite_init.str1.1
-                0x08016e08        0x0 ./build/obj/lidar_lite_v3hp_29c3a030.o
+                0x08016e18        0x0 ./build/obj/lidar_lite_v3hp_29c3a030.o
                                   0x7 (size before relaxing)
  .rodata.LidarLite.str1.1
-                0x08016e08        0x0 ./build/obj/lidar_lite_v3hp_29c3a030.o
+                0x08016e18        0x0 ./build/obj/lidar_lite_v3hp_29c3a030.o
                                   0x2 (size before relaxing)
- .rodata.Radio  0x08016e08       0x68 ./build/obj/sx1276mb1las_a2dfe320.o
-                0x08016e08                Radio
+ .rodata.Radio  0x08016e18       0x68 ./build/obj/sx1276mb1las_a2dfe320.o
+                0x08016e18                Radio
  .rodata.PLLMulTable
-                0x08016e70        0x9 ./build/obj/system_stm32l0xx_d1d9d34c.o
-                0x08016e70                PLLMulTable
+                0x08016e80        0x9 ./build/obj/system_stm32l0xx_d1d9d34c.o
+                0x08016e80                PLLMulTable
  .rodata.APBPrescTable
-                0x08016e79        0x8 ./build/obj/system_stm32l0xx_d1d9d34c.o
-                0x08016e79                APBPrescTable
+                0x08016e89        0x8 ./build/obj/system_stm32l0xx_d1d9d34c.o
+                0x08016e89                APBPrescTable
  .rodata.AHBPrescTable
-                0x08016e81       0x10 ./build/obj/system_stm32l0xx_d1d9d34c.o
-                0x08016e81                AHBPrescTable
+                0x08016e91       0x10 ./build/obj/system_stm32l0xx_d1d9d34c.o
+                0x08016e91                AHBPrescTable
  .rodata.chameleon_i2c1_init_400khz.str1.1
-                0x08016e91        0x0 ./build/obj/bsp_fc5dfbea.o
+                0x08016ea1        0x0 ./build/obj/bsp_fc5dfbea.o
                                  0x1e (size before relaxing)
  .rodata.BSP_sensor_Read.str1.1
-                0x08016e91        0x0 ./build/obj/bsp_fc5dfbea.o
+                0x08016ea1        0x0 ./build/obj/bsp_fc5dfbea.o
                                 0x1d2 (size before relaxing)
  .rodata.BSP_sensor_Init.str1.1
-                0x08016e91        0x0 ./build/obj/bsp_fc5dfbea.o
+                0x08016ea1        0x0 ./build/obj/bsp_fc5dfbea.o
                                 0x137 (size before relaxing)
  .rodata.DaysInMonthLeapYear
-                0x08016e91        0xc ./build/obj/hw_rtc_40701610.o
+                0x08016ea1        0xc ./build/obj/hw_rtc_40701610.o
  .rodata.DaysInMonth
-                0x08016e9d        0xc ./build/obj/hw_rtc_40701610.o
+                0x08016ead        0xc ./build/obj/hw_rtc_40701610.o
  .rodata.LORA_ConfirmClass.str1.1
-                0x08016ea9        0x0 ./build/obj/main_47d3d071.o
+                0x08016eb9        0x0 ./build/obj/main_47d3d071.o
                                  0x1e (size before relaxing)
  .rodata.LORA_RxData.str1.1
-                0x08016ea9        0x0 ./build/obj/main_47d3d071.o
+                0x08016eb9        0x0 ./build/obj/main_47d3d071.o
                                  0x4a (size before relaxing)
  .rodata.LORA_HasJoined.str1.1
-                0x08016ea9        0x0 ./build/obj/main_47d3d071.o
+                0x08016eb9        0x0 ./build/obj/main_47d3d071.o
                                   0x9 (size before relaxing)
  .rodata.main.str1.1
-                0x08016ea9        0x0 ./build/obj/main_47d3d071.o
+                0x08016eb9        0x0 ./build/obj/main_47d3d071.o
                                  0x1e (size before relaxing)
  .rodata.at_tfmini_data_receive.str1.1
-                0x08016ea9        0x0 ./build/obj/vcom_81525599.o
+                0x08016eb9        0x0 ./build/obj/vcom_81525599.o
                                   0x6 (size before relaxing)
  .rodata.print_8_02x.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x2a (size before relaxing)
  .rodata.print_16_02x.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x52 (size before relaxing)
  .rodata.print_d.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0x5 (size before relaxing)
  .rodata.print_u.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0x5 (size before relaxing)
  .rodata.changeform.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x28 (size before relaxing)
  .rodata.sscanf_16_hhx.part.0.isra.0.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x50 (size before relaxing)
  .rodata.at_DEBUG_run.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x13 (size before relaxing)
  .rodata.at_FDR.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0x5 (size before relaxing)
  .rodata.at_DevEUI_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x28 (size before relaxing)
  .rodata.at_DevAddr_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x14 (size before relaxing)
  .rodata.at_TransmitPower_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x2c (size before relaxing)
  .rodata.at_DutyCycle_get.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0x8 (size before relaxing)
  .rodata.at_Rx2Frequency_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0x4 (size before relaxing)
  .rodata.at_JoinAcceptDelay1_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x22 (size before relaxing)
  .rodata.at_NetworkID_get.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x16 (size before relaxing)
  .rodata.at_DeviceClass_get.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0x5 (size before relaxing)
  .rodata.at_SendBinary.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x29 (size before relaxing)
  .rodata.at_ReceiveBinary.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0xd (size before relaxing)
  .rodata.at_Receive.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0x3 (size before relaxing)
  .rodata.at_RJTDC_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x24 (size before relaxing)
  .rodata.at_RPL_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x2a (size before relaxing)
  .rodata.at_version_get.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0x8 (size before relaxing)
  .rodata.at_ack_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0xf (size before relaxing)
  .rodata.at_ack_get.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0xb (size before relaxing)
  .rodata.at_CFG_run.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x53 (size before relaxing)
  .rodata.at_TDC_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x23 (size before relaxing)
  .rodata.at_symbtimeout1LSB_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0x3 (size before relaxing)
  .rodata.at_MOD_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x1a (size before relaxing)
  .rodata.at_INTMOD1_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x1e (size before relaxing)
  .rodata.at_INTMOD2_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x1e (size before relaxing)
  .rodata.at_INTMOD3_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x1e (size before relaxing)
  .rodata.at_weight_GapValue_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0x9 (size before relaxing)
  .rodata.at_weight_GapValue_get.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0x8 (size before relaxing)
  .rodata.at_5Vtime_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0x4 (size before relaxing)
  .rodata.at_SETCNT_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0x9 (size before relaxing)
  .rodata.at_downlink_detect_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                  0x2f (size before relaxing)
  .rodata.at_setmaxnbtrans_set.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0xa (size before relaxing)
  .rodata.at_setmaxnbtrans_get.str1.1
-                0x08016ea9        0x0 ./build/obj/at_82e457e9.o
+                0x08016eb9        0x0 ./build/obj/at_82e457e9.o
                                   0x8 (size before relaxing)
  .rodata.CSWTCH.110
-                0x08016ea9        0xd ./build/obj/at_82e457e9.o
+                0x08016eb9        0xd ./build/obj/at_82e457e9.o
  .rodata.CMD_Process.str1.1
-                0x08016eb6        0x0 ./build/obj/command_a2f38ca8.o
+                0x08016ec6        0x0 ./build/obj/command_a2f38ca8.o
                                  0xe3 (size before relaxing)
  .rodata.printf_all_config.str1.1
-                0x08016eb6        0x0 ./build/obj/command_a2f38ca8.o
+                0x08016ec6        0x0 ./build/obj/command_a2f38ca8.o
                                   0x6 (size before relaxing)
  .rodata.str1.1
-                0x08016eb6        0x0 ./build/obj/command_a2f38ca8.o
+                0x08016ec6        0x0 ./build/obj/command_a2f38ca8.o
                                 0xfcb (size before relaxing)
- *fill*         0x08016eb6        0x2 
+ *fill*         0x08016ec6        0x2 
  .rodata.ATCommand
-                0x08016eb8      0x588 ./build/obj/command_a2f38ca8.o
+                0x08016ec8      0x588 ./build/obj/command_a2f38ca8.o
  .rodata.ATError_description
-                0x08017440       0x28 ./build/obj/command_a2f38ca8.o
+                0x08017450       0x28 ./build/obj/command_a2f38ca8.o
  .rodata.region_printf.str1.1
-                0x08017468        0x0 ./build/obj/lora_bb201500.o
+                0x08017478        0x0 ./build/obj/lora_bb201500.o
                                   0x8 (size before relaxing)
  .rodata.key_printf.str1.1
-                0x08017468        0x0 ./build/obj/lora_bb201500.o
+                0x08017478        0x0 ./build/obj/lora_bb201500.o
                                  0x32 (size before relaxing)
  .rodata.lora_config_devaddr_get.str1.1
-                0x08017468        0x0 ./build/obj/lora_bb201500.o
+                0x08017478        0x0 ./build/obj/lora_bb201500.o
                                   0x9 (size before relaxing)
  .rodata.EEPROM_Store_Config.str1.1
-                0x08017468        0x0 ./build/obj/lora_bb201500.o
+                0x08017478        0x0 ./build/obj/lora_bb201500.o
                                  0x17 (size before relaxing)
  .rodata.LORA_Init.str1.1
-                0x08017468        0x0 ./build/obj/lora_bb201500.o
+                0x08017478        0x0 ./build/obj/lora_bb201500.o
                                  0x92 (size before relaxing)
  .rodata.string_touint.str1.1
-                0x08017468        0x0 ./build/obj/lora_bb201500.o
+                0x08017478        0x0 ./build/obj/lora_bb201500.o
                                   0x7 (size before relaxing)
  .rodata.RegionEU868RxConfig.str1.1
-                0x08017468        0x0 ./build/obj/RegionEU868_fd21cf6c.o
+                0x08017478        0x0 ./build/obj/RegionEU868_fd21cf6c.o
                                  0x42 (size before relaxing)
  .rodata.RegionEU868TxConfig.str1.1
-                0x08017468        0x0 ./build/obj/RegionEU868_fd21cf6c.o
+                0x08017478        0x0 ./build/obj/RegionEU868_fd21cf6c.o
                                  0x3c (size before relaxing)
  .rodata.MaxPayloadOfDatarateRepeaterEU868
-                0x08017468        0x8 ./build/obj/RegionEU868_fd21cf6c.o
+                0x08017478        0x8 ./build/obj/RegionEU868_fd21cf6c.o
  .rodata.MaxPayloadOfDatarateEU868
-                0x08017470        0x8 ./build/obj/RegionEU868_fd21cf6c.o
+                0x08017480        0x8 ./build/obj/RegionEU868_fd21cf6c.o
  .rodata.BandwidthsEU868
-                0x08017478       0x20 ./build/obj/RegionEU868_fd21cf6c.o
+                0x08017488       0x20 ./build/obj/RegionEU868_fd21cf6c.o
  .rodata.DataratesEU868
-                0x08017498        0x8 ./build/obj/RegionEU868_fd21cf6c.o
+                0x080174a8        0x8 ./build/obj/RegionEU868_fd21cf6c.o
  .rodata.ProcessMacCommands.str1.1
-                0x080174a0        0x0 ./build/obj/LoRaMac_6eac7497.o
+                0x080174b0        0x0 ./build/obj/LoRaMac_6eac7497.o
                                  0xad (size before relaxing)
  .rodata.printf_joinmessage.str1.1
-                0x080174a0        0x0 ./build/obj/LoRaMac_6eac7497.o
+                0x080174b0        0x0 ./build/obj/LoRaMac_6eac7497.o
                                  0x5f (size before relaxing)
  .rodata.SendFrameOnChannel.str1.1
-                0x080174a0        0x0 ./build/obj/LoRaMac_6eac7497.o
+                0x080174b0        0x0 ./build/obj/LoRaMac_6eac7497.o
                                  0x52 (size before relaxing)
  .rodata.LoRaMacMaxEirpTable
-                0x080174a0       0x10 ./build/obj/LoRaMac_6eac7497.o
+                0x080174b0       0x10 ./build/obj/LoRaMac_6eac7497.o
  .rodata.OnCertifTxNextPacketTimerEvent.str1.1
-                0x080174b0        0x0 ./build/obj/lora-test_9d43f367.o
+                0x080174c0        0x0 ./build/obj/lora-test_9d43f367.o
                                  0x1a (size before relaxing)
  .rodata.gfm3_sbox
-                0x080174b0      0x100 ./build/obj/aes_fc1b9773.o
+                0x080174c0      0x100 ./build/obj/aes_fc1b9773.o
  .rodata.gfm2_sbox
-                0x080175b0      0x100 ./build/obj/aes_fc1b9773.o
- .rodata.sbox   0x080176b0      0x100 ./build/obj/aes_fc1b9773.o
+                0x080175c0      0x100 ./build/obj/aes_fc1b9773.o
+ .rodata.sbox   0x080176c0      0x100 ./build/obj/aes_fc1b9773.o
  .rodata._ctype_
-                0x080177b0      0x101 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-ctype_.o)
-                0x080177b0                _ctype_
+                0x080177c0      0x101 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-ctype_.o)
+                0x080177c0                _ctype_
  .rodata._svfprintf_r.str1.1
-                0x080178b1        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfprintf.o)
+                0x080178c1        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfprintf.o)
                                  0x11 (size before relaxing)
  .rodata.__ssvfscanf_r.str1.1
-                0x080178b1        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
+                0x080178c1        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
                                   0x4 (size before relaxing)
  .rodata._printf_i.str1.1
-                0x080178b1        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfprintf_i.o)
+                0x080178c1        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfprintf_i.o)
                                  0x22 (size before relaxing)
  .rodata._scanf_i.str1.1
-                0x080178b1        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
+                0x080178c1        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
                                  0x12 (size before relaxing)
  .rodata.str1.1
-                0x080178b1        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
+                0x080178c1        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
                                   0x9 (size before relaxing)
-                0x080178b4                        . = ALIGN (0x4)
- *fill*         0x080178b1        0x3 
+                0x080178c4                        . = ALIGN (0x4)
+ *fill*         0x080178c1        0x3 
 
 .ARM.extab
  *(.ARM.extab* .gnu.linkonce.armextab.*)
 
-.ARM            0x080178b4        0x8
-                0x080178b4                        __exidx_start = .
+.ARM            0x080178c4        0x8
+                0x080178c4                        __exidx_start = .
  *(.ARM.exidx*)
  .ARM.exidx.text.__udivmoddi4
-                0x080178b4        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_udivmoddi4.o)
-                0x080178bc                        __exidx_end = .
+                0x080178c4        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_udivmoddi4.o)
+                0x080178cc                        __exidx_end = .
 
-.rel.dyn        0x080178bc        0x0
- .rel.iplt      0x080178bc        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
+.rel.dyn        0x080178cc        0x0
+ .rel.iplt      0x080178cc        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
 
-.preinit_array  0x080178bc        0x0
-                0x080178bc                        PROVIDE (__preinit_array_start = .)
+.preinit_array  0x080178cc        0x0
+                0x080178cc                        PROVIDE (__preinit_array_start = .)
  *(.preinit_array*)
-                0x080178bc                        PROVIDE (__preinit_array_end = .)
+                0x080178cc                        PROVIDE (__preinit_array_end = .)
 
-.init_array     0x080178bc        0x4
-                0x080178bc                        PROVIDE (__init_array_start = .)
+.init_array     0x080178cc        0x4
+                0x080178cc                        PROVIDE (__init_array_start = .)
  *(SORT_BY_NAME(.init_array.*))
  *(.init_array*)
- .init_array    0x080178bc        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
-                0x080178c0                        PROVIDE (__init_array_end = .)
+ .init_array    0x080178cc        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
+                0x080178d0                        PROVIDE (__init_array_end = .)
 
-.fini_array     0x080178c0        0x4
-                0x080178c0                        PROVIDE (__fini_array_start = .)
+.fini_array     0x080178d0        0x4
+                0x080178d0                        PROVIDE (__fini_array_start = .)
  *(SORT_BY_NAME(.fini_array.*))
  *(.fini_array*)
- .fini_array    0x080178c0        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
-                0x080178c4                        PROVIDE (__fini_array_end = .)
-                0x080178c4                        _sidata = LOADADDR (.data)
+ .fini_array    0x080178d0        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
+                0x080178d4                        PROVIDE (__fini_array_end = .)
+                0x080178d4                        _sidata = LOADADDR (.data)
 
-.data           0x20000000      0x1ac load address 0x080178c4
+.data           0x20000000      0x1ac load address 0x080178d4
                 0x20000000                        . = ALIGN (0x4)
                 0x20000000                        _sdata = .
  *(.data)
@@ -5534,10 +5534,10 @@ LOAD /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
                 0x200001ac                        . = ALIGN (0x4)
                 0x200001ac                        _edata = .
 
-.igot.plt       0x200001ac        0x0 load address 0x08017a70
+.igot.plt       0x200001ac        0x0 load address 0x08017a80
  .igot.plt      0x200001ac        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
 
-.bss            0x200001ac     0x16d8 load address 0x08017a70
+.bss            0x200001ac     0x16d8 load address 0x08017a80
                 0x200001ac                        . = ALIGN (0x4)
                 0x200001ac                        _sbss = .
                 0x200001ac                        __bss_start__ = _sbss
@@ -6135,7 +6135,7 @@ LOAD /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
                 0x20001884                        __bss_end__ = _ebss
 
 ._user_heap_stack
-                0x20001884      0x804 load address 0x08017a70
+                0x20001884      0x804 load address 0x08017a80
                 0x20001888                        . = ALIGN (0x8)
  *fill*         0x20001884        0x4 
                 0x20001888                        PROVIDE (end = .)
