@@ -2254,26 +2254,6 @@ Discarded input sections
  .text          0x00000000        0x0 ./build/obj/cmac_a4bbb0de.o
  .data          0x00000000        0x0 ./build/obj/cmac_a4bbb0de.o
  .bss           0x00000000        0x0 ./build/obj/cmac_a4bbb0de.o
- .text          0x00000000        0x0 ./build/obj/via_chameleon.o
- .data          0x00000000        0x0 ./build/obj/via_chameleon.o
- .bss           0x00000000        0x0 ./build/obj/via_chameleon.o
- .text.via_chameleon_probe
-                0x00000000       0x12 ./build/obj/via_chameleon.o
- .text.via_chameleon_trigger
-                0x00000000       0x1a ./build/obj/via_chameleon.o
- .text.via_chameleon_wait_ready
-                0x00000000       0x4a ./build/obj/via_chameleon.o
- .text.via_chameleon_read_sample
-                0x00000000      0x1d0 ./build/obj/via_chameleon.o
- .text.via_chameleon_acquire
-                0x00000000       0x62 ./build/obj/via_chameleon.o
- .rodata.raw_cmds.0
-                0x00000000        0x3 ./build/obj/via_chameleon.o
- .rodata.comp_cmds.1
-                0x00000000        0x3 ./build/obj/via_chameleon.o
- .comment       0x00000000       0x1f ./build/obj/via_chameleon.o
- .ARM.attributes
-                0x00000000       0x2c ./build/obj/via_chameleon.o
  .text          0x00000000        0x0 ./build/obj/chameleon_payload.o
  .data          0x00000000        0x0 ./build/obj/chameleon_payload.o
  .bss           0x00000000        0x0 ./build/obj/chameleon_payload.o
@@ -2284,6 +2264,9 @@ Discarded input sections
  .text          0x00000000        0x0 ./build/obj/via_chameleon_im6.o
  .data          0x00000000        0x0 ./build/obj/via_chameleon_im6.o
  .bss           0x00000000        0x0 ./build/obj/via_chameleon_im6.o
+ .text          0x00000000        0x0 ./build/obj/chameleon_im6_i2c.o
+ .data          0x00000000        0x0 ./build/obj/chameleon_im6_i2c.o
+ .bss           0x00000000        0x0 ./build/obj/chameleon_im6_i2c.o
  .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_thumb1_case_uqi.o)
  .bss           0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_thumb1_case_uqi.o)
  .data          0x00000000        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_thumb1_case_shi.o)
@@ -3008,9 +2991,9 @@ LOAD ./build/obj/trace_0f7c981b.o
 LOAD ./build/obj/queue_53f702e2.o
 LOAD ./build/obj/aes_fc1b9773.o
 LOAD ./build/obj/cmac_a4bbb0de.o
-LOAD ./build/obj/via_chameleon.o
 LOAD ./build/obj/chameleon_payload.o
 LOAD ./build/obj/via_chameleon_im6.o
+LOAD ./build/obj/chameleon_im6_i2c.o
 START GROUP
 LOAD /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a
 LOAD /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a
@@ -3036,7 +3019,7 @@ LOAD /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
                 0x08000000                g_pfnVectors
                 0x080000c0                        . = ALIGN (0x4)
 
-.text           0x080000c0    0x152fc
+.text           0x080000c0    0x15380
                 0x080000c0                        . = ALIGN (0x4)
  *(.text)
  .text          0x080000c0       0x14 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_thumb1_case_uqi.o)
@@ -3823,1677 +3806,1682 @@ LOAD /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
  .text.chameleon_board_i2c_reinit
                 0x080076f0       0x14 ./build/obj/bsp_fc5dfbea.o
                 0x080076f0                chameleon_board_i2c_reinit
- .text.chameleon_board_i2c_write_to
-                0x08007704       0x44 ./build/obj/bsp_fc5dfbea.o
-                0x08007704                chameleon_board_i2c_write_to
- .text.chameleon_board_i2c_read_reg_to
-                0x08007748       0x44 ./build/obj/bsp_fc5dfbea.o
-                0x08007748                chameleon_board_i2c_read_reg_to
+ .text.chameleon_board_i2c_is_ready
+                0x08007704        0xc ./build/obj/bsp_fc5dfbea.o
+                0x08007704                chameleon_board_i2c_is_ready
  .text.DBG_Init
-                0x0800778c       0x64 ./build/obj/debug_f8cb5e76.o
-                0x0800778c                DBG_Init
+                0x08007710       0x64 ./build/obj/debug_f8cb5e76.o
+                0x08007710                DBG_Init
  .text.Error_Handler
-                0x080077f0        0x2 ./build/obj/debug_f8cb5e76.o
-                0x080077f0                Error_Handler
- *fill*         0x080077f2        0x2 
+                0x08007774        0x2 ./build/obj/debug_f8cb5e76.o
+                0x08007774                Error_Handler
+ *fill*         0x08007776        0x2 
  .text.HW_GPIO_GetBitPos
-                0x080077f4       0x38 ./build/obj/hw_gpio_097d5577.o
+                0x08007778       0x38 ./build/obj/hw_gpio_097d5577.o
  .text.HW_GPIO_Init
-                0x0800782c       0x98 ./build/obj/hw_gpio_097d5577.o
-                0x0800782c                HW_GPIO_Init
+                0x080077b0       0x98 ./build/obj/hw_gpio_097d5577.o
+                0x080077b0                HW_GPIO_Init
  .text.HW_GPIO_SetIrq
-                0x080078c4       0x34 ./build/obj/hw_gpio_097d5577.o
-                0x080078c4                HW_GPIO_SetIrq
+                0x08007848       0x34 ./build/obj/hw_gpio_097d5577.o
+                0x08007848                HW_GPIO_SetIrq
  .text.HW_GPIO_IrqHandler
-                0x080078f8       0x18 ./build/obj/hw_gpio_097d5577.o
-                0x080078f8                HW_GPIO_IrqHandler
+                0x0800787c       0x18 ./build/obj/hw_gpio_097d5577.o
+                0x0800787c                HW_GPIO_IrqHandler
  .text.HW_GPIO_Write
-                0x08007910        0xa ./build/obj/hw_gpio_097d5577.o
-                0x08007910                HW_GPIO_Write
- *fill*         0x0800791a        0x2 
+                0x08007894        0xa ./build/obj/hw_gpio_097d5577.o
+                0x08007894                HW_GPIO_Write
+ *fill*         0x0800789e        0x2 
  .text.HW_RTC_GetCalendarValue
-                0x0800791c       0xa4 ./build/obj/hw_rtc_40701610.o
+                0x080078a0       0xa4 ./build/obj/hw_rtc_40701610.o
  .text.HW_RTC_GetMinimumTimeout
-                0x080079c0        0x4 ./build/obj/hw_rtc_40701610.o
-                0x080079c0                HW_RTC_GetMinimumTimeout
+                0x08007944        0x4 ./build/obj/hw_rtc_40701610.o
+                0x08007944                HW_RTC_GetMinimumTimeout
  .text.HW_RTC_ms2Tick
-                0x080079c4       0x10 ./build/obj/hw_rtc_40701610.o
-                0x080079c4                HW_RTC_ms2Tick
+                0x08007948       0x10 ./build/obj/hw_rtc_40701610.o
+                0x08007948                HW_RTC_ms2Tick
  .text.HW_RTC_Tick2ms
-                0x080079d4       0x14 ./build/obj/hw_rtc_40701610.o
-                0x080079d4                HW_RTC_Tick2ms
+                0x08007958       0x14 ./build/obj/hw_rtc_40701610.o
+                0x08007958                HW_RTC_Tick2ms
  .text.HW_RTC_GetTimerElapsedTime
-                0x080079e8       0x18 ./build/obj/hw_rtc_40701610.o
-                0x080079e8                HW_RTC_GetTimerElapsedTime
+                0x0800796c       0x18 ./build/obj/hw_rtc_40701610.o
+                0x0800796c                HW_RTC_GetTimerElapsedTime
  .text.HW_RTC_GetTimerValue
-                0x08007a00        0xe ./build/obj/hw_rtc_40701610.o
-                0x08007a00                HW_RTC_GetTimerValue
- *fill*         0x08007a0e        0x2 
+                0x08007984        0xe ./build/obj/hw_rtc_40701610.o
+                0x08007984                HW_RTC_GetTimerValue
+ *fill*         0x08007992        0x2 
  .text.HW_RTC_StopAlarm
-                0x08007a10       0x24 ./build/obj/hw_rtc_40701610.o
-                0x08007a10                HW_RTC_StopAlarm
+                0x08007994       0x24 ./build/obj/hw_rtc_40701610.o
+                0x08007994                HW_RTC_StopAlarm
  .text.HW_RTC_SetAlarm
-                0x08007a34      0x148 ./build/obj/hw_rtc_40701610.o
-                0x08007a34                HW_RTC_SetAlarm
+                0x080079b8      0x148 ./build/obj/hw_rtc_40701610.o
+                0x080079b8                HW_RTC_SetAlarm
  .text.HW_RTC_IrqHandler
-                0x08007b7c       0x40 ./build/obj/hw_rtc_40701610.o
-                0x08007b7c                HW_RTC_IrqHandler
+                0x08007b00       0x40 ./build/obj/hw_rtc_40701610.o
+                0x08007b00                HW_RTC_IrqHandler
  .text.HW_RTC_DelayMs
-                0x08007bbc       0x26 ./build/obj/hw_rtc_40701610.o
-                0x08007bbc                HW_RTC_DelayMs
- *fill*         0x08007be2        0x2 
+                0x08007b40       0x26 ./build/obj/hw_rtc_40701610.o
+                0x08007b40                HW_RTC_DelayMs
+ *fill*         0x08007b66        0x2 
  .text.HW_RTC_SetTimerContext
-                0x08007be4       0x1c ./build/obj/hw_rtc_40701610.o
-                0x08007be4                HW_RTC_SetTimerContext
+                0x08007b68       0x1c ./build/obj/hw_rtc_40701610.o
+                0x08007b68                HW_RTC_SetTimerContext
  .text.HW_RTC_Init
-                0x08007c00       0x78 ./build/obj/hw_rtc_40701610.o
-                0x08007c00                HW_RTC_Init
+                0x08007b84       0x78 ./build/obj/hw_rtc_40701610.o
+                0x08007b84                HW_RTC_Init
  .text.HW_RTC_GetTimerContext
-                0x08007c78        0xc ./build/obj/hw_rtc_40701610.o
-                0x08007c78                HW_RTC_GetTimerContext
+                0x08007bfc        0xc ./build/obj/hw_rtc_40701610.o
+                0x08007bfc                HW_RTC_GetTimerContext
  .text.HW_SPI_IoInit
-                0x08007c84       0x62 ./build/obj/hw_spi_1d9ffd93.o
-                0x08007c84                HW_SPI_IoInit
- *fill*         0x08007ce6        0x2 
+                0x08007c08       0x62 ./build/obj/hw_spi_1d9ffd93.o
+                0x08007c08                HW_SPI_IoInit
+ *fill*         0x08007c6a        0x2 
  .text.HW_SPI_Init
-                0x08007ce8       0x80 ./build/obj/hw_spi_1d9ffd93.o
-                0x08007ce8                HW_SPI_Init
+                0x08007c6c       0x80 ./build/obj/hw_spi_1d9ffd93.o
+                0x08007c6c                HW_SPI_Init
  .text.HW_SPI_IoDeInit
-                0x08007d68       0x84 ./build/obj/hw_spi_1d9ffd93.o
-                0x08007d68                HW_SPI_IoDeInit
+                0x08007cec       0x84 ./build/obj/hw_spi_1d9ffd93.o
+                0x08007cec                HW_SPI_IoDeInit
  .text.HW_SPI_InOut
-                0x08007dec       0x28 ./build/obj/hw_spi_1d9ffd93.o
-                0x08007dec                HW_SPI_InOut
+                0x08007d70       0x28 ./build/obj/hw_spi_1d9ffd93.o
+                0x08007d70                HW_SPI_InOut
  .text.OnTxTimerEvent
-                0x08007e14       0x40 ./build/obj/main_47d3d071.o
+                0x08007d98       0x40 ./build/obj/main_47d3d071.o
  .text.OnIWDGRefreshTimeoutEvent
-                0x08007e54       0x24 ./build/obj/main_47d3d071.o
+                0x08007dd8       0x24 ./build/obj/main_47d3d071.o
  .text.OnNetworkJoinedLedEvent
-                0x08007e78       0x28 ./build/obj/main_47d3d071.o
+                0x08007dfc       0x28 ./build/obj/main_47d3d071.o
  .text.UnconfirmedUplinkChangeToConfirmedUplinkTimeoutEvent
-                0x08007ea0       0x18 ./build/obj/main_47d3d071.o
+                0x08007e24       0x18 ./build/obj/main_47d3d071.o
  .text.OnReJoinTimerEvent
-                0x08007eb8       0x18 ./build/obj/main_47d3d071.o
+                0x08007e3c       0x18 ./build/obj/main_47d3d071.o
  .text.LORA_ConfirmClass
-                0x08007ed0       0x28 ./build/obj/main_47d3d071.o
+                0x08007e54       0x28 ./build/obj/main_47d3d071.o
  .text.OnDownlinkDetectTimeoutEvent
-                0x08007ef8       0x20 ./build/obj/main_47d3d071.o
+                0x08007e7c       0x20 ./build/obj/main_47d3d071.o
  .text.LORA_RxData
-                0x08007f18      0x630 ./build/obj/main_47d3d071.o
+                0x08007e9c      0x630 ./build/obj/main_47d3d071.o
  .text.OnTxTimerEvent2
-                0x08008548       0xd4 ./build/obj/main_47d3d071.o
+                0x080084cc       0xd4 ./build/obj/main_47d3d071.o
  .text.LORA_HasJoined
-                0x0800861c       0x88 ./build/obj/main_47d3d071.o
+                0x080085a0       0x88 ./build/obj/main_47d3d071.o
  .text.startup.main
-                0x080086a4      0xcd0 ./build/obj/main_47d3d071.o
-                0x080086a4                main
+                0x08008628      0xcd0 ./build/obj/main_47d3d071.o
+                0x08008628                main
  .text.HAL_InitTick
-                0x08009374        0x4 ./build/obj/stm32l0xx_hal_msp_59407185.o
-                0x08009374                HAL_InitTick
+                0x080092f8        0x4 ./build/obj/stm32l0xx_hal_msp_59407185.o
+                0x080092f8                HAL_InitTick
  .text.HAL_Delay
-                0x08009378        0xc ./build/obj/stm32l0xx_hal_msp_59407185.o
-                0x08009378                HAL_Delay
+                0x080092fc        0xc ./build/obj/stm32l0xx_hal_msp_59407185.o
+                0x080092fc                HAL_Delay
  .text.HAL_MspInit
-                0x08009384       0x30 ./build/obj/stm32l0xx_hal_msp_59407185.o
-                0x08009384                HAL_MspInit
+                0x08009308       0x30 ./build/obj/stm32l0xx_hal_msp_59407185.o
+                0x08009308                HAL_MspInit
  .text.HAL_RTC_MspInit
-                0x080093b4       0x5c ./build/obj/stm32l0xx_hal_msp_59407185.o
-                0x080093b4                HAL_RTC_MspInit
+                0x08009338       0x5c ./build/obj/stm32l0xx_hal_msp_59407185.o
+                0x08009338                HAL_RTC_MspInit
  .text.HAL_RTC_AlarmAEventCallback
-                0x08009410        0x8 ./build/obj/stm32l0xx_hal_msp_59407185.o
-                0x08009410                HAL_RTC_AlarmAEventCallback
+                0x08009394        0x8 ./build/obj/stm32l0xx_hal_msp_59407185.o
+                0x08009394                HAL_RTC_AlarmAEventCallback
  .text.HAL_GPIO_EXTI_Callback
-                0x08009418        0x8 ./build/obj/stm32l0xx_hal_msp_59407185.o
-                0x08009418                HAL_GPIO_EXTI_Callback
+                0x0800939c        0x8 ./build/obj/stm32l0xx_hal_msp_59407185.o
+                0x0800939c                HAL_GPIO_EXTI_Callback
  .text.HAL_TIM_IC_MspInit
-                0x08009420       0x20 ./build/obj/stm32l0xx_hal_msp_59407185.o
-                0x08009420                HAL_TIM_IC_MspInit
+                0x080093a4       0x20 ./build/obj/stm32l0xx_hal_msp_59407185.o
+                0x080093a4                HAL_TIM_IC_MspInit
  .text.MSP_GetIRQn
-                0x08009440       0x20 ./build/obj/stm32l0xx_hal_msp_59407185.o
-                0x08009440                MSP_GetIRQn
+                0x080093c4       0x20 ./build/obj/stm32l0xx_hal_msp_59407185.o
+                0x080093c4                MSP_GetIRQn
  .text.SystemClock_Config
-                0x08009460       0x98 ./build/obj/stm32l0xx_hw_492d4781.o
-                0x08009460                SystemClock_Config
+                0x080093e4       0x98 ./build/obj/stm32l0xx_hw_492d4781.o
+                0x080093e4                SystemClock_Config
  .text.HW_GetRandomSeed
-                0x080094f8       0x20 ./build/obj/stm32l0xx_hw_492d4781.o
-                0x080094f8                HW_GetRandomSeed
+                0x0800947c       0x20 ./build/obj/stm32l0xx_hw_492d4781.o
+                0x0800947c                HW_GetRandomSeed
  .text.HW_GetUniqueId
-                0x08009518       0x54 ./build/obj/stm32l0xx_hw_492d4781.o
-                0x08009518                HW_GetUniqueId
+                0x0800949c       0x54 ./build/obj/stm32l0xx_hw_492d4781.o
+                0x0800949c                HW_GetUniqueId
  .text.HW_AdcInit
-                0x0800956c       0x5c ./build/obj/stm32l0xx_hw_492d4781.o
-                0x0800956c                HW_AdcInit
- .text.HW_Init  0x080095c8       0x38 ./build/obj/stm32l0xx_hw_492d4781.o
-                0x080095c8                HW_Init
+                0x080094f0       0x5c ./build/obj/stm32l0xx_hw_492d4781.o
+                0x080094f0                HW_AdcInit
+ .text.HW_Init  0x0800954c       0x38 ./build/obj/stm32l0xx_hw_492d4781.o
+                0x0800954c                HW_Init
  .text.HW_AdcReadChannel
-                0x08009600       0x9c ./build/obj/stm32l0xx_hw_492d4781.o
-                0x08009600                HW_AdcReadChannel
+                0x08009584       0x9c ./build/obj/stm32l0xx_hw_492d4781.o
+                0x08009584                HW_AdcReadChannel
  .text.HW_GetTemperatureLevel
-                0x0800969c       0x64 ./build/obj/stm32l0xx_hw_492d4781.o
-                0x0800969c                HW_GetTemperatureLevel
+                0x08009620       0x64 ./build/obj/stm32l0xx_hw_492d4781.o
+                0x08009620                HW_GetTemperatureLevel
  .text.HW_GetBatteryLevel
-                0x08009700       0x64 ./build/obj/stm32l0xx_hw_492d4781.o
-                0x08009700                HW_GetBatteryLevel
+                0x08009684       0x64 ./build/obj/stm32l0xx_hw_492d4781.o
+                0x08009684                HW_GetBatteryLevel
  .text.LPM_EnterStopMode
-                0x08009764       0x38 ./build/obj/stm32l0xx_hw_492d4781.o
-                0x08009764                LPM_EnterStopMode
+                0x080096e8       0x38 ./build/obj/stm32l0xx_hw_492d4781.o
+                0x080096e8                LPM_EnterStopMode
  .text.LPM_ExitStopMode
-                0x0800979c       0x5c ./build/obj/stm32l0xx_hw_492d4781.o
-                0x0800979c                LPM_ExitStopMode
+                0x08009720       0x5c ./build/obj/stm32l0xx_hw_492d4781.o
+                0x08009720                LPM_ExitStopMode
  .text.LPM_EnterSleepMode
-                0x080097f8        0xc ./build/obj/stm32l0xx_hw_492d4781.o
-                0x080097f8                LPM_EnterSleepMode
+                0x0800977c        0xc ./build/obj/stm32l0xx_hw_492d4781.o
+                0x0800977c                LPM_EnterSleepMode
  .text.NMI_Handler
-                0x08009804        0x2 ./build/obj/stm32l0xx_it_b362cb1e.o
-                0x08009804                NMI_Handler
+                0x08009788        0x2 ./build/obj/stm32l0xx_it_b362cb1e.o
+                0x08009788                NMI_Handler
  .text.HardFault_Handler
-                0x08009806        0x4 ./build/obj/stm32l0xx_it_b362cb1e.o
-                0x08009806                HardFault_Handler
+                0x0800978a        0x4 ./build/obj/stm32l0xx_it_b362cb1e.o
+                0x0800978a                HardFault_Handler
  .text.SVC_Handler
-                0x0800980a        0x2 ./build/obj/stm32l0xx_it_b362cb1e.o
-                0x0800980a                SVC_Handler
+                0x0800978e        0x2 ./build/obj/stm32l0xx_it_b362cb1e.o
+                0x0800978e                SVC_Handler
  .text.PendSV_Handler
-                0x0800980c        0x2 ./build/obj/stm32l0xx_it_b362cb1e.o
-                0x0800980c                PendSV_Handler
+                0x08009790        0x2 ./build/obj/stm32l0xx_it_b362cb1e.o
+                0x08009790                PendSV_Handler
  .text.SysTick_Handler
-                0x0800980e        0x8 ./build/obj/stm32l0xx_it_b362cb1e.o
-                0x0800980e                SysTick_Handler
+                0x08009792        0x8 ./build/obj/stm32l0xx_it_b362cb1e.o
+                0x08009792                SysTick_Handler
  .text.USART1_IRQHandler
-                0x08009816        0x8 ./build/obj/stm32l0xx_it_b362cb1e.o
-                0x08009816                USART1_IRQHandler
+                0x0800979a        0x8 ./build/obj/stm32l0xx_it_b362cb1e.o
+                0x0800979a                USART1_IRQHandler
  .text.RNG_LPUART1_IRQHandler
-                0x0800981e        0x8 ./build/obj/stm32l0xx_it_b362cb1e.o
-                0x0800981e                RNG_LPUART1_IRQHandler
+                0x080097a2        0x8 ./build/obj/stm32l0xx_it_b362cb1e.o
+                0x080097a2                RNG_LPUART1_IRQHandler
  .text.DMA1_Channel4_5_6_7_IRQHandler
-                0x08009826        0x8 ./build/obj/stm32l0xx_it_b362cb1e.o
-                0x08009826                DMA1_Channel4_5_6_7_IRQHandler
+                0x080097aa        0x8 ./build/obj/stm32l0xx_it_b362cb1e.o
+                0x080097aa                DMA1_Channel4_5_6_7_IRQHandler
  .text.RTC_IRQHandler
-                0x0800982e        0x8 ./build/obj/stm32l0xx_it_b362cb1e.o
-                0x0800982e                RTC_IRQHandler
+                0x080097b2        0x8 ./build/obj/stm32l0xx_it_b362cb1e.o
+                0x080097b2                RTC_IRQHandler
  .text.EXTI0_1_IRQHandler
-                0x08009836       0x10 ./build/obj/stm32l0xx_it_b362cb1e.o
-                0x08009836                EXTI0_1_IRQHandler
+                0x080097ba       0x10 ./build/obj/stm32l0xx_it_b362cb1e.o
+                0x080097ba                EXTI0_1_IRQHandler
  .text.EXTI2_3_IRQHandler
-                0x08009846       0x10 ./build/obj/stm32l0xx_it_b362cb1e.o
-                0x08009846                EXTI2_3_IRQHandler
- *fill*         0x08009856        0x2 
+                0x080097ca       0x10 ./build/obj/stm32l0xx_it_b362cb1e.o
+                0x080097ca                EXTI2_3_IRQHandler
+ *fill*         0x080097da        0x2 
  .text.EXTI4_15_IRQHandler
-                0x08009858      0x170 ./build/obj/stm32l0xx_it_b362cb1e.o
-                0x08009858                EXTI4_15_IRQHandler
+                0x080097dc      0x170 ./build/obj/stm32l0xx_it_b362cb1e.o
+                0x080097dc                EXTI4_15_IRQHandler
  .text.TIM21_IRQHandler
-                0x080099c8        0x8 ./build/obj/stm32l0xx_it_b362cb1e.o
-                0x080099c8                TIM21_IRQHandler
+                0x0800994c        0x8 ./build/obj/stm32l0xx_it_b362cb1e.o
+                0x0800994c                TIM21_IRQHandler
  .text.TIM3_IRQHandler
-                0x080099d0       0x10 ./build/obj/stm32l0xx_it_b362cb1e.o
-                0x080099d0                TIM3_IRQHandler
+                0x08009954       0x10 ./build/obj/stm32l0xx_it_b362cb1e.o
+                0x08009954                TIM3_IRQHandler
  .text.vcom_Init
-                0x080099e0       0x3c ./build/obj/vcom_81525599.o
-                0x080099e0                vcom_Init
+                0x08009964       0x3c ./build/obj/vcom_81525599.o
+                0x08009964                vcom_Init
  .text.vcom_Trace
-                0x08009a1c       0x14 ./build/obj/vcom_81525599.o
-                0x08009a1c                vcom_Trace
+                0x080099a0       0x14 ./build/obj/vcom_81525599.o
+                0x080099a0                vcom_Trace
  .text.HAL_UART_TxCpltCallback
-                0x08009a30       0x14 ./build/obj/vcom_81525599.o
-                0x08009a30                HAL_UART_TxCpltCallback
+                0x080099b4       0x14 ./build/obj/vcom_81525599.o
+                0x080099b4                HAL_UART_TxCpltCallback
  .text.vcom_ReceiveInit
-                0x08009a44       0x30 ./build/obj/vcom_81525599.o
-                0x08009a44                vcom_ReceiveInit
+                0x080099c8       0x30 ./build/obj/vcom_81525599.o
+                0x080099c8                vcom_ReceiveInit
  .text.HAL_UART_RxCpltCallback
-                0x08009a74       0xc0 ./build/obj/vcom_81525599.o
-                0x08009a74                HAL_UART_RxCpltCallback
+                0x080099f8       0xc0 ./build/obj/vcom_81525599.o
+                0x080099f8                HAL_UART_RxCpltCallback
  .text.vcom_DMA_TX_IRQHandler
-                0x08009b34       0x10 ./build/obj/vcom_81525599.o
-                0x08009b34                vcom_DMA_TX_IRQHandler
+                0x08009ab8       0x10 ./build/obj/vcom_81525599.o
+                0x08009ab8                vcom_DMA_TX_IRQHandler
  .text.vcom_IRQHandler
-                0x08009b44       0x10 ./build/obj/vcom_81525599.o
-                0x08009b44                vcom_IRQHandler
+                0x08009ac8       0x10 ./build/obj/vcom_81525599.o
+                0x08009ac8                vcom_IRQHandler
  .text.tfmini_uart_IRQHandler
-                0x08009b54       0x10 ./build/obj/vcom_81525599.o
-                0x08009b54                tfmini_uart_IRQHandler
+                0x08009ad8       0x10 ./build/obj/vcom_81525599.o
+                0x08009ad8                tfmini_uart_IRQHandler
  .text.vcom_IoInit
-                0x08009b64       0x5c ./build/obj/vcom_81525599.o
-                0x08009b64                vcom_IoInit
+                0x08009ae8       0x5c ./build/obj/vcom_81525599.o
+                0x08009ae8                vcom_IoInit
  .text.uart1_init_uart1
-                0x08009bc0       0x34 ./build/obj/vcom_81525599.o
-                0x08009bc0                uart1_init_uart1
+                0x08009b44       0x34 ./build/obj/vcom_81525599.o
+                0x08009b44                uart1_init_uart1
  .text.uart1_IoInit
-                0x08009bf4       0x54 ./build/obj/vcom_81525599.o
-                0x08009bf4                uart1_IoInit
+                0x08009b78       0x54 ./build/obj/vcom_81525599.o
+                0x08009b78                uart1_IoInit
  .text.uart1_IoDeInit
-                0x08009c48       0x4c ./build/obj/vcom_81525599.o
-                0x08009c48                uart1_IoDeInit
+                0x08009bcc       0x4c ./build/obj/vcom_81525599.o
+                0x08009bcc                uart1_IoDeInit
  .text.HAL_UART_MspInit
-                0x08009c94       0xe8 ./build/obj/vcom_81525599.o
-                0x08009c94                HAL_UART_MspInit
+                0x08009c18       0xe8 ./build/obj/vcom_81525599.o
+                0x08009c18                HAL_UART_MspInit
  .text.at_tfmini_data_receive
-                0x08009d7c       0xc8 ./build/obj/vcom_81525599.o
-                0x08009d7c                at_tfmini_data_receive
+                0x08009d00       0xc8 ./build/obj/vcom_81525599.o
+                0x08009d00                at_tfmini_data_receive
  .text.translate_status
-                0x08009e44       0x14 ./build/obj/at_82e457e9.o
+                0x08009dc8       0x14 ./build/obj/at_82e457e9.o
  .text.print_8_02x
-                0x08009e58       0x34 ./build/obj/at_82e457e9.o
+                0x08009ddc       0x34 ./build/obj/at_82e457e9.o
  .text.print_16_02x
-                0x08009e8c       0x54 ./build/obj/at_82e457e9.o
- .text.print_d  0x08009ee0       0x18 ./build/obj/at_82e457e9.o
- .text.print_u  0x08009ef8       0x18 ./build/obj/at_82e457e9.o
+                0x08009e10       0x54 ./build/obj/at_82e457e9.o
+ .text.print_d  0x08009e64       0x18 ./build/obj/at_82e457e9.o
+ .text.print_u  0x08009e7c       0x18 ./build/obj/at_82e457e9.o
  .text.changeform
-                0x08009f10       0x8c ./build/obj/at_82e457e9.o
+                0x08009e94       0x8c ./build/obj/at_82e457e9.o
  .text.sscanf_uint32_as_hhx.part.0
-                0x08009f9c       0x28 ./build/obj/at_82e457e9.o
+                0x08009f20       0x28 ./build/obj/at_82e457e9.o
  .text.sscanf_16_hhx.constprop.0
-                0x08009fc4       0x20 ./build/obj/at_82e457e9.o
+                0x08009f48       0x20 ./build/obj/at_82e457e9.o
  .text.sscanf_16_hhx.part.0.isra.0
-                0x08009fe4       0x50 ./build/obj/at_82e457e9.o
+                0x08009f68       0x50 ./build/obj/at_82e457e9.o
  .text.set_at_receive
-                0x0800a034       0x24 ./build/obj/at_82e457e9.o
-                0x0800a034                set_at_receive
+                0x08009fb8       0x24 ./build/obj/at_82e457e9.o
+                0x08009fb8                set_at_receive
  .text.at_return_error
-                0x0800a058        0x4 ./build/obj/at_82e457e9.o
-                0x0800a058                at_return_error
+                0x08009fdc        0x4 ./build/obj/at_82e457e9.o
+                0x08009fdc                at_return_error
  .text.at_reset
-                0x0800a05c       0x1c ./build/obj/at_82e457e9.o
-                0x0800a05c                at_reset
+                0x08009fe0       0x1c ./build/obj/at_82e457e9.o
+                0x08009fe0                at_reset
  .text.at_DEBUG_run
-                0x0800a078       0x20 ./build/obj/at_82e457e9.o
-                0x0800a078                at_DEBUG_run
- .text.at_FDR   0x0800a098       0x40 ./build/obj/at_82e457e9.o
-                0x0800a098                at_FDR
+                0x08009ffc       0x20 ./build/obj/at_82e457e9.o
+                0x08009ffc                at_DEBUG_run
+ .text.at_FDR   0x0800a01c       0x40 ./build/obj/at_82e457e9.o
+                0x0800a01c                at_FDR
  .text.at_DevEUI_get
-                0x0800a0d8        0xe ./build/obj/at_82e457e9.o
-                0x0800a0d8                at_DevEUI_get
- *fill*         0x0800a0e6        0x2 
+                0x0800a05c        0xe ./build/obj/at_82e457e9.o
+                0x0800a05c                at_DevEUI_get
+ *fill*         0x0800a06a        0x2 
  .text.at_DevEUI_set
-                0x0800a0e8       0x64 ./build/obj/at_82e457e9.o
-                0x0800a0e8                at_DevEUI_set
+                0x0800a06c       0x64 ./build/obj/at_82e457e9.o
+                0x0800a06c                at_DevEUI_set
  .text.at_AppEUI_get
-                0x0800a14c        0xe ./build/obj/at_82e457e9.o
-                0x0800a14c                at_AppEUI_get
- *fill*         0x0800a15a        0x2 
+                0x0800a0d0        0xe ./build/obj/at_82e457e9.o
+                0x0800a0d0                at_AppEUI_get
+ *fill*         0x0800a0de        0x2 
  .text.at_AppEUI_set
-                0x0800a15c       0x64 ./build/obj/at_82e457e9.o
-                0x0800a15c                at_AppEUI_set
+                0x0800a0e0       0x64 ./build/obj/at_82e457e9.o
+                0x0800a0e0                at_AppEUI_set
  .text.at_DevAddr_set
-                0x0800a1c0       0x3c ./build/obj/at_82e457e9.o
-                0x0800a1c0                at_DevAddr_set
+                0x0800a144       0x3c ./build/obj/at_82e457e9.o
+                0x0800a144                at_DevAddr_set
  .text.at_DevAddr_get
-                0x0800a1fc        0xa ./build/obj/at_82e457e9.o
-                0x0800a1fc                at_DevAddr_get
+                0x0800a180        0xa ./build/obj/at_82e457e9.o
+                0x0800a180                at_DevAddr_get
  .text.at_AppKey_get
-                0x0800a206        0xe ./build/obj/at_82e457e9.o
-                0x0800a206                at_AppKey_get
+                0x0800a18a        0xe ./build/obj/at_82e457e9.o
+                0x0800a18a                at_AppKey_get
  .text.at_AppKey_set
-                0x0800a214       0x22 ./build/obj/at_82e457e9.o
-                0x0800a214                at_AppKey_set
+                0x0800a198       0x22 ./build/obj/at_82e457e9.o
+                0x0800a198                at_AppKey_set
  .text.at_NwkSKey_get
-                0x0800a236        0xe ./build/obj/at_82e457e9.o
-                0x0800a236                at_NwkSKey_get
+                0x0800a1ba        0xe ./build/obj/at_82e457e9.o
+                0x0800a1ba                at_NwkSKey_get
  .text.at_NwkSKey_set
-                0x0800a244       0x22 ./build/obj/at_82e457e9.o
-                0x0800a244                at_NwkSKey_set
+                0x0800a1c8       0x22 ./build/obj/at_82e457e9.o
+                0x0800a1c8                at_NwkSKey_set
  .text.at_AppSKey_get
-                0x0800a266        0xe ./build/obj/at_82e457e9.o
-                0x0800a266                at_AppSKey_get
+                0x0800a1ea        0xe ./build/obj/at_82e457e9.o
+                0x0800a1ea                at_AppSKey_get
  .text.at_AppSKey_set
-                0x0800a274       0x22 ./build/obj/at_82e457e9.o
-                0x0800a274                at_AppSKey_set
+                0x0800a1f8       0x22 ./build/obj/at_82e457e9.o
+                0x0800a1f8                at_AppSKey_set
  .text.at_ADR_get
-                0x0800a296       0x24 ./build/obj/at_82e457e9.o
-                0x0800a296                at_ADR_get
+                0x0800a21a       0x24 ./build/obj/at_82e457e9.o
+                0x0800a21a                at_ADR_get
  .text.at_ADR_set
-                0x0800a2ba       0x26 ./build/obj/at_82e457e9.o
-                0x0800a2ba                at_ADR_set
+                0x0800a23e       0x26 ./build/obj/at_82e457e9.o
+                0x0800a23e                at_ADR_set
  .text.at_TransmitPower_get
-                0x0800a2e0       0x26 ./build/obj/at_82e457e9.o
-                0x0800a2e0                at_TransmitPower_get
- *fill*         0x0800a306        0x2 
+                0x0800a264       0x26 ./build/obj/at_82e457e9.o
+                0x0800a264                at_TransmitPower_get
+ *fill*         0x0800a28a        0x2 
  .text.at_TransmitPower_set
-                0x0800a308       0x3c ./build/obj/at_82e457e9.o
-                0x0800a308                at_TransmitPower_set
+                0x0800a28c       0x3c ./build/obj/at_82e457e9.o
+                0x0800a28c                at_TransmitPower_set
  .text.at_DataRate_get
-                0x0800a344       0x26 ./build/obj/at_82e457e9.o
-                0x0800a344                at_DataRate_get
- *fill*         0x0800a36a        0x2 
+                0x0800a2c8       0x26 ./build/obj/at_82e457e9.o
+                0x0800a2c8                at_DataRate_get
+ *fill*         0x0800a2ee        0x2 
  .text.at_DataRate_set
-                0x0800a36c       0x3c ./build/obj/at_82e457e9.o
-                0x0800a36c                at_DataRate_set
+                0x0800a2f0       0x3c ./build/obj/at_82e457e9.o
+                0x0800a2f0                at_DataRate_set
  .text.at_DutyCycle_set
-                0x0800a3a8       0x1c ./build/obj/at_82e457e9.o
-                0x0800a3a8                at_DutyCycle_set
+                0x0800a32c       0x1c ./build/obj/at_82e457e9.o
+                0x0800a32c                at_DutyCycle_set
  .text.at_DutyCycle_get
-                0x0800a3c4       0x2c ./build/obj/at_82e457e9.o
-                0x0800a3c4                at_DutyCycle_get
+                0x0800a348       0x2c ./build/obj/at_82e457e9.o
+                0x0800a348                at_DutyCycle_get
  .text.at_PublicNetwork_get
-                0x0800a3f0       0x24 ./build/obj/at_82e457e9.o
-                0x0800a3f0                at_PublicNetwork_get
+                0x0800a374       0x24 ./build/obj/at_82e457e9.o
+                0x0800a374                at_PublicNetwork_get
  .text.at_PublicNetwork_set
-                0x0800a414       0x26 ./build/obj/at_82e457e9.o
-                0x0800a414                at_PublicNetwork_set
+                0x0800a398       0x26 ./build/obj/at_82e457e9.o
+                0x0800a398                at_PublicNetwork_set
  .text.at_Rx2Frequency_get
-                0x0800a43a       0x22 ./build/obj/at_82e457e9.o
-                0x0800a43a                at_Rx2Frequency_get
+                0x0800a3be       0x22 ./build/obj/at_82e457e9.o
+                0x0800a3be                at_Rx2Frequency_get
  .text.at_Rx2Frequency_set
-                0x0800a45c       0x3c ./build/obj/at_82e457e9.o
-                0x0800a45c                at_Rx2Frequency_set
+                0x0800a3e0       0x3c ./build/obj/at_82e457e9.o
+                0x0800a3e0                at_Rx2Frequency_set
  .text.at_Rx2DataRate_get
-                0x0800a498       0x24 ./build/obj/at_82e457e9.o
-                0x0800a498                at_Rx2DataRate_get
+                0x0800a41c       0x24 ./build/obj/at_82e457e9.o
+                0x0800a41c                at_Rx2DataRate_get
  .text.at_Rx2DataRate_set
-                0x0800a4bc       0x44 ./build/obj/at_82e457e9.o
-                0x0800a4bc                at_Rx2DataRate_set
+                0x0800a440       0x44 ./build/obj/at_82e457e9.o
+                0x0800a440                at_Rx2DataRate_set
  .text.at_Rx1Delay_get
-                0x0800a500       0x22 ./build/obj/at_82e457e9.o
-                0x0800a500                at_Rx1Delay_get
- *fill*         0x0800a522        0x2 
+                0x0800a484       0x22 ./build/obj/at_82e457e9.o
+                0x0800a484                at_Rx1Delay_get
+ *fill*         0x0800a4a6        0x2 
  .text.at_Rx1Delay_set
-                0x0800a524       0x2c ./build/obj/at_82e457e9.o
-                0x0800a524                at_Rx1Delay_set
+                0x0800a4a8       0x2c ./build/obj/at_82e457e9.o
+                0x0800a4a8                at_Rx1Delay_set
  .text.at_Rx2Delay_get
-                0x0800a550       0x22 ./build/obj/at_82e457e9.o
-                0x0800a550                at_Rx2Delay_get
- *fill*         0x0800a572        0x2 
+                0x0800a4d4       0x22 ./build/obj/at_82e457e9.o
+                0x0800a4d4                at_Rx2Delay_get
+ *fill*         0x0800a4f6        0x2 
  .text.at_Rx2Delay_set
-                0x0800a574       0x2c ./build/obj/at_82e457e9.o
-                0x0800a574                at_Rx2Delay_set
+                0x0800a4f8       0x2c ./build/obj/at_82e457e9.o
+                0x0800a4f8                at_Rx2Delay_set
  .text.at_JoinAcceptDelay1_get
-                0x0800a5a0       0x22 ./build/obj/at_82e457e9.o
-                0x0800a5a0                at_JoinAcceptDelay1_get
- *fill*         0x0800a5c2        0x2 
+                0x0800a524       0x22 ./build/obj/at_82e457e9.o
+                0x0800a524                at_JoinAcceptDelay1_get
+ *fill*         0x0800a546        0x2 
  .text.at_JoinAcceptDelay1_set
-                0x0800a5c4       0x3c ./build/obj/at_82e457e9.o
-                0x0800a5c4                at_JoinAcceptDelay1_set
+                0x0800a548       0x3c ./build/obj/at_82e457e9.o
+                0x0800a548                at_JoinAcceptDelay1_set
  .text.at_JoinAcceptDelay2_get
-                0x0800a600       0x22 ./build/obj/at_82e457e9.o
-                0x0800a600                at_JoinAcceptDelay2_get
- *fill*         0x0800a622        0x2 
+                0x0800a584       0x22 ./build/obj/at_82e457e9.o
+                0x0800a584                at_JoinAcceptDelay2_get
+ *fill*         0x0800a5a6        0x2 
  .text.at_JoinAcceptDelay2_set
-                0x0800a624       0x3c ./build/obj/at_82e457e9.o
-                0x0800a624                at_JoinAcceptDelay2_set
+                0x0800a5a8       0x3c ./build/obj/at_82e457e9.o
+                0x0800a5a8                at_JoinAcceptDelay2_set
  .text.at_NetworkJoinMode_get
-                0x0800a660       0x14 ./build/obj/at_82e457e9.o
-                0x0800a660                at_NetworkJoinMode_get
+                0x0800a5e4       0x14 ./build/obj/at_82e457e9.o
+                0x0800a5e4                at_NetworkJoinMode_get
  .text.at_NetworkJoinMode_set
-                0x0800a674       0x28 ./build/obj/at_82e457e9.o
-                0x0800a674                at_NetworkJoinMode_set
+                0x0800a5f8       0x28 ./build/obj/at_82e457e9.o
+                0x0800a5f8                at_NetworkJoinMode_set
  .text.at_NetworkID_get
-                0x0800a69c       0x44 ./build/obj/at_82e457e9.o
-                0x0800a69c                at_NetworkID_get
+                0x0800a620       0x44 ./build/obj/at_82e457e9.o
+                0x0800a620                at_NetworkID_get
  .text.at_NetworkID_set
-                0x0800a6e0       0x44 ./build/obj/at_82e457e9.o
-                0x0800a6e0                at_NetworkID_set
+                0x0800a664       0x44 ./build/obj/at_82e457e9.o
+                0x0800a664                at_NetworkID_set
  .text.at_UplinkCounter_get
-                0x0800a724       0x22 ./build/obj/at_82e457e9.o
-                0x0800a724                at_UplinkCounter_get
- *fill*         0x0800a746        0x2 
+                0x0800a6a8       0x22 ./build/obj/at_82e457e9.o
+                0x0800a6a8                at_UplinkCounter_get
+ *fill*         0x0800a6ca        0x2 
  .text.at_UplinkCounter_set
-                0x0800a748       0x2c ./build/obj/at_82e457e9.o
-                0x0800a748                at_UplinkCounter_set
+                0x0800a6cc       0x2c ./build/obj/at_82e457e9.o
+                0x0800a6cc                at_UplinkCounter_set
  .text.at_DownlinkCounter_get
-                0x0800a774       0x22 ./build/obj/at_82e457e9.o
-                0x0800a774                at_DownlinkCounter_get
- *fill*         0x0800a796        0x2 
+                0x0800a6f8       0x22 ./build/obj/at_82e457e9.o
+                0x0800a6f8                at_DownlinkCounter_get
+ *fill*         0x0800a71a        0x2 
  .text.at_DownlinkCounter_set
-                0x0800a798       0x2c ./build/obj/at_82e457e9.o
-                0x0800a798                at_DownlinkCounter_set
+                0x0800a71c       0x2c ./build/obj/at_82e457e9.o
+                0x0800a71c                at_DownlinkCounter_set
  .text.at_DeviceClass_get
-                0x0800a7c4       0x30 ./build/obj/at_82e457e9.o
-                0x0800a7c4                at_DeviceClass_get
+                0x0800a748       0x30 ./build/obj/at_82e457e9.o
+                0x0800a748                at_DeviceClass_get
  .text.at_DeviceClass_set
-                0x0800a7f4       0x38 ./build/obj/at_82e457e9.o
-                0x0800a7f4                at_DeviceClass_set
- .text.at_Join  0x0800a82c        0xa ./build/obj/at_82e457e9.o
-                0x0800a82c                at_Join
+                0x0800a778       0x38 ./build/obj/at_82e457e9.o
+                0x0800a778                at_DeviceClass_set
+ .text.at_Join  0x0800a7b0        0xa ./build/obj/at_82e457e9.o
+                0x0800a7b0                at_Join
  .text.at_NetworkJoinStatus
-                0x0800a836       0x22 ./build/obj/at_82e457e9.o
-                0x0800a836                at_NetworkJoinStatus
+                0x0800a7ba       0x22 ./build/obj/at_82e457e9.o
+                0x0800a7ba                at_NetworkJoinStatus
  .text.at_SendBinary
-                0x0800a858       0xa0 ./build/obj/at_82e457e9.o
-                0x0800a858                at_SendBinary
- .text.at_Send  0x0800a8f8       0x78 ./build/obj/at_82e457e9.o
-                0x0800a8f8                at_Send
+                0x0800a7dc       0xa0 ./build/obj/at_82e457e9.o
+                0x0800a7dc                at_SendBinary
+ .text.at_Send  0x0800a87c       0x78 ./build/obj/at_82e457e9.o
+                0x0800a87c                at_Send
  .text.at_ReceiveBinary
-                0x0800a970       0x54 ./build/obj/at_82e457e9.o
-                0x0800a970                at_ReceiveBinary
+                0x0800a8f4       0x54 ./build/obj/at_82e457e9.o
+                0x0800a8f4                at_ReceiveBinary
  .text.at_Receive
-                0x0800a9c4       0x4c ./build/obj/at_82e457e9.o
-                0x0800a9c4                at_Receive
+                0x0800a948       0x4c ./build/obj/at_82e457e9.o
+                0x0800a948                at_Receive
  .text.at_RJTDC_set
-                0x0800aa10       0x3c ./build/obj/at_82e457e9.o
-                0x0800aa10                at_RJTDC_set
+                0x0800a994       0x3c ./build/obj/at_82e457e9.o
+                0x0800a994                at_RJTDC_set
  .text.at_RJTDC_get
-                0x0800aa4c       0x14 ./build/obj/at_82e457e9.o
-                0x0800aa4c                at_RJTDC_get
+                0x0800a9d0       0x14 ./build/obj/at_82e457e9.o
+                0x0800a9d0                at_RJTDC_get
  .text.at_RPL_set
-                0x0800aa60       0x3c ./build/obj/at_82e457e9.o
-                0x0800aa60                at_RPL_set
+                0x0800a9e4       0x3c ./build/obj/at_82e457e9.o
+                0x0800a9e4                at_RPL_set
  .text.at_RPL_get
-                0x0800aa9c       0x14 ./build/obj/at_82e457e9.o
-                0x0800aa9c                at_RPL_get
+                0x0800aa20       0x14 ./build/obj/at_82e457e9.o
+                0x0800aa20                at_RPL_get
  .text.at_version_get
-                0x0800aab0       0x18 ./build/obj/at_82e457e9.o
-                0x0800aab0                at_version_get
+                0x0800aa34       0x18 ./build/obj/at_82e457e9.o
+                0x0800aa34                at_version_get
  .text.at_ack_set
-                0x0800aac8       0x94 ./build/obj/at_82e457e9.o
-                0x0800aac8                at_ack_set
+                0x0800aa4c       0x94 ./build/obj/at_82e457e9.o
+                0x0800aa4c                at_ack_set
  .text.at_ack_get
-                0x0800ab5c       0x28 ./build/obj/at_82e457e9.o
-                0x0800ab5c                at_ack_get
+                0x0800aae0       0x28 ./build/obj/at_82e457e9.o
+                0x0800aae0                at_ack_get
  .text.at_isack_get
-                0x0800ab84       0x14 ./build/obj/at_82e457e9.o
-                0x0800ab84                at_isack_get
+                0x0800ab08       0x14 ./build/obj/at_82e457e9.o
+                0x0800ab08                at_isack_get
  .text.at_snr_get
-                0x0800ab98        0xe ./build/obj/at_82e457e9.o
-                0x0800ab98                at_snr_get
+                0x0800ab1c        0xe ./build/obj/at_82e457e9.o
+                0x0800ab1c                at_snr_get
  .text.at_rssi_get
-                0x0800aba6        0xe ./build/obj/at_82e457e9.o
-                0x0800aba6                at_rssi_get
+                0x0800ab2a        0xe ./build/obj/at_82e457e9.o
+                0x0800ab2a                at_rssi_get
  .text.at_CFG_run
-                0x0800abb4       0xd8 ./build/obj/at_82e457e9.o
-                0x0800abb4                at_CFG_run
+                0x0800ab38       0xd8 ./build/obj/at_82e457e9.o
+                0x0800ab38                at_CFG_run
  .text.at_TDC_set
-                0x0800ac8c       0x44 ./build/obj/at_82e457e9.o
-                0x0800ac8c                at_TDC_set
+                0x0800ac10       0x44 ./build/obj/at_82e457e9.o
+                0x0800ac10                at_TDC_set
  .text.at_TDC_get
-                0x0800acd0       0x14 ./build/obj/at_82e457e9.o
-                0x0800acd0                at_TDC_get
+                0x0800ac54       0x14 ./build/obj/at_82e457e9.o
+                0x0800ac54                at_TDC_get
  .text.at_application_port_set
-                0x0800ace4       0x28 ./build/obj/at_82e457e9.o
-                0x0800ace4                at_application_port_set
+                0x0800ac68       0x28 ./build/obj/at_82e457e9.o
+                0x0800ac68                at_application_port_set
  .text.at_application_port_get
-                0x0800ad0c        0xe ./build/obj/at_82e457e9.o
-                0x0800ad0c                at_application_port_get
- *fill*         0x0800ad1a        0x2 
+                0x0800ac90        0xe ./build/obj/at_82e457e9.o
+                0x0800ac90                at_application_port_get
+ *fill*         0x0800ac9e        0x2 
  .text.at_CHS_set
-                0x0800ad1c       0x38 ./build/obj/at_82e457e9.o
-                0x0800ad1c                at_CHS_set
+                0x0800aca0       0x38 ./build/obj/at_82e457e9.o
+                0x0800aca0                at_CHS_set
  .text.at_CHS_get
-                0x0800ad54        0xe ./build/obj/at_82e457e9.o
-                0x0800ad54                at_CHS_get
- *fill*         0x0800ad62        0x2 
+                0x0800acd8        0xe ./build/obj/at_82e457e9.o
+                0x0800acd8                at_CHS_get
+ *fill*         0x0800ace6        0x2 
  .text.at_symbtimeout1LSB_get
-                0x0800ad64       0x14 ./build/obj/at_82e457e9.o
-                0x0800ad64                at_symbtimeout1LSB_get
+                0x0800ace8       0x14 ./build/obj/at_82e457e9.o
+                0x0800ace8                at_symbtimeout1LSB_get
  .text.at_symbtimeout1LSB_set
-                0x0800ad78       0x30 ./build/obj/at_82e457e9.o
-                0x0800ad78                at_symbtimeout1LSB_set
+                0x0800acfc       0x30 ./build/obj/at_82e457e9.o
+                0x0800acfc                at_symbtimeout1LSB_set
  .text.at_symbtimeout2LSB_get
-                0x0800ada8       0x14 ./build/obj/at_82e457e9.o
-                0x0800ada8                at_symbtimeout2LSB_get
+                0x0800ad2c       0x14 ./build/obj/at_82e457e9.o
+                0x0800ad2c                at_symbtimeout2LSB_get
  .text.at_symbtimeout2LSB_set
-                0x0800adbc       0x30 ./build/obj/at_82e457e9.o
-                0x0800adbc                at_symbtimeout2LSB_set
+                0x0800ad40       0x30 ./build/obj/at_82e457e9.o
+                0x0800ad40                at_symbtimeout2LSB_set
  .text.at_decrypt_set
-                0x0800adec       0x2c ./build/obj/at_82e457e9.o
-                0x0800adec                at_decrypt_set
+                0x0800ad70       0x2c ./build/obj/at_82e457e9.o
+                0x0800ad70                at_decrypt_set
  .text.at_decrypt_get
-                0x0800ae18       0x1c ./build/obj/at_82e457e9.o
-                0x0800ae18                at_decrypt_get
+                0x0800ad9c       0x1c ./build/obj/at_82e457e9.o
+                0x0800ad9c                at_decrypt_get
  .text.at_MOD_set
-                0x0800ae34       0x4c ./build/obj/at_82e457e9.o
-                0x0800ae34                at_MOD_set
+                0x0800adb8       0x4c ./build/obj/at_82e457e9.o
+                0x0800adb8                at_MOD_set
  .text.at_MOD_get
-                0x0800ae80       0x14 ./build/obj/at_82e457e9.o
-                0x0800ae80                at_MOD_get
+                0x0800ae04       0x14 ./build/obj/at_82e457e9.o
+                0x0800ae04                at_MOD_get
  .text.at_INTMOD1_set
-                0x0800ae94       0x40 ./build/obj/at_82e457e9.o
-                0x0800ae94                at_INTMOD1_set
+                0x0800ae18       0x40 ./build/obj/at_82e457e9.o
+                0x0800ae18                at_INTMOD1_set
  .text.at_INTMOD1_get
-                0x0800aed4       0x14 ./build/obj/at_82e457e9.o
-                0x0800aed4                at_INTMOD1_get
+                0x0800ae58       0x14 ./build/obj/at_82e457e9.o
+                0x0800ae58                at_INTMOD1_get
  .text.at_INTMOD2_set
-                0x0800aee8       0x40 ./build/obj/at_82e457e9.o
-                0x0800aee8                at_INTMOD2_set
+                0x0800ae6c       0x40 ./build/obj/at_82e457e9.o
+                0x0800ae6c                at_INTMOD2_set
  .text.at_INTMOD2_get
-                0x0800af28       0x14 ./build/obj/at_82e457e9.o
-                0x0800af28                at_INTMOD2_get
+                0x0800aeac       0x14 ./build/obj/at_82e457e9.o
+                0x0800aeac                at_INTMOD2_get
  .text.at_INTMOD3_set
-                0x0800af3c       0x40 ./build/obj/at_82e457e9.o
-                0x0800af3c                at_INTMOD3_set
+                0x0800aec0       0x40 ./build/obj/at_82e457e9.o
+                0x0800aec0                at_INTMOD3_set
  .text.at_INTMOD3_get
-                0x0800af7c       0x14 ./build/obj/at_82e457e9.o
-                0x0800af7c                at_INTMOD3_get
+                0x0800af00       0x14 ./build/obj/at_82e457e9.o
+                0x0800af00                at_INTMOD3_get
  .text.at_weight_GapValue_set
-                0x0800af90       0x64 ./build/obj/at_82e457e9.o
-                0x0800af90                at_weight_GapValue_set
+                0x0800af14       0x64 ./build/obj/at_82e457e9.o
+                0x0800af14                at_weight_GapValue_set
  .text.at_weight_GapValue_get
-                0x0800aff4       0x24 ./build/obj/at_82e457e9.o
-                0x0800aff4                at_weight_GapValue_get
+                0x0800af78       0x24 ./build/obj/at_82e457e9.o
+                0x0800af78                at_weight_GapValue_get
  .text.at_5Vtime_set
-                0x0800b018       0x28 ./build/obj/at_82e457e9.o
-                0x0800b018                at_5Vtime_set
+                0x0800af9c       0x28 ./build/obj/at_82e457e9.o
+                0x0800af9c                at_5Vtime_set
  .text.at_5Vtime_get
-                0x0800b040       0x14 ./build/obj/at_82e457e9.o
-                0x0800b040                at_5Vtime_get
+                0x0800afc4       0x14 ./build/obj/at_82e457e9.o
+                0x0800afc4                at_5Vtime_get
  .text.at_SETCNT_set
-                0x0800b054       0x40 ./build/obj/at_82e457e9.o
-                0x0800b054                at_SETCNT_set
+                0x0800afd8       0x40 ./build/obj/at_82e457e9.o
+                0x0800afd8                at_SETCNT_set
  .text.at_getsensorvaule_set
-                0x0800b094       0x5c ./build/obj/at_82e457e9.o
-                0x0800b094                at_getsensorvaule_set
+                0x0800b018       0x5c ./build/obj/at_82e457e9.o
+                0x0800b018                at_getsensorvaule_set
  .text.at_downlink_detect_set
-                0x0800b0f0       0x70 ./build/obj/at_82e457e9.o
-                0x0800b0f0                at_downlink_detect_set
+                0x0800b074       0x70 ./build/obj/at_82e457e9.o
+                0x0800b074                at_downlink_detect_set
  .text.at_downlink_detect_get
-                0x0800b160       0x2c ./build/obj/at_82e457e9.o
-                0x0800b160                at_downlink_detect_get
+                0x0800b0e4       0x2c ./build/obj/at_82e457e9.o
+                0x0800b0e4                at_downlink_detect_get
  .text.at_setmaxnbtrans_set
-                0x0800b18c       0x40 ./build/obj/at_82e457e9.o
-                0x0800b18c                at_setmaxnbtrans_set
+                0x0800b110       0x40 ./build/obj/at_82e457e9.o
+                0x0800b110                at_setmaxnbtrans_set
  .text.at_setmaxnbtrans_get
-                0x0800b1cc       0x24 ./build/obj/at_82e457e9.o
-                0x0800b1cc                at_setmaxnbtrans_get
+                0x0800b150       0x24 ./build/obj/at_82e457e9.o
+                0x0800b150                at_setmaxnbtrans_get
  .text.at_disdownlinkcheck_set
-                0x0800b1f0       0x30 ./build/obj/at_82e457e9.o
-                0x0800b1f0                at_disdownlinkcheck_set
+                0x0800b174       0x30 ./build/obj/at_82e457e9.o
+                0x0800b174                at_disdownlinkcheck_set
  .text.at_disdownlinkcheck_get
-                0x0800b220       0x1c ./build/obj/at_82e457e9.o
-                0x0800b220                at_disdownlinkcheck_get
+                0x0800b1a4       0x1c ./build/obj/at_82e457e9.o
+                0x0800b1a4                at_disdownlinkcheck_get
  .text.at_dismac_answer_set
-                0x0800b23c       0x30 ./build/obj/at_82e457e9.o
-                0x0800b23c                at_dismac_answer_set
+                0x0800b1c0       0x30 ./build/obj/at_82e457e9.o
+                0x0800b1c0                at_dismac_answer_set
  .text.at_dismac_answer_get
-                0x0800b26c       0x1c ./build/obj/at_82e457e9.o
-                0x0800b26c                at_dismac_answer_get
+                0x0800b1f0       0x1c ./build/obj/at_82e457e9.o
+                0x0800b1f0                at_dismac_answer_get
  .text.at_rxdata_test
-                0x0800b288       0x64 ./build/obj/at_82e457e9.o
-                0x0800b288                at_rxdata_test
+                0x0800b20c       0x64 ./build/obj/at_82e457e9.o
+                0x0800b20c                at_rxdata_test
  .text.weightreset
-                0x0800b2ec       0x3c ./build/obj/at_82e457e9.o
-                0x0800b2ec                weightreset
+                0x0800b270       0x3c ./build/obj/at_82e457e9.o
+                0x0800b270                weightreset
  .text.at_weightreset
-                0x0800b328        0xa ./build/obj/at_82e457e9.o
-                0x0800b328                at_weightreset
- *fill*         0x0800b332        0x2 
+                0x0800b2ac        0xa ./build/obj/at_82e457e9.o
+                0x0800b2ac                at_weightreset
+ *fill*         0x0800b2b6        0x2 
  .text.CMD_GetChar
-                0x0800b334       0x20 ./build/obj/command_a2f38ca8.o
+                0x0800b2b8       0x20 ./build/obj/command_a2f38ca8.o
  .text.com_error
-                0x0800b354       0x24 ./build/obj/command_a2f38ca8.o
+                0x0800b2d8       0x24 ./build/obj/command_a2f38ca8.o
  .text.CMD_Init
-                0x0800b378       0x18 ./build/obj/command_a2f38ca8.o
-                0x0800b378                CMD_Init
+                0x0800b2fc       0x18 ./build/obj/command_a2f38ca8.o
+                0x0800b2fc                CMD_Init
  .text.CMD_Process
-                0x0800b390      0x204 ./build/obj/command_a2f38ca8.o
-                0x0800b390                CMD_Process
+                0x0800b314      0x204 ./build/obj/command_a2f38ca8.o
+                0x0800b314                CMD_Process
  .text.printf_all_config
-                0x0800b594       0x3c ./build/obj/command_a2f38ca8.o
-                0x0800b594                printf_all_config
+                0x0800b518       0x3c ./build/obj/command_a2f38ca8.o
+                0x0800b518                printf_all_config
  .text.McpsConfirm
-                0x0800b5d0        0x2 ./build/obj/lora_bb201500.o
- *fill*         0x0800b5d2        0x2 
+                0x0800b554        0x2 ./build/obj/lora_bb201500.o
+ *fill*         0x0800b556        0x2 
  .text.MlmeConfirm
-                0x0800b5d4       0x48 ./build/obj/lora_bb201500.o
+                0x0800b558       0x48 ./build/obj/lora_bb201500.o
  .text.McpsIndication
-                0x0800b61c       0xa0 ./build/obj/lora_bb201500.o
+                0x0800b5a0       0xa0 ./build/obj/lora_bb201500.o
  .text.customize_freq1_get
-                0x0800b6bc        0xc ./build/obj/lora_bb201500.o
-                0x0800b6bc                customize_freq1_get
+                0x0800b640        0xc ./build/obj/lora_bb201500.o
+                0x0800b640                customize_freq1_get
  .text.customize_freq1_set
-                0x0800b6c8        0xc ./build/obj/lora_bb201500.o
-                0x0800b6c8                customize_freq1_set
+                0x0800b64c        0xc ./build/obj/lora_bb201500.o
+                0x0800b64c                customize_freq1_set
  .text.region_printf
-                0x0800b6d4       0x14 ./build/obj/lora_bb201500.o
-                0x0800b6d4                region_printf
+                0x0800b658       0x14 ./build/obj/lora_bb201500.o
+                0x0800b658                region_printf
  .text.key_printf
-                0x0800b6e8       0x38 ./build/obj/lora_bb201500.o
-                0x0800b6e8                key_printf
+                0x0800b66c       0x38 ./build/obj/lora_bb201500.o
+                0x0800b66c                key_printf
  .text.LORA_Join
-                0x0800b720       0xb8 ./build/obj/lora_bb201500.o
-                0x0800b720                LORA_Join
+                0x0800b6a4       0xb8 ./build/obj/lora_bb201500.o
+                0x0800b6a4                LORA_Join
  .text.LORA_JoinStatus
-                0x0800b7d8       0x14 ./build/obj/lora_bb201500.o
-                0x0800b7d8                LORA_JoinStatus
+                0x0800b75c       0x14 ./build/obj/lora_bb201500.o
+                0x0800b75c                LORA_JoinStatus
  .text.LORA_send
-                0x0800b7ec       0x8c ./build/obj/lora_bb201500.o
-                0x0800b7ec                LORA_send
+                0x0800b770       0x8c ./build/obj/lora_bb201500.o
+                0x0800b770                LORA_send
  .text.LORA_RequestClass
-                0x0800b878       0x68 ./build/obj/lora_bb201500.o
-                0x0800b878                LORA_RequestClass
+                0x0800b7fc       0x68 ./build/obj/lora_bb201500.o
+                0x0800b7fc                LORA_RequestClass
  .text.lora_config_otaa_set
-                0x0800b8e0        0xc ./build/obj/lora_bb201500.o
-                0x0800b8e0                lora_config_otaa_set
+                0x0800b864        0xc ./build/obj/lora_bb201500.o
+                0x0800b864                lora_config_otaa_set
  .text.lora_config_otaa_get
-                0x0800b8ec        0xc ./build/obj/lora_bb201500.o
-                0x0800b8ec                lora_config_otaa_get
+                0x0800b870        0xc ./build/obj/lora_bb201500.o
+                0x0800b870                lora_config_otaa_get
  .text.lora_config_duty_cycle_set
-                0x0800b8f8       0x18 ./build/obj/lora_bb201500.o
-                0x0800b8f8                lora_config_duty_cycle_set
+                0x0800b87c       0x18 ./build/obj/lora_bb201500.o
+                0x0800b87c                lora_config_duty_cycle_set
  .text.lora_config_duty_cycle_get
-                0x0800b910        0xc ./build/obj/lora_bb201500.o
-                0x0800b910                lora_config_duty_cycle_get
+                0x0800b894        0xc ./build/obj/lora_bb201500.o
+                0x0800b894                lora_config_duty_cycle_get
  .text.lora_config_deveui_get
-                0x0800b91c        0x8 ./build/obj/lora_bb201500.o
-                0x0800b91c                lora_config_deveui_get
+                0x0800b8a0        0x8 ./build/obj/lora_bb201500.o
+                0x0800b8a0                lora_config_deveui_get
  .text.lora_config_deveui_set
-                0x0800b924       0x14 ./build/obj/lora_bb201500.o
-                0x0800b924                lora_config_deveui_set
+                0x0800b8a8       0x14 ./build/obj/lora_bb201500.o
+                0x0800b8a8                lora_config_deveui_set
  .text.lora_config_devaddr_set
-                0x0800b938        0xc ./build/obj/lora_bb201500.o
-                0x0800b938                lora_config_devaddr_set
+                0x0800b8bc        0xc ./build/obj/lora_bb201500.o
+                0x0800b8bc                lora_config_devaddr_set
  .text.lora_config_devaddr_get
-                0x0800b944       0x38 ./build/obj/lora_bb201500.o
-                0x0800b944                lora_config_devaddr_get
+                0x0800b8c8       0x38 ./build/obj/lora_bb201500.o
+                0x0800b8c8                lora_config_devaddr_get
  .text.lora_config_nwkskey_set
-                0x0800b97c       0x14 ./build/obj/lora_bb201500.o
-                0x0800b97c                lora_config_nwkskey_set
+                0x0800b900       0x14 ./build/obj/lora_bb201500.o
+                0x0800b900                lora_config_nwkskey_set
  .text.lora_config_nwkskey_get
-                0x0800b990        0x8 ./build/obj/lora_bb201500.o
-                0x0800b990                lora_config_nwkskey_get
+                0x0800b914        0x8 ./build/obj/lora_bb201500.o
+                0x0800b914                lora_config_nwkskey_get
  .text.lora_config_appskey_set
-                0x0800b998       0x14 ./build/obj/lora_bb201500.o
-                0x0800b998                lora_config_appskey_set
+                0x0800b91c       0x14 ./build/obj/lora_bb201500.o
+                0x0800b91c                lora_config_appskey_set
  .text.lora_config_appskey_get
-                0x0800b9ac        0x8 ./build/obj/lora_bb201500.o
-                0x0800b9ac                lora_config_appskey_get
+                0x0800b930        0x8 ./build/obj/lora_bb201500.o
+                0x0800b930                lora_config_appskey_get
  .text.lora_config_appeui_get
-                0x0800b9b4        0x8 ./build/obj/lora_bb201500.o
-                0x0800b9b4                lora_config_appeui_get
+                0x0800b938        0x8 ./build/obj/lora_bb201500.o
+                0x0800b938                lora_config_appeui_get
  .text.lora_config_appeui_set
-                0x0800b9bc       0x14 ./build/obj/lora_bb201500.o
-                0x0800b9bc                lora_config_appeui_set
+                0x0800b940       0x14 ./build/obj/lora_bb201500.o
+                0x0800b940                lora_config_appeui_set
  .text.lora_config_appkey_get
-                0x0800b9d0        0x8 ./build/obj/lora_bb201500.o
-                0x0800b9d0                lora_config_appkey_get
+                0x0800b954        0x8 ./build/obj/lora_bb201500.o
+                0x0800b954                lora_config_appkey_get
  .text.lora_config_appkey_set
-                0x0800b9d8       0x14 ./build/obj/lora_bb201500.o
-                0x0800b9d8                lora_config_appkey_set
+                0x0800b95c       0x14 ./build/obj/lora_bb201500.o
+                0x0800b95c                lora_config_appkey_set
  .text.lora_config_reqack_set
-                0x0800b9ec        0xc ./build/obj/lora_bb201500.o
-                0x0800b9ec                lora_config_reqack_set
+                0x0800b970        0xc ./build/obj/lora_bb201500.o
+                0x0800b970                lora_config_reqack_set
  .text.lora_config_reqack_get
-                0x0800b9f8        0xc ./build/obj/lora_bb201500.o
-                0x0800b9f8                lora_config_reqack_get
+                0x0800b97c        0xc ./build/obj/lora_bb201500.o
+                0x0800b97c                lora_config_reqack_get
  .text.lora_config_snr_get
-                0x0800ba04        0xc ./build/obj/lora_bb201500.o
-                0x0800ba04                lora_config_snr_get
+                0x0800b988        0xc ./build/obj/lora_bb201500.o
+                0x0800b988                lora_config_snr_get
  .text.lora_config_application_port_set
-                0x0800ba10        0xc ./build/obj/lora_bb201500.o
-                0x0800ba10                lora_config_application_port_set
+                0x0800b994        0xc ./build/obj/lora_bb201500.o
+                0x0800b994                lora_config_application_port_set
  .text.lora_config_application_port_get
-                0x0800ba1c        0xc ./build/obj/lora_bb201500.o
-                0x0800ba1c                lora_config_application_port_get
+                0x0800b9a0        0xc ./build/obj/lora_bb201500.o
+                0x0800b9a0                lora_config_application_port_get
  .text.lora_config_rssi_get
-                0x0800ba28        0xc ./build/obj/lora_bb201500.o
-                0x0800ba28                lora_config_rssi_get
+                0x0800b9ac        0xc ./build/obj/lora_bb201500.o
+                0x0800b9ac                lora_config_rssi_get
  .text.lora_config_tx_datarate_set
-                0x0800ba34        0xc ./build/obj/lora_bb201500.o
-                0x0800ba34                lora_config_tx_datarate_set
+                0x0800b9b8        0xc ./build/obj/lora_bb201500.o
+                0x0800b9b8                lora_config_tx_datarate_set
  .text.lora_config_tx_datarate_get
-                0x0800ba40        0xc ./build/obj/lora_bb201500.o
-                0x0800ba40                lora_config_tx_datarate_get
+                0x0800b9c4        0xc ./build/obj/lora_bb201500.o
+                0x0800b9c4                lora_config_tx_datarate_get
  .text.lora_config_isack_get
-                0x0800ba4c       0x10 ./build/obj/lora_bb201500.o
-                0x0800ba4c                lora_config_isack_get
+                0x0800b9d0       0x10 ./build/obj/lora_bb201500.o
+                0x0800b9d0                lora_config_isack_get
  .text.store_data
-                0x0800ba5c       0xe4 ./build/obj/lora_bb201500.o
-                0x0800ba5c                store_data
+                0x0800b9e0       0xe4 ./build/obj/lora_bb201500.o
+                0x0800b9e0                store_data
  .text.read_data
-                0x0800bb40       0x68 ./build/obj/lora_bb201500.o
-                0x0800bb40                read_data
+                0x0800bac4       0x68 ./build/obj/lora_bb201500.o
+                0x0800bac4                read_data
  .text.EEPROM_Store_key
-                0x0800bba8       0x78 ./build/obj/lora_bb201500.o
-                0x0800bba8                EEPROM_Store_key
+                0x0800bb2c       0x78 ./build/obj/lora_bb201500.o
+                0x0800bb2c                EEPROM_Store_key
  .text.Flash_Read_key
-                0x0800bc20       0x9c ./build/obj/lora_bb201500.o
-                0x0800bc20                Flash_Read_key
+                0x0800bba4       0x9c ./build/obj/lora_bb201500.o
+                0x0800bba4                Flash_Read_key
  .text.EEPROM_Store_Config
-                0x0800bcbc      0x350 ./build/obj/lora_bb201500.o
-                0x0800bcbc                EEPROM_Store_Config
+                0x0800bc40      0x350 ./build/obj/lora_bb201500.o
+                0x0800bc40                EEPROM_Store_Config
  .text.EEPROM_Read_Config
-                0x0800c00c      0x2b4 ./build/obj/lora_bb201500.o
-                0x0800c00c                EEPROM_Read_Config
+                0x0800bf90      0x2b4 ./build/obj/lora_bb201500.o
+                0x0800bf90                EEPROM_Read_Config
  .text.fdr_config
-                0x0800c2c0       0xe8 ./build/obj/lora_bb201500.o
-                0x0800c2c0                fdr_config
+                0x0800c244       0xe8 ./build/obj/lora_bb201500.o
+                0x0800c244                fdr_config
  .text.LORA_Init
-                0x0800c3a8      0x11c ./build/obj/lora_bb201500.o
-                0x0800c3a8                LORA_Init
+                0x0800c32c      0x11c ./build/obj/lora_bb201500.o
+                0x0800c32c                LORA_Init
  .text.string_touint
-                0x0800c4c4       0x3c ./build/obj/lora_bb201500.o
-                0x0800c4c4                string_touint
+                0x0800c448       0x3c ./build/obj/lora_bb201500.o
+                0x0800c448                string_touint
  .text.new_firmware_update
-                0x0800c500       0x80 ./build/obj/lora_bb201500.o
-                0x0800c500                new_firmware_update
+                0x0800c484       0x80 ./build/obj/lora_bb201500.o
+                0x0800c484                new_firmware_update
  .text.tiny_vfscanf
-                0x0800c580      0x290 ./build/obj/tiny_sscanf_7164f13a.o
+                0x0800c504      0x290 ./build/obj/tiny_sscanf_7164f13a.o
  .text.tiny_sscanf
-                0x0800c810       0x16 ./build/obj/tiny_sscanf_7164f13a.o
-                0x0800c810                tiny_sscanf
+                0x0800c794       0x16 ./build/obj/tiny_sscanf_7164f13a.o
+                0x0800c794                tiny_sscanf
  .text.RegionIsActive
-                0x0800c826        0xa ./build/obj/Region_e7cf99a6.o
-                0x0800c826                RegionIsActive
+                0x0800c7aa        0xa ./build/obj/Region_e7cf99a6.o
+                0x0800c7aa                RegionIsActive
  .text.RegionGetPhyParam
-                0x0800c830       0x14 ./build/obj/Region_e7cf99a6.o
-                0x0800c830                RegionGetPhyParam
+                0x0800c7b4       0x14 ./build/obj/Region_e7cf99a6.o
+                0x0800c7b4                RegionGetPhyParam
  .text.RegionSetBandTxDone
-                0x0800c844        0xe ./build/obj/Region_e7cf99a6.o
-                0x0800c844                RegionSetBandTxDone
+                0x0800c7c8        0xe ./build/obj/Region_e7cf99a6.o
+                0x0800c7c8                RegionSetBandTxDone
  .text.RegionInitDefaults
-                0x0800c852        0xe ./build/obj/Region_e7cf99a6.o
-                0x0800c852                RegionInitDefaults
+                0x0800c7d6        0xe ./build/obj/Region_e7cf99a6.o
+                0x0800c7d6                RegionInitDefaults
  .text.RegionVerify
-                0x0800c860       0x18 ./build/obj/Region_e7cf99a6.o
-                0x0800c860                RegionVerify
+                0x0800c7e4       0x18 ./build/obj/Region_e7cf99a6.o
+                0x0800c7e4                RegionVerify
  .text.RegionApplyCFList
-                0x0800c878        0xe ./build/obj/Region_e7cf99a6.o
-                0x0800c878                RegionApplyCFList
+                0x0800c7fc        0xe ./build/obj/Region_e7cf99a6.o
+                0x0800c7fc                RegionApplyCFList
  .text.RegionChanMaskSet
-                0x0800c886       0x14 ./build/obj/Region_e7cf99a6.o
-                0x0800c886                RegionChanMaskSet
+                0x0800c80a       0x14 ./build/obj/Region_e7cf99a6.o
+                0x0800c80a                RegionChanMaskSet
  .text.RegionAdrNext
-                0x0800c89a       0x1c ./build/obj/Region_e7cf99a6.o
-                0x0800c89a                RegionAdrNext
+                0x0800c81e       0x1c ./build/obj/Region_e7cf99a6.o
+                0x0800c81e                RegionAdrNext
  .text.RegionComputeRxWindowParameters
-                0x0800c8b6       0x16 ./build/obj/Region_e7cf99a6.o
-                0x0800c8b6                RegionComputeRxWindowParameters
+                0x0800c83a       0x16 ./build/obj/Region_e7cf99a6.o
+                0x0800c83a                RegionComputeRxWindowParameters
  .text.RegionRxConfig
-                0x0800c8cc       0x18 ./build/obj/Region_e7cf99a6.o
-                0x0800c8cc                RegionRxConfig
+                0x0800c850       0x18 ./build/obj/Region_e7cf99a6.o
+                0x0800c850                RegionRxConfig
  .text.RegionTxConfig
-                0x0800c8e4       0x1a ./build/obj/Region_e7cf99a6.o
-                0x0800c8e4                RegionTxConfig
+                0x0800c868       0x1a ./build/obj/Region_e7cf99a6.o
+                0x0800c868                RegionTxConfig
  .text.RegionLinkAdrReq
-                0x0800c8fe       0x20 ./build/obj/Region_e7cf99a6.o
-                0x0800c8fe                RegionLinkAdrReq
+                0x0800c882       0x20 ./build/obj/Region_e7cf99a6.o
+                0x0800c882                RegionLinkAdrReq
  .text.RegionRxParamSetupReq
-                0x0800c91e       0x14 ./build/obj/Region_e7cf99a6.o
-                0x0800c91e                RegionRxParamSetupReq
+                0x0800c8a2       0x14 ./build/obj/Region_e7cf99a6.o
+                0x0800c8a2                RegionRxParamSetupReq
  .text.RegionNewChannelReq
-                0x0800c932       0x14 ./build/obj/Region_e7cf99a6.o
-                0x0800c932                RegionNewChannelReq
+                0x0800c8b6       0x14 ./build/obj/Region_e7cf99a6.o
+                0x0800c8b6                RegionNewChannelReq
  .text.RegionTxParamSetupReq
-                0x0800c946       0x14 ./build/obj/Region_e7cf99a6.o
-                0x0800c946                RegionTxParamSetupReq
+                0x0800c8ca       0x14 ./build/obj/Region_e7cf99a6.o
+                0x0800c8ca                RegionTxParamSetupReq
  .text.RegionDlChannelReq
-                0x0800c95a       0x14 ./build/obj/Region_e7cf99a6.o
-                0x0800c95a                RegionDlChannelReq
+                0x0800c8de       0x14 ./build/obj/Region_e7cf99a6.o
+                0x0800c8de                RegionDlChannelReq
  .text.RegionAlternateDr
-                0x0800c96e       0x14 ./build/obj/Region_e7cf99a6.o
-                0x0800c96e                RegionAlternateDr
+                0x0800c8f2       0x14 ./build/obj/Region_e7cf99a6.o
+                0x0800c8f2                RegionAlternateDr
  .text.RegionCalcBackOff
-                0x0800c982        0xe ./build/obj/Region_e7cf99a6.o
-                0x0800c982                RegionCalcBackOff
+                0x0800c906        0xe ./build/obj/Region_e7cf99a6.o
+                0x0800c906                RegionCalcBackOff
  .text.RegionNextChannel
-                0x0800c990       0x1c ./build/obj/Region_e7cf99a6.o
-                0x0800c990                RegionNextChannel
+                0x0800c914       0x1c ./build/obj/Region_e7cf99a6.o
+                0x0800c914                RegionNextChannel
  .text.RegionSetContinuousWave
-                0x0800c9ac        0xe ./build/obj/Region_e7cf99a6.o
-                0x0800c9ac                RegionSetContinuousWave
+                0x0800c930        0xe ./build/obj/Region_e7cf99a6.o
+                0x0800c930                RegionSetContinuousWave
  .text.RegionApplyDrOffset
-                0x0800c9ba       0x1a ./build/obj/Region_e7cf99a6.o
-                0x0800c9ba                RegionApplyDrOffset
+                0x0800c93e       0x1a ./build/obj/Region_e7cf99a6.o
+                0x0800c93e                RegionApplyDrOffset
  .text.RegionCommonChanVerifyDr
-                0x0800c9d4       0x6c ./build/obj/RegionCommon_2f44c7de.o
-                0x0800c9d4                RegionCommonChanVerifyDr
+                0x0800c958       0x6c ./build/obj/RegionCommon_2f44c7de.o
+                0x0800c958                RegionCommonChanVerifyDr
  .text.RegionCommonValueInRange
-                0x0800ca40       0x1c ./build/obj/RegionCommon_2f44c7de.o
-                0x0800ca40                RegionCommonValueInRange
+                0x0800c9c4       0x1c ./build/obj/RegionCommon_2f44c7de.o
+                0x0800c9c4                RegionCommonValueInRange
  .text.RegionCommonChanDisable
-                0x0800ca5c       0x2a ./build/obj/RegionCommon_2f44c7de.o
-                0x0800ca5c                RegionCommonChanDisable
+                0x0800c9e0       0x2a ./build/obj/RegionCommon_2f44c7de.o
+                0x0800c9e0                RegionCommonChanDisable
  .text.RegionCommonCountChannels
-                0x0800ca86       0x3e ./build/obj/RegionCommon_2f44c7de.o
-                0x0800ca86                RegionCommonCountChannels
+                0x0800ca0a       0x3e ./build/obj/RegionCommon_2f44c7de.o
+                0x0800ca0a                RegionCommonCountChannels
  .text.RegionCommonChanMaskCopy
-                0x0800cac4       0x1c ./build/obj/RegionCommon_2f44c7de.o
-                0x0800cac4                RegionCommonChanMaskCopy
+                0x0800ca48       0x1c ./build/obj/RegionCommon_2f44c7de.o
+                0x0800ca48                RegionCommonChanMaskCopy
  .text.RegionCommonSetBandTxDone
-                0x0800cae0        0xc ./build/obj/RegionCommon_2f44c7de.o
-                0x0800cae0                RegionCommonSetBandTxDone
+                0x0800ca64        0xc ./build/obj/RegionCommon_2f44c7de.o
+                0x0800ca64                RegionCommonSetBandTxDone
  .text.RegionCommonUpdateBandTimeOff
-                0x0800caec       0x9a ./build/obj/RegionCommon_2f44c7de.o
-                0x0800caec                RegionCommonUpdateBandTimeOff
+                0x0800ca70       0x9a ./build/obj/RegionCommon_2f44c7de.o
+                0x0800ca70                RegionCommonUpdateBandTimeOff
  .text.RegionCommonParseLinkAdrReq
-                0x0800cb86       0x36 ./build/obj/RegionCommon_2f44c7de.o
-                0x0800cb86                RegionCommonParseLinkAdrReq
+                0x0800cb0a       0x36 ./build/obj/RegionCommon_2f44c7de.o
+                0x0800cb0a                RegionCommonParseLinkAdrReq
  .text.RegionCommonLinkAdrReqVerifyParams
-                0x0800cbbc       0x9c ./build/obj/RegionCommon_2f44c7de.o
-                0x0800cbbc                RegionCommonLinkAdrReqVerifyParams
+                0x0800cb40       0x9c ./build/obj/RegionCommon_2f44c7de.o
+                0x0800cb40                RegionCommonLinkAdrReqVerifyParams
  .text.RegionCommonComputeSymbolTimeLoRa
-                0x0800cc58       0x34 ./build/obj/RegionCommon_2f44c7de.o
-                0x0800cc58                RegionCommonComputeSymbolTimeLoRa
+                0x0800cbdc       0x34 ./build/obj/RegionCommon_2f44c7de.o
+                0x0800cbdc                RegionCommonComputeSymbolTimeLoRa
  .text.RegionCommonComputeSymbolTimeFsk
-                0x0800cc8c       0x18 ./build/obj/RegionCommon_2f44c7de.o
-                0x0800cc8c                RegionCommonComputeSymbolTimeFsk
+                0x0800cc10       0x18 ./build/obj/RegionCommon_2f44c7de.o
+                0x0800cc10                RegionCommonComputeSymbolTimeFsk
  .text.RegionCommonComputeRxWindowParameters
-                0x0800cca4       0xac ./build/obj/RegionCommon_2f44c7de.o
-                0x0800cca4                RegionCommonComputeRxWindowParameters
+                0x0800cc28       0xac ./build/obj/RegionCommon_2f44c7de.o
+                0x0800cc28                RegionCommonComputeRxWindowParameters
  .text.RegionCommonComputeTxPower
-                0x0800cd50       0x38 ./build/obj/RegionCommon_2f44c7de.o
-                0x0800cd50                RegionCommonComputeTxPower
+                0x0800ccd4       0x38 ./build/obj/RegionCommon_2f44c7de.o
+                0x0800ccd4                RegionCommonComputeTxPower
  .text.RegionCommonCalcBackOff
-                0x0800cd88       0x4a ./build/obj/RegionCommon_2f44c7de.o
-                0x0800cd88                RegionCommonCalcBackOff
- *fill*         0x0800cdd2        0x2 
+                0x0800cd0c       0x4a ./build/obj/RegionCommon_2f44c7de.o
+                0x0800cd0c                RegionCommonCalcBackOff
+ *fill*         0x0800cd56        0x2 
  .text.VerifyTxFreq
-                0x0800cdd4       0xa0 ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800cd58       0xa0 ./build/obj/RegionEU868_fd21cf6c.o
  .text.RegionEU868GetPhyParam
-                0x0800ce74       0xcc ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800ce74                RegionEU868GetPhyParam
+                0x0800cdf8       0xcc ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800cdf8                RegionEU868GetPhyParam
  .text.RegionEU868SetBandTxDone
-                0x0800cf40       0x28 ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800cf40                RegionEU868SetBandTxDone
+                0x0800cec4       0x28 ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800cec4                RegionEU868SetBandTxDone
  .text.RegionEU868InitDefaults
-                0x0800cf68       0x90 ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800cf68                RegionEU868InitDefaults
+                0x0800ceec       0x90 ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800ceec                RegionEU868InitDefaults
  .text.RegionEU868Verify
-                0x0800cff8       0x56 ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800cff8                RegionEU868Verify
- *fill*         0x0800d04e        0x2 
+                0x0800cf7c       0x56 ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800cf7c                RegionEU868Verify
+ *fill*         0x0800cfd2        0x2 
  .text.RegionEU868ChanMaskSet
-                0x0800d050       0x2c ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d050                RegionEU868ChanMaskSet
+                0x0800cfd4       0x2c ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800cfd4                RegionEU868ChanMaskSet
  .text.RegionEU868AdrNext
-                0x0800d07c       0x6c ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d07c                RegionEU868AdrNext
+                0x0800d000       0x6c ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d000                RegionEU868AdrNext
  .text.RegionEU868ComputeRxWindowParameters
-                0x0800d0e8       0x70 ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d0e8                RegionEU868ComputeRxWindowParameters
+                0x0800d06c       0x70 ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d06c                RegionEU868ComputeRxWindowParameters
  .text.RegionEU868RxConfig
-                0x0800d158      0x150 ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d158                RegionEU868RxConfig
+                0x0800d0dc      0x150 ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d0dc                RegionEU868RxConfig
  .text.RegionEU868TxConfig
-                0x0800d2a8      0x184 ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d2a8                RegionEU868TxConfig
+                0x0800d22c      0x184 ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d22c                RegionEU868TxConfig
  .text.RegionEU868LinkAdrReq
-                0x0800d42c      0x134 ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d42c                RegionEU868LinkAdrReq
+                0x0800d3b0      0x134 ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d3b0                RegionEU868LinkAdrReq
  .text.RegionEU868RxParamSetupReq
-                0x0800d560       0x40 ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d560                RegionEU868RxParamSetupReq
+                0x0800d4e4       0x40 ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d4e4                RegionEU868RxParamSetupReq
  .text.RegionEU868TxParamSetupReq
-                0x0800d5a0        0x6 ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d5a0                RegionEU868TxParamSetupReq
- *fill*         0x0800d5a6        0x2 
+                0x0800d524        0x6 ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d524                RegionEU868TxParamSetupReq
+ *fill*         0x0800d52a        0x2 
  .text.RegionEU868DlChannelReq
-                0x0800d5a8       0x3c ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d5a8                RegionEU868DlChannelReq
+                0x0800d52c       0x3c ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d52c                RegionEU868DlChannelReq
  .text.RegionEU868AlternateDr
-                0x0800d5e4       0x24 ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d5e4                RegionEU868AlternateDr
+                0x0800d568       0x24 ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d568                RegionEU868AlternateDr
  .text.RegionEU868CalcBackOff
-                0x0800d608       0x34 ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d608                RegionEU868CalcBackOff
+                0x0800d58c       0x34 ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d58c                RegionEU868CalcBackOff
  .text.RegionEU868NextChannel
-                0x0800d63c      0x110 ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d63c                RegionEU868NextChannel
+                0x0800d5c0      0x110 ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d5c0                RegionEU868NextChannel
  .text.RegionEU868ChannelAdd
-                0x0800d74c       0xe8 ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d74c                RegionEU868ChannelAdd
+                0x0800d6d0       0xe8 ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d6d0                RegionEU868ChannelAdd
  .text.RegionEU868ChannelsRemove
-                0x0800d834       0x30 ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d834                RegionEU868ChannelsRemove
+                0x0800d7b8       0x30 ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d7b8                RegionEU868ChannelsRemove
  .text.RegionEU868ApplyCFList
-                0x0800d864       0x6a ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d864                RegionEU868ApplyCFList
+                0x0800d7e8       0x6a ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d7e8                RegionEU868ApplyCFList
  .text.RegionEU868NewChannelReq
-                0x0800d8ce       0x3a ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d8ce                RegionEU868NewChannelReq
+                0x0800d852       0x3a ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d852                RegionEU868NewChannelReq
  .text.RegionEU868SetContinuousWave
-                0x0800d908       0x4c ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d908                RegionEU868SetContinuousWave
+                0x0800d88c       0x4c ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d88c                RegionEU868SetContinuousWave
  .text.RegionEU868ApplyDrOffset
-                0x0800d954        0xe ./build/obj/RegionEU868_fd21cf6c.o
-                0x0800d954                RegionEU868ApplyDrOffset
- *fill*         0x0800d962        0x2 
+                0x0800d8d8        0xe ./build/obj/RegionEU868_fd21cf6c.o
+                0x0800d8d8                RegionEU868ApplyDrOffset
+ *fill*         0x0800d8e6        0x2 
  .text.ResetMacParameters
-                0x0800d964       0xdc ./build/obj/LoRaMac_6eac7497.o
+                0x0800d8e8       0xdc ./build/obj/LoRaMac_6eac7497.o
  .text.ValidatePayloadLength
-                0x0800da40       0x40 ./build/obj/LoRaMac_6eac7497.o
+                0x0800d9c4       0x40 ./build/obj/LoRaMac_6eac7497.o
  .text.OnAckTimeoutTimerEvent
-                0x0800da80       0x4c ./build/obj/LoRaMac_6eac7497.o
+                0x0800da04       0x4c ./build/obj/LoRaMac_6eac7497.o
  .text.PrepareRxDoneAbort
-                0x0800dacc       0x4c ./build/obj/LoRaMac_6eac7497.o
+                0x0800da50       0x4c ./build/obj/LoRaMac_6eac7497.o
  .text.RxWindowSetup
-                0x0800db18       0x18 ./build/obj/LoRaMac_6eac7497.o
+                0x0800da9c       0x18 ./build/obj/LoRaMac_6eac7497.o
  .text.OnRxWindow2TimerEvent
-                0x0800db30       0x94 ./build/obj/LoRaMac_6eac7497.o
+                0x0800dab4       0x94 ./build/obj/LoRaMac_6eac7497.o
  .text.OnRadioTxTimeout
-                0x0800dbc4       0x40 ./build/obj/LoRaMac_6eac7497.o
+                0x0800db48       0x40 ./build/obj/LoRaMac_6eac7497.o
  .text.OnRadioTxDone
-                0x0800dc04      0x140 ./build/obj/LoRaMac_6eac7497.o
+                0x0800db88      0x140 ./build/obj/LoRaMac_6eac7497.o
  .text.OnRxWindow1TimerEvent
-                0x0800dd44       0x9c ./build/obj/LoRaMac_6eac7497.o
+                0x0800dcc8       0x9c ./build/obj/LoRaMac_6eac7497.o
  .text.OnRadioRxTimeout
-                0x0800dde0       0x88 ./build/obj/LoRaMac_6eac7497.o
+                0x0800dd64       0x88 ./build/obj/LoRaMac_6eac7497.o
  .text.OnRadioRxError
-                0x0800de68       0x88 ./build/obj/LoRaMac_6eac7497.o
+                0x0800ddec       0x88 ./build/obj/LoRaMac_6eac7497.o
  .text.ProcessMacCommands
-                0x0800def0      0x52c ./build/obj/LoRaMac_6eac7497.o
+                0x0800de74      0x52c ./build/obj/LoRaMac_6eac7497.o
  .text.OnRadioRxDone
-                0x0800e41c      0x580 ./build/obj/LoRaMac_6eac7497.o
+                0x0800e3a0      0x580 ./build/obj/LoRaMac_6eac7497.o
  .text.printf_joinmessage
-                0x0800e99c       0x84 ./build/obj/LoRaMac_6eac7497.o
-                0x0800e99c                printf_joinmessage
+                0x0800e920       0x84 ./build/obj/LoRaMac_6eac7497.o
+                0x0800e920                printf_joinmessage
  .text.PrepareFrame
-                0x0800ea20      0x38c ./build/obj/LoRaMac_6eac7497.o
-                0x0800ea20                PrepareFrame
+                0x0800e9a4      0x38c ./build/obj/LoRaMac_6eac7497.o
+                0x0800e9a4                PrepareFrame
  .text.SendFrameOnChannel
-                0x0800edac      0x12c ./build/obj/LoRaMac_6eac7497.o
-                0x0800edac                SendFrameOnChannel
+                0x0800ed30      0x12c ./build/obj/LoRaMac_6eac7497.o
+                0x0800ed30                SendFrameOnChannel
  .text.ScheduleTx
-                0x0800eed8      0x1f4 ./build/obj/LoRaMac_6eac7497.o
- .text.Send     0x0800f0cc       0x3c ./build/obj/LoRaMac_6eac7497.o
-                0x0800f0cc                Send
+                0x0800ee5c      0x1f4 ./build/obj/LoRaMac_6eac7497.o
+ .text.Send     0x0800f050       0x3c ./build/obj/LoRaMac_6eac7497.o
+                0x0800f050                Send
  .text.OnTxDelayedTimerEvent
-                0x0800f108       0x80 ./build/obj/LoRaMac_6eac7497.o
+                0x0800f08c       0x80 ./build/obj/LoRaMac_6eac7497.o
  .text.OnMacStateCheckTimerEvent
-                0x0800f188      0x4ac ./build/obj/LoRaMac_6eac7497.o
+                0x0800f10c      0x4ac ./build/obj/LoRaMac_6eac7497.o
  .text.SetTxContinuousWave
-                0x0800f634       0x5c ./build/obj/LoRaMac_6eac7497.o
-                0x0800f634                SetTxContinuousWave
+                0x0800f5b8       0x5c ./build/obj/LoRaMac_6eac7497.o
+                0x0800f5b8                SetTxContinuousWave
  .text.SetTxContinuousWave1
-                0x0800f690       0x3c ./build/obj/LoRaMac_6eac7497.o
-                0x0800f690                SetTxContinuousWave1
+                0x0800f614       0x3c ./build/obj/LoRaMac_6eac7497.o
+                0x0800f614                SetTxContinuousWave1
  .text.LoRaMacInitialization
-                0x0800f6cc      0x290 ./build/obj/LoRaMac_6eac7497.o
-                0x0800f6cc                LoRaMacInitialization
+                0x0800f650      0x290 ./build/obj/LoRaMac_6eac7497.o
+                0x0800f650                LoRaMacInitialization
  .text.LoRaMacQueryTxPossible
-                0x0800f95c       0xf4 ./build/obj/LoRaMac_6eac7497.o
-                0x0800f95c                LoRaMacQueryTxPossible
+                0x0800f8e0       0xf4 ./build/obj/LoRaMac_6eac7497.o
+                0x0800f8e0                LoRaMacQueryTxPossible
  .text.LoRaMacMibGetRequestConfirm
-                0x0800fa50      0x134 ./build/obj/LoRaMac_6eac7497.o
-                0x0800fa50                LoRaMacMibGetRequestConfirm
+                0x0800f9d4      0x134 ./build/obj/LoRaMac_6eac7497.o
+                0x0800f9d4                LoRaMacMibGetRequestConfirm
  .text.LoRaMacMibSetRequestConfirm
-                0x0800fb84      0x300 ./build/obj/LoRaMac_6eac7497.o
-                0x0800fb84                LoRaMacMibSetRequestConfirm
+                0x0800fb08      0x300 ./build/obj/LoRaMac_6eac7497.o
+                0x0800fb08                LoRaMacMibSetRequestConfirm
  .text.LoRaMacMlmeRequest
-                0x0800fe84      0x1a8 ./build/obj/LoRaMac_6eac7497.o
-                0x0800fe84                LoRaMacMlmeRequest
+                0x0800fe08      0x1a8 ./build/obj/LoRaMac_6eac7497.o
+                0x0800fe08                LoRaMacMlmeRequest
  .text.LoRaMacMcpsRequest
-                0x0801002c      0x158 ./build/obj/LoRaMac_6eac7497.o
-                0x0801002c                LoRaMacMcpsRequest
+                0x0800ffb0      0x158 ./build/obj/LoRaMac_6eac7497.o
+                0x0800ffb0                LoRaMacMcpsRequest
  .text.LoRaMacTestSetDutyCycleOn
-                0x08010184       0x24 ./build/obj/LoRaMac_6eac7497.o
-                0x08010184                LoRaMacTestSetDutyCycleOn
+                0x08010108       0x24 ./build/obj/LoRaMac_6eac7497.o
+                0x08010108                LoRaMacTestSetDutyCycleOn
  .text.LoRaMacComputeMic
-                0x080101a8       0x84 ./build/obj/LoRaMacCrypto_5c88798c.o
-                0x080101a8                LoRaMacComputeMic
+                0x0801012c       0x84 ./build/obj/LoRaMacCrypto_5c88798c.o
+                0x0801012c                LoRaMacComputeMic
  .text.LoRaMacPayloadEncrypt
-                0x0801022c       0xf8 ./build/obj/LoRaMacCrypto_5c88798c.o
-                0x0801022c                LoRaMacPayloadEncrypt
+                0x080101b0       0xf8 ./build/obj/LoRaMacCrypto_5c88798c.o
+                0x080101b0                LoRaMacPayloadEncrypt
  .text.LoRaMacPayloadDecrypt
-                0x08010324       0x1a ./build/obj/LoRaMacCrypto_5c88798c.o
-                0x08010324                LoRaMacPayloadDecrypt
- *fill*         0x0801033e        0x2 
+                0x080102a8       0x1a ./build/obj/LoRaMacCrypto_5c88798c.o
+                0x080102a8                LoRaMacPayloadDecrypt
+ *fill*         0x080102c2        0x2 
  .text.LoRaMacJoinComputeMic
-                0x08010340       0x4c ./build/obj/LoRaMacCrypto_5c88798c.o
-                0x08010340                LoRaMacJoinComputeMic
+                0x080102c4       0x4c ./build/obj/LoRaMacCrypto_5c88798c.o
+                0x080102c4                LoRaMacJoinComputeMic
  .text.LoRaMacJoinDecrypt
-                0x0801038c       0x40 ./build/obj/LoRaMacCrypto_5c88798c.o
-                0x0801038c                LoRaMacJoinDecrypt
+                0x08010310       0x40 ./build/obj/LoRaMacCrypto_5c88798c.o
+                0x08010310                LoRaMacJoinDecrypt
  .text.LoRaMacJoinComputeSKeys
-                0x080103cc       0x98 ./build/obj/LoRaMacCrypto_5c88798c.o
-                0x080103cc                LoRaMacJoinComputeSKeys
+                0x08010350       0x98 ./build/obj/LoRaMacCrypto_5c88798c.o
+                0x08010350                LoRaMacJoinComputeSKeys
  .text.OnCertifTxNextPacketTimerEvent
-                0x08010464       0xbc ./build/obj/lora-test_9d43f367.o
+                0x080103e8       0xbc ./build/obj/lora-test_9d43f367.o
  .text.certif_running
-                0x08010520        0xc ./build/obj/lora-test_9d43f367.o
-                0x08010520                certif_running
+                0x080104a4        0xc ./build/obj/lora-test_9d43f367.o
+                0x080104a4                certif_running
  .text.certif_DownLinkIncrement
-                0x0801052c       0x10 ./build/obj/lora-test_9d43f367.o
-                0x0801052c                certif_DownLinkIncrement
+                0x080104b0       0x10 ./build/obj/lora-test_9d43f367.o
+                0x080104b0                certif_DownLinkIncrement
  .text.certif_linkCheck
-                0x0801053c       0x20 ./build/obj/lora-test_9d43f367.o
-                0x0801053c                certif_linkCheck
+                0x080104c0       0x20 ./build/obj/lora-test_9d43f367.o
+                0x080104c0                certif_linkCheck
  .text.certif_rx
-                0x0801055c      0x1d8 ./build/obj/lora-test_9d43f367.o
-                0x0801055c                certif_rx
- .text.DelayMs  0x08010734        0x8 ./build/obj/delay_69b8651c.o
-                0x08010734                DelayMs
+                0x080104e0      0x1d8 ./build/obj/lora-test_9d43f367.o
+                0x080104e0                certif_rx
+ .text.DelayMs  0x080106b8        0x8 ./build/obj/delay_69b8651c.o
+                0x080106b8                DelayMs
  .text.LPM_SetOffMode
-                0x0801073c       0x2c ./build/obj/low_power_manager_062ac3e9.o
-                0x0801073c                LPM_SetOffMode
+                0x080106c0       0x2c ./build/obj/low_power_manager_062ac3e9.o
+                0x080106c0                LPM_SetOffMode
  .text.LPM_SetStopMode
-                0x08010768       0x2c ./build/obj/low_power_manager_062ac3e9.o
-                0x08010768                LPM_SetStopMode
+                0x080106ec       0x2c ./build/obj/low_power_manager_062ac3e9.o
+                0x080106ec                LPM_SetStopMode
  .text.LPM_GetMode
-                0x08010794       0x28 ./build/obj/low_power_manager_062ac3e9.o
-                0x08010794                LPM_GetMode
+                0x08010718       0x28 ./build/obj/low_power_manager_062ac3e9.o
+                0x08010718                LPM_GetMode
  .text.LPM_ExitSleepMode
-                0x080107bc        0x2 ./build/obj/low_power_manager_062ac3e9.o
-                0x080107bc                LPM_ExitSleepMode
+                0x08010740        0x2 ./build/obj/low_power_manager_062ac3e9.o
+                0x08010740                LPM_ExitSleepMode
  .text.LPM_EnterOffMode
-                0x080107be        0x2 ./build/obj/low_power_manager_062ac3e9.o
-                0x080107be                LPM_EnterOffMode
+                0x08010742        0x2 ./build/obj/low_power_manager_062ac3e9.o
+                0x08010742                LPM_EnterOffMode
  .text.LPM_ExitOffMode
-                0x080107c0        0x2 ./build/obj/low_power_manager_062ac3e9.o
-                0x080107c0                LPM_ExitOffMode
- *fill*         0x080107c2        0x2 
+                0x08010744        0x2 ./build/obj/low_power_manager_062ac3e9.o
+                0x08010744                LPM_ExitOffMode
+ *fill*         0x08010746        0x2 
  .text.LPM_EnterLowPower
-                0x080107c4       0x38 ./build/obj/low_power_manager_062ac3e9.o
-                0x080107c4                LPM_EnterLowPower
+                0x08010748       0x38 ./build/obj/low_power_manager_062ac3e9.o
+                0x08010748                LPM_EnterLowPower
  .text.TimerSetTimeout
-                0x080107fc       0x2a ./build/obj/timeServer_ff13a564.o
- *fill*         0x08010826        0x2 
+                0x08010780       0x2a ./build/obj/timeServer_ff13a564.o
+ *fill*         0x080107aa        0x2 
  .text.TimerInsertNewHeadTimer
-                0x08010828       0x1c ./build/obj/timeServer_ff13a564.o
+                0x080107ac       0x1c ./build/obj/timeServer_ff13a564.o
  .text.TimerInit
-                0x08010844        0xe ./build/obj/timeServer_ff13a564.o
-                0x08010844                TimerInit
- *fill*         0x08010852        0x2 
+                0x080107c8        0xe ./build/obj/timeServer_ff13a564.o
+                0x080107c8                TimerInit
+ *fill*         0x080107d6        0x2 
  .text.TimerStart
-                0x08010854       0x68 ./build/obj/timeServer_ff13a564.o
-                0x08010854                TimerStart
+                0x080107d8       0x68 ./build/obj/timeServer_ff13a564.o
+                0x080107d8                TimerStart
  .text.TimerIrqHandler
-                0x080108bc       0x70 ./build/obj/timeServer_ff13a564.o
-                0x080108bc                TimerIrqHandler
+                0x08010840       0x70 ./build/obj/timeServer_ff13a564.o
+                0x08010840                TimerIrqHandler
  .text.TimerStop
-                0x0801092c       0x58 ./build/obj/timeServer_ff13a564.o
-                0x0801092c                TimerStop
+                0x080108b0       0x58 ./build/obj/timeServer_ff13a564.o
+                0x080108b0                TimerStop
  .text.TimerSetValue
-                0x08010984       0x22 ./build/obj/timeServer_ff13a564.o
-                0x08010984                TimerSetValue
+                0x08010908       0x22 ./build/obj/timeServer_ff13a564.o
+                0x08010908                TimerSetValue
  .text.TimerGetCurrentTime
-                0x080109a6        0xc ./build/obj/timeServer_ff13a564.o
-                0x080109a6                TimerGetCurrentTime
+                0x0801092a        0xc ./build/obj/timeServer_ff13a564.o
+                0x0801092a                TimerGetCurrentTime
  .text.TimerGetElapsedTime
-                0x080109b2       0x18 ./build/obj/timeServer_ff13a564.o
-                0x080109b2                TimerGetElapsedTime
- *fill*         0x080109ca        0x2 
- .text.rand1    0x080109cc       0x2c ./build/obj/utilities_06cf1bad.o
-                0x080109cc                rand1
- .text.srand1   0x080109f8        0xc ./build/obj/utilities_06cf1bad.o
-                0x080109f8                srand1
- .text.randr    0x08010a04       0x16 ./build/obj/utilities_06cf1bad.o
-                0x08010a04                randr
- .text.memcpy1  0x08010a1a       0x12 ./build/obj/utilities_06cf1bad.o
-                0x08010a1a                memcpy1
- .text.memcpyr  0x08010a2c       0x18 ./build/obj/utilities_06cf1bad.o
-                0x08010a2c                memcpyr
- .text.memset1  0x08010a44       0x10 ./build/obj/utilities_06cf1bad.o
-                0x08010a44                memset1
+                0x08010936       0x18 ./build/obj/timeServer_ff13a564.o
+                0x08010936                TimerGetElapsedTime
+ *fill*         0x0801094e        0x2 
+ .text.rand1    0x08010950       0x2c ./build/obj/utilities_06cf1bad.o
+                0x08010950                rand1
+ .text.srand1   0x0801097c        0xc ./build/obj/utilities_06cf1bad.o
+                0x0801097c                srand1
+ .text.randr    0x08010988       0x16 ./build/obj/utilities_06cf1bad.o
+                0x08010988                randr
+ .text.memcpy1  0x0801099e       0x12 ./build/obj/utilities_06cf1bad.o
+                0x0801099e                memcpy1
+ .text.memcpyr  0x080109b0       0x18 ./build/obj/utilities_06cf1bad.o
+                0x080109b0                memcpyr
+ .text.memset1  0x080109c8       0x10 ./build/obj/utilities_06cf1bad.o
+                0x080109c8                memset1
  .text.Trace_TxCpltCallback
-                0x08010a54       0x48 ./build/obj/trace_0f7c981b.o
+                0x080109d8       0x48 ./build/obj/trace_0f7c981b.o
  .text.TraceInit
-                0x08010a9c       0x28 ./build/obj/trace_0f7c981b.o
-                0x08010a9c                TraceInit
+                0x08010a20       0x28 ./build/obj/trace_0f7c981b.o
+                0x08010a20                TraceInit
  .text.TraceSend
-                0x08010ac4       0x88 ./build/obj/trace_0f7c981b.o
-                0x08010ac4                TraceSend
+                0x08010a48       0x88 ./build/obj/trace_0f7c981b.o
+                0x08010a48                TraceSend
  .text.CircularQueue_Init
-                0x08010b4c       0x26 ./build/obj/queue_53f702e2.o
-                0x08010b4c                CircularQueue_Init
+                0x08010ad0       0x26 ./build/obj/queue_53f702e2.o
+                0x08010ad0                CircularQueue_Init
  .text.CircularQueue_Add
-                0x08010b72      0x1f4 ./build/obj/queue_53f702e2.o
-                0x08010b72                CircularQueue_Add
- *fill*         0x08010d66        0x2 
+                0x08010af6      0x1f4 ./build/obj/queue_53f702e2.o
+                0x08010af6                CircularQueue_Add
+ *fill*         0x08010cea        0x2 
  .text.CircularQueue_Remove
-                0x08010d68       0xc0 ./build/obj/queue_53f702e2.o
-                0x08010d68                CircularQueue_Remove
+                0x08010cec       0xc0 ./build/obj/queue_53f702e2.o
+                0x08010cec                CircularQueue_Remove
  .text.CircularQueue_Sense
-                0x08010e28       0x8c ./build/obj/queue_53f702e2.o
-                0x08010e28                CircularQueue_Sense
+                0x08010dac       0x8c ./build/obj/queue_53f702e2.o
+                0x08010dac                CircularQueue_Sense
  .text.aes_set_key
-                0x08010eb4      0x104 ./build/obj/aes_fc1b9773.o
-                0x08010eb4                aes_set_key
+                0x08010e38      0x104 ./build/obj/aes_fc1b9773.o
+                0x08010e38                aes_set_key
  .text.aes_encrypt
-                0x08010fb8      0x3c0 ./build/obj/aes_fc1b9773.o
-                0x08010fb8                aes_encrypt
+                0x08010f3c      0x3c0 ./build/obj/aes_fc1b9773.o
+                0x08010f3c                aes_encrypt
  .text.AES_CMAC_Init
-                0x08011378       0x20 ./build/obj/cmac_a4bbb0de.o
-                0x08011378                AES_CMAC_Init
+                0x080112fc       0x20 ./build/obj/cmac_a4bbb0de.o
+                0x080112fc                AES_CMAC_Init
  .text.AES_CMAC_SetKey
-                0x08011398        0xe ./build/obj/cmac_a4bbb0de.o
-                0x08011398                AES_CMAC_SetKey
+                0x0801131c        0xe ./build/obj/cmac_a4bbb0de.o
+                0x0801131c                AES_CMAC_SetKey
  .text.AES_CMAC_Update
-                0x080113a6       0xc4 ./build/obj/cmac_a4bbb0de.o
-                0x080113a6                AES_CMAC_Update
+                0x0801132a       0xc4 ./build/obj/cmac_a4bbb0de.o
+                0x0801132a                AES_CMAC_Update
  .text.AES_CMAC_Final
-                0x0801146a      0x13a ./build/obj/cmac_a4bbb0de.o
-                0x0801146a                AES_CMAC_Final
+                0x080113ee      0x13a ./build/obj/cmac_a4bbb0de.o
+                0x080113ee                AES_CMAC_Final
  .text.put_u24_be
-                0x080115a4       0x1c ./build/obj/chameleon_payload.o
+                0x08011528       0x1c ./build/obj/chameleon_payload.o
  .text.chameleon_payload_encode_v3
-                0x080115c0      0x13c ./build/obj/chameleon_payload.o
-                0x080115c0                chameleon_payload_encode_v3
- .text.remaining_ms
-                0x080116fc       0x20 ./build/obj/via_chameleon_im6.o
- .text.txn_read
-                0x0801171c       0x44 ./build/obj/via_chameleon_im6.o
+                0x08011544      0x16c ./build/obj/chameleon_payload.o
+                0x08011544                chameleon_payload_encode_v3
+ .text.sleep_until.constprop.0
+                0x080116b0       0x2c ./build/obj/via_chameleon_im6.o
+ .text.txn_read.constprop.0
+                0x080116dc       0x4c ./build/obj/via_chameleon_im6.o
  .text.abort_cycle.isra.0
-                0x08011760       0x32 ./build/obj/via_chameleon_im6.o
- .text.txn_write
-                0x08011792       0x3e ./build/obj/via_chameleon_im6.o
+                0x08011728       0x3c ./build/obj/via_chameleon_im6.o
+ .text.txn_write.constprop.0
+                0x08011764       0x44 ./build/obj/via_chameleon_im6.o
  .text.via_chameleon_im6_probe
-                0x080117d0       0x14 ./build/obj/via_chameleon_im6.o
-                0x080117d0                via_chameleon_im6_probe
+                0x080117a8       0x14 ./build/obj/via_chameleon_im6.o
+                0x080117a8                via_chameleon_im6_probe
  .text.via_chameleon_im6_acquire
-                0x080117e4      0x1d0 ./build/obj/via_chameleon_im6.o
-                0x080117e4                via_chameleon_im6_acquire
+                0x080117bc      0x1d0 ./build/obj/via_chameleon_im6.o
+                0x080117bc                via_chameleon_im6_acquire
+ .text.im6_finish
+                0x0801198c       0x34 ./build/obj/chameleon_im6_i2c.o
+ .text.chameleon_board_i2c_write_to
+                0x080119c0       0x3c ./build/obj/chameleon_im6_i2c.o
+                0x080119c0                chameleon_board_i2c_write_to
+ .text.chameleon_board_i2c_read_reg_to
+                0x080119fc       0x3c ./build/obj/chameleon_im6_i2c.o
+                0x080119fc                chameleon_board_i2c_read_reg_to
  .text.__muldi3
-                0x080119b4       0x3e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_muldi3.o)
-                0x080119b4                __aeabi_lmul
-                0x080119b4                __muldi3
+                0x08011a38       0x3e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_muldi3.o)
+                0x08011a38                __aeabi_lmul
+                0x08011a38                __muldi3
  .text.__fixunssfsi
-                0x080119f2       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_fixunssfsi.o)
-                0x080119f2                __aeabi_f2uiz
-                0x080119f2                __fixunssfsi
+                0x08011a76       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_fixunssfsi.o)
+                0x08011a76                __aeabi_f2uiz
+                0x08011a76                __fixunssfsi
  .text.__fixunsdfsi
-                0x08011a20       0x38 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_fixunsdfsi.o)
-                0x08011a20                __fixunsdfsi
-                0x08011a20                __aeabi_d2uiz
+                0x08011aa4       0x38 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_fixunsdfsi.o)
+                0x08011aa4                __fixunsdfsi
+                0x08011aa4                __aeabi_d2uiz
  .text.__udivmoddi4
-                0x08011a58       0xe0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_udivmoddi4.o)
-                0x08011a58                __udivmoddi4
+                0x08011adc       0xe0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_udivmoddi4.o)
+                0x08011adc                __udivmoddi4
  .text.__aeabi_fdiv
-                0x08011b38      0x200 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(divsf3.o)
-                0x08011b38                __aeabi_fdiv
- .text.__eqsf2  0x08011d38       0x46 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(eqsf2.o)
-                0x08011d38                __nesf2
-                0x08011d38                __eqsf2
- .text.__gesf2  0x08011d7e       0x6c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(gesf2.o)
-                0x08011d7e                __gtsf2
-                0x08011d7e                __gesf2
- .text.__lesf2  0x08011dea       0x6a /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(lesf2.o)
-                0x08011dea                __lesf2
-                0x08011dea                __ltsf2
+                0x08011bbc      0x200 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(divsf3.o)
+                0x08011bbc                __aeabi_fdiv
+ .text.__eqsf2  0x08011dbc       0x46 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(eqsf2.o)
+                0x08011dbc                __nesf2
+                0x08011dbc                __eqsf2
+ .text.__gesf2  0x08011e02       0x6c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(gesf2.o)
+                0x08011e02                __gtsf2
+                0x08011e02                __gesf2
+ .text.__lesf2  0x08011e6e       0x6a /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(lesf2.o)
+                0x08011e6e                __lesf2
+                0x08011e6e                __ltsf2
  .text.__aeabi_fmul
-                0x08011e54      0x1f8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(mulsf3.o)
-                0x08011e54                __aeabi_fmul
+                0x08011ed8      0x1f8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(mulsf3.o)
+                0x08011ed8                __aeabi_fmul
  .text.__aeabi_fsub
-                0x0801204c      0x2fc /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(subsf3.o)
-                0x0801204c                __aeabi_fsub
+                0x080120d0      0x2fc /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(subsf3.o)
+                0x080120d0                __aeabi_fsub
  .text.__aeabi_f2iz
-                0x08012348       0x3c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(fixsfsi.o)
-                0x08012348                __aeabi_f2iz
+                0x080123cc       0x3c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(fixsfsi.o)
+                0x080123cc                __aeabi_f2iz
  .text.__aeabi_i2f
-                0x08012384       0x84 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatsisf.o)
-                0x08012384                __aeabi_i2f
+                0x08012408       0x84 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatsisf.o)
+                0x08012408                __aeabi_i2f
  .text.__aeabi_ui2f
-                0x08012408       0x78 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatunsisf.o)
-                0x08012408                __aeabi_ui2f
+                0x0801248c       0x78 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatunsisf.o)
+                0x0801248c                __aeabi_ui2f
  .text.__aeabi_dadd
-                0x08012480      0x598 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(adddf3.o)
-                0x08012480                __aeabi_dadd
+                0x08012504      0x598 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(adddf3.o)
+                0x08012504                __aeabi_dadd
  .text.__aeabi_ddiv
-                0x08012a18      0x534 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(divdf3.o)
-                0x08012a18                __aeabi_ddiv
- .text.__eqdf2  0x08012f4c       0x74 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(eqdf2.o)
-                0x08012f4c                __eqdf2
-                0x08012f4c                __nedf2
- .text.__gedf2  0x08012fc0       0xc8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(gedf2.o)
-                0x08012fc0                __gtdf2
-                0x08012fc0                __gedf2
- .text.__ledf2  0x08013088       0xc8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(ledf2.o)
-                0x08013088                __ltdf2
-                0x08013088                __ledf2
+                0x08012a9c      0x534 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(divdf3.o)
+                0x08012a9c                __aeabi_ddiv
+ .text.__eqdf2  0x08012fd0       0x74 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(eqdf2.o)
+                0x08012fd0                __eqdf2
+                0x08012fd0                __nedf2
+ .text.__gedf2  0x08013044       0xc8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(gedf2.o)
+                0x08013044                __gtdf2
+                0x08013044                __gedf2
+ .text.__ledf2  0x0801310c       0xc8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(ledf2.o)
+                0x0801310c                __ltdf2
+                0x0801310c                __ledf2
  .text.__aeabi_dmul
-                0x08013150      0x444 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(muldf3.o)
-                0x08013150                __aeabi_dmul
+                0x080131d4      0x444 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(muldf3.o)
+                0x080131d4                __aeabi_dmul
  .text.__aeabi_dsub
-                0x08013594      0x5a4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(subdf3.o)
-                0x08013594                __aeabi_dsub
+                0x08013618      0x5a4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(subdf3.o)
+                0x08013618                __aeabi_dsub
  .text.__aeabi_d2iz
-                0x08013b38       0x68 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(fixdfsi.o)
-                0x08013b38                __aeabi_d2iz
+                0x08013bbc       0x68 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(fixdfsi.o)
+                0x08013bbc                __aeabi_d2iz
  .text.__aeabi_i2d
-                0x08013ba0       0x50 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatsidf.o)
-                0x08013ba0                __aeabi_i2d
+                0x08013c24       0x50 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatsidf.o)
+                0x08013c24                __aeabi_i2d
  .text.__aeabi_ui2d
-                0x08013bf0       0x40 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatunsidf.o)
-                0x08013bf0                __aeabi_ui2d
+                0x08013c74       0x40 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatunsidf.o)
+                0x08013c74                __aeabi_ui2d
  .text.__aeabi_f2d
-                0x08013c30       0x84 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(extendsfdf2.o)
-                0x08013c30                __aeabi_f2d
+                0x08013cb4       0x84 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(extendsfdf2.o)
+                0x08013cb4                __aeabi_f2d
  .text.__aeabi_d2f
-                0x08013cb4       0xdc /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(truncdfsf2.o)
-                0x08013cb4                __aeabi_d2f
- .text.atoi     0x08013d90        0xc /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-atoi.o)
-                0x08013d90                atoi
+                0x08013d38       0xdc /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(truncdfsf2.o)
+                0x08013d38                __aeabi_d2f
+ .text.atoi     0x08013e14        0xc /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-atoi.o)
+                0x08013e14                atoi
  .text._strtol_l.isra.0
-                0x08013d9c      0x108 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtol.o)
+                0x08013e20      0x108 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtol.o)
  .text._strtol_r
-                0x08013ea4        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtol.o)
-                0x08013ea4                _strtol_r
- .text.strtol   0x08013eac       0x18 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtol.o)
-                0x08013eac                strtol
- .text.sscanf   0x08013ec4       0x54 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sscanf.o)
-                0x08013ec4                sscanf
-                0x08013ec4                siscanf
+                0x08013f28        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtol.o)
+                0x08013f28                _strtol_r
+ .text.strtol   0x08013f30       0x18 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtol.o)
+                0x08013f30                strtol
+ .text.sscanf   0x08013f48       0x54 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sscanf.o)
+                0x08013f48                sscanf
+                0x08013f48                siscanf
  .text.__seofread
-                0x08013f18        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-stdio.o)
-                0x08013f18                __seofread
+                0x08013f9c        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-stdio.o)
+                0x08013f9c                __seofread
  .text._vsnprintf_r
-                0x08013f1c       0x54 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-vsnprintf.o)
-                0x08013f1c                _vsnprintf_r
-                0x08013f1c                _vsniprintf_r
+                0x08013fa0       0x54 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-vsnprintf.o)
+                0x08013fa0                _vsnprintf_r
+                0x08013fa0                _vsniprintf_r
  .text.vsnprintf
-                0x08013f70       0x18 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-vsnprintf.o)
-                0x08013f70                vsnprintf
-                0x08013f70                vsniprintf
- .text.memset   0x08013f88       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memset.o)
-                0x08013f88                memset
- .text.strncmp  0x08013f98       0x24 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strncmp.o)
-                0x08013f98                strncmp
- .text.__errno  0x08013fbc        0xc /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-errno.o)
-                0x08013fbc                __errno
+                0x08013ff4       0x18 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-vsnprintf.o)
+                0x08013ff4                vsnprintf
+                0x08013ff4                vsniprintf
+ .text.memset   0x0801400c       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memset.o)
+                0x0801400c                memset
+ .text.strncmp  0x0801401c       0x24 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strncmp.o)
+                0x0801401c                strncmp
+ .text.__errno  0x08014040        0xc /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-errno.o)
+                0x08014040                __errno
  .text.__libc_init_array
-                0x08013fc8       0x48 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-init.o)
-                0x08013fc8                __libc_init_array
+                0x0801404c       0x48 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-init.o)
+                0x0801404c                __libc_init_array
  .text.__retarget_lock_acquire_recursive
-                0x08014010        0x2 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-lock.o)
-                0x08014010                __retarget_lock_acquire_recursive
+                0x08014094        0x2 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-lock.o)
+                0x08014094                __retarget_lock_acquire_recursive
  .text.__retarget_lock_release_recursive
-                0x08014012        0x2 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-lock.o)
-                0x08014012                __retarget_lock_release_recursive
- .text.memcpy   0x08014014       0x12 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memcpy-stub.o)
-                0x08014014                memcpy
- *fill*         0x08014026        0x2 
- .text._free_r  0x08014028       0x94 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-freer.o)
-                0x08014028                _free_r
+                0x08014096        0x2 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-lock.o)
+                0x08014096                __retarget_lock_release_recursive
+ .text.memcpy   0x08014098       0x12 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memcpy-stub.o)
+                0x08014098                memcpy
+ *fill*         0x080140aa        0x2 
+ .text._free_r  0x080140ac       0x94 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-freer.o)
+                0x080140ac                _free_r
  .text.sbrk_aligned
-                0x080140bc       0x44 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mallocr.o)
+                0x08014140       0x44 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mallocr.o)
  .text._malloc_r
-                0x08014100      0x100 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mallocr.o)
-                0x08014100                _malloc_r
+                0x08014184      0x100 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mallocr.o)
+                0x08014184                _malloc_r
  .text.__malloc_lock
-                0x08014200       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mlock.o)
-                0x08014200                __malloc_lock
+                0x08014284       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mlock.o)
+                0x08014284                __malloc_lock
  .text.__malloc_unlock
-                0x08014210       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mlock.o)
-                0x08014210                __malloc_unlock
+                0x08014294       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mlock.o)
+                0x08014294                __malloc_unlock
  .text.__ssputs_r
-                0x08014220       0xc4 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfprintf.o)
-                0x08014220                __ssputs_r
+                0x080142a4       0xc4 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfprintf.o)
+                0x080142a4                __ssputs_r
  .text._svfprintf_r
-                0x080142e4      0x1e8 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfprintf.o)
-                0x080142e4                _svfprintf_r
-                0x080142e4                _svfiprintf_r
+                0x08014368      0x1e8 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfprintf.o)
+                0x08014368                _svfprintf_r
+                0x08014368                _svfiprintf_r
  .text._sungetc_r
-                0x080144cc       0x78 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
-                0x080144cc                _sungetc_r
+                0x08014550       0x78 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
+                0x08014550                _sungetc_r
  .text.__ssrefill_r
-                0x08014544       0x3e /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
-                0x08014544                __ssrefill_r
- *fill*         0x08014582        0x2 
+                0x080145c8       0x3e /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
+                0x080145c8                __ssrefill_r
+ *fill*         0x08014606        0x2 
  .text.__ssvfscanf_r
-                0x08014584      0x2b0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
-                0x08014584                __ssvfscanf_r
-                0x08014584                __ssvfiscanf_r
+                0x08014608      0x2b0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
+                0x08014608                __ssvfscanf_r
+                0x08014608                __ssvfiscanf_r
  .text._printf_common
-                0x08014834       0xda /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfprintf_i.o)
-                0x08014834                _printf_common
- *fill*         0x0801490e        0x2 
+                0x080148b8       0xda /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfprintf_i.o)
+                0x080148b8                _printf_common
+ *fill*         0x08014992        0x2 
  .text._printf_i
-                0x08014910      0x21c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfprintf_i.o)
-                0x08014910                _printf_i
+                0x08014994      0x21c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfprintf_i.o)
+                0x08014994                _printf_i
  .text._scanf_chars
-                0x08014b2c       0xc0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
-                0x08014b2c                _scanf_chars
+                0x08014bb0       0xc0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
+                0x08014bb0                _scanf_chars
  .text._scanf_i
-                0x08014bec      0x1f0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
-                0x08014bec                _scanf_i
- .text.__sccl   0x08014ddc       0x7a /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sccl.o)
-                0x08014ddc                __sccl
- *fill*         0x08014e56        0x2 
+                0x08014c70      0x1f0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
+                0x08014c70                _scanf_i
+ .text.__sccl   0x08014e60       0x7a /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sccl.o)
+                0x08014e60                __sccl
+ *fill*         0x08014eda        0x2 
  .text.__submore
-                0x08014e58       0x7c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-ungetc.o)
-                0x08014e58                __submore
- .text.memmove  0x08014ed4       0x28 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memmove.o)
-                0x08014ed4                memmove
- .text._sbrk_r  0x08014efc       0x24 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sbrkr.o)
-                0x08014efc                _sbrk_r
- .text.memchr   0x08014f20       0x16 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memchr-stub.o)
-                0x08014f20                memchr
+                0x08014edc       0x7c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-ungetc.o)
+                0x08014edc                __submore
+ .text.memmove  0x08014f58       0x28 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memmove.o)
+                0x08014f58                memmove
+ .text._sbrk_r  0x08014f80       0x24 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sbrkr.o)
+                0x08014f80                _sbrk_r
+ .text.memchr   0x08014fa4       0x16 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memchr-stub.o)
+                0x08014fa4                memchr
  .text._realloc_r
-                0x08014f36       0x5e /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-reallocr.o)
-                0x08014f36                _realloc_r
+                0x08014fba       0x5e /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-reallocr.o)
+                0x08014fba                _realloc_r
  .text._strtoul_l.isra.0
-                0x08014f94      0x100 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtoul.o)
+                0x08015018      0x100 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtoul.o)
  .text._strtoul_r
-                0x08015094        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtoul.o)
-                0x08015094                _strtoul_r
+                0x08015118        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtoul.o)
+                0x08015118                _strtoul_r
  .text._malloc_usable_size_r
-                0x0801509c       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-msizer.o)
-                0x0801509c                _malloc_usable_size_r
- .text._sbrk    0x080150ac       0x1c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libnosys.a(sbrk.o)
-                0x080150ac                _sbrk
- .text.ceil     0x080150c8      0x118 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libm.a(libm_a-s_ceil.o)
-                0x080150c8                ceil
- .text.floor    0x080151e0      0x124 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libm.a(libm_a-s_floor.o)
-                0x080151e0                floor
- .text.round    0x08015304       0xa0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libm.a(libm_a-s_round.o)
-                0x08015304                round
+                0x08015120       0x10 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-msizer.o)
+                0x08015120                _malloc_usable_size_r
+ .text._sbrk    0x08015130       0x1c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libnosys.a(sbrk.o)
+                0x08015130                _sbrk
+ .text.ceil     0x0801514c      0x118 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libm.a(libm_a-s_ceil.o)
+                0x0801514c                ceil
+ .text.floor    0x08015264      0x124 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libm.a(libm_a-s_floor.o)
+                0x08015264                floor
+ .text.round    0x08015388       0xa0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libm.a(libm_a-s_round.o)
+                0x08015388                round
  *(.glue_7)
- .glue_7        0x080153a4        0x0 linker stubs
+ .glue_7        0x08015428        0x0 linker stubs
  *(.glue_7t)
- .glue_7t       0x080153a4        0x0 linker stubs
+ .glue_7t       0x08015428        0x0 linker stubs
  *(.eh_frame)
- .eh_frame      0x080153a4        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
+ .eh_frame      0x08015428        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
  *(.init)
- .init          0x080153a4        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crti.o
-                0x080153a4                _init
- .init          0x080153a8        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
+ .init          0x08015428        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crti.o
+                0x08015428                _init
+ .init          0x0801542c        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
  *(.fini)
- .fini          0x080153b0        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crti.o
-                0x080153b0                _fini
- .fini          0x080153b4        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
-                0x080153bc                        . = ALIGN (0x4)
-                0x080153bc                        _etext = .
+ .fini          0x08015434        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crti.o
+                0x08015434                _fini
+ .fini          0x08015438        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
+                0x08015440                        . = ALIGN (0x4)
+                0x08015440                        _etext = .
 
-.vfp11_veneer   0x080153bc        0x0
- .vfp11_veneer  0x080153bc        0x0 linker stubs
+.vfp11_veneer   0x08015440        0x0
+ .vfp11_veneer  0x08015440        0x0 linker stubs
 
-.v4_bx          0x080153bc        0x0
- .v4_bx         0x080153bc        0x0 linker stubs
+.v4_bx          0x08015440        0x0
+ .v4_bx         0x08015440        0x0 linker stubs
 
-.iplt           0x080153bc        0x0
- .iplt          0x080153bc        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
+.iplt           0x08015440        0x0
+ .iplt          0x08015440        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
 
-.rodata         0x080153c0     0x26e4
-                0x080153c0                        . = ALIGN (0x4)
+.rodata         0x08015440     0x26e4
+                0x08015440                        . = ALIGN (0x4)
  *(.rodata)
- .rodata        0x080153c0        0xb ./build/obj/tfsensor_f8521127.o
- *fill*         0x080153cb        0x1 
- .rodata        0x080153cc       0x24 ./build/obj/RegionEU868_fd21cf6c.o
- .rodata        0x080153f0        0xc /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
+ .rodata        0x08015440        0xb ./build/obj/tfsensor_f8521127.o
+ *fill*         0x0801544b        0x1 
+ .rodata        0x0801544c       0x24 ./build/obj/RegionEU868_fd21cf6c.o
+ .rodata        0x08015470        0xc /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
  *(.rodata*)
  .rodata.EEPROM_program.str1.1
-                0x080153fc     0x1aff ./build/obj/flash_eraseprogram_078ea408.o
+                0x0801547c     0x1aff ./build/obj/flash_eraseprogram_078ea408.o
                                  0x1d (size before relaxing)
  .rodata.EEPROM_erase_one_address.str1.1
-                0x08016efb        0x0 ./build/obj/flash_eraseprogram_078ea408.o
+                0x08016f7b        0x0 ./build/obj/flash_eraseprogram_078ea408.o
                                  0x22 (size before relaxing)
  .rodata.SX1276OnDio0Irq.str1.1
-                0x08016efb        0x0 ./build/obj/sx1276_174cd5fd.o
+                0x08016f7b        0x0 ./build/obj/sx1276_174cd5fd.o
                                  0x31 (size before relaxing)
  .rodata.SX1276OnDio1Irq.str1.1
-                0x08016efb        0x0 ./build/obj/sx1276_174cd5fd.o
+                0x08016f7b        0x0 ./build/obj/sx1276_174cd5fd.o
                                   0xc (size before relaxing)
- *fill*         0x08016efb        0x5 
+ *fill*         0x08016f7b        0x5 
  .rodata.CSWTCH.94
-                0x08016f00       0x18 ./build/obj/sx1276_174cd5fd.o
+                0x08016f80       0x18 ./build/obj/sx1276_174cd5fd.o
  .rodata.FskBandwidths
-                0x08016f18       0xb0 ./build/obj/sx1276_174cd5fd.o
-                0x08016f18                FskBandwidths
+                0x08016f98       0xb0 ./build/obj/sx1276_174cd5fd.o
+                0x08016f98                FskBandwidths
  .rodata.RadioRegsInit
-                0x08016fc8       0x30 ./build/obj/sx1276_174cd5fd.o
-                0x08016fc8                RadioRegsInit
+                0x08017048       0x30 ./build/obj/sx1276_174cd5fd.o
+                0x08017048                RadioRegsInit
  .rodata.waitbusy.str1.1
-                0x08016ff8        0x0 ./build/obj/lidar_lite_v3hp_29c3a030.o
+                0x08017078        0x0 ./build/obj/lidar_lite_v3hp_29c3a030.o
                                   0x2 (size before relaxing)
  .rodata.LidarLite_init.str1.1
-                0x08016ff8        0x0 ./build/obj/lidar_lite_v3hp_29c3a030.o
+                0x08017078        0x0 ./build/obj/lidar_lite_v3hp_29c3a030.o
                                   0x7 (size before relaxing)
  .rodata.LidarLite.str1.1
-                0x08016ff8        0x0 ./build/obj/lidar_lite_v3hp_29c3a030.o
+                0x08017078        0x0 ./build/obj/lidar_lite_v3hp_29c3a030.o
                                   0x2 (size before relaxing)
- .rodata.Radio  0x08016ff8       0x68 ./build/obj/sx1276mb1las_a2dfe320.o
-                0x08016ff8                Radio
+ .rodata.Radio  0x08017078       0x68 ./build/obj/sx1276mb1las_a2dfe320.o
+                0x08017078                Radio
  .rodata.PLLMulTable
-                0x08017060        0x9 ./build/obj/system_stm32l0xx_d1d9d34c.o
-                0x08017060                PLLMulTable
+                0x080170e0        0x9 ./build/obj/system_stm32l0xx_d1d9d34c.o
+                0x080170e0                PLLMulTable
  .rodata.APBPrescTable
-                0x08017069        0x8 ./build/obj/system_stm32l0xx_d1d9d34c.o
-                0x08017069                APBPrescTable
+                0x080170e9        0x8 ./build/obj/system_stm32l0xx_d1d9d34c.o
+                0x080170e9                APBPrescTable
  .rodata.AHBPrescTable
-                0x08017071       0x10 ./build/obj/system_stm32l0xx_d1d9d34c.o
-                0x08017071                AHBPrescTable
+                0x080170f1       0x10 ./build/obj/system_stm32l0xx_d1d9d34c.o
+                0x080170f1                AHBPrescTable
  .rodata.chameleon_i2c1_init_400khz.str1.1
-                0x08017081        0x0 ./build/obj/bsp_fc5dfbea.o
+                0x08017101        0x0 ./build/obj/bsp_fc5dfbea.o
                                  0x1e (size before relaxing)
  .rodata.BSP_sensor_Read.str1.1
-                0x08017081        0x0 ./build/obj/bsp_fc5dfbea.o
+                0x08017101        0x0 ./build/obj/bsp_fc5dfbea.o
                                 0x1d2 (size before relaxing)
  .rodata.BSP_sensor_Init.str1.1
-                0x08017081        0x0 ./build/obj/bsp_fc5dfbea.o
+                0x08017101        0x0 ./build/obj/bsp_fc5dfbea.o
                                 0x137 (size before relaxing)
  .rodata.DaysInMonthLeapYear
-                0x08017081        0xc ./build/obj/hw_rtc_40701610.o
+                0x08017101        0xc ./build/obj/hw_rtc_40701610.o
  .rodata.DaysInMonth
-                0x0801708d        0xc ./build/obj/hw_rtc_40701610.o
+                0x0801710d        0xc ./build/obj/hw_rtc_40701610.o
  .rodata.LORA_ConfirmClass.str1.1
-                0x08017099        0x0 ./build/obj/main_47d3d071.o
+                0x08017119        0x0 ./build/obj/main_47d3d071.o
                                  0x1e (size before relaxing)
  .rodata.LORA_RxData.str1.1
-                0x08017099        0x0 ./build/obj/main_47d3d071.o
+                0x08017119        0x0 ./build/obj/main_47d3d071.o
                                  0x4a (size before relaxing)
  .rodata.LORA_HasJoined.str1.1
-                0x08017099        0x0 ./build/obj/main_47d3d071.o
+                0x08017119        0x0 ./build/obj/main_47d3d071.o
                                   0x9 (size before relaxing)
  .rodata.main.str1.1
-                0x08017099        0x0 ./build/obj/main_47d3d071.o
+                0x08017119        0x0 ./build/obj/main_47d3d071.o
                                  0x1e (size before relaxing)
  .rodata.at_tfmini_data_receive.str1.1
-                0x08017099        0x0 ./build/obj/vcom_81525599.o
+                0x08017119        0x0 ./build/obj/vcom_81525599.o
                                   0x6 (size before relaxing)
  .rodata.print_8_02x.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x2a (size before relaxing)
  .rodata.print_16_02x.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x52 (size before relaxing)
  .rodata.print_d.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0x5 (size before relaxing)
  .rodata.print_u.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0x5 (size before relaxing)
  .rodata.changeform.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x28 (size before relaxing)
  .rodata.sscanf_16_hhx.part.0.isra.0.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x50 (size before relaxing)
  .rodata.at_DEBUG_run.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x13 (size before relaxing)
  .rodata.at_FDR.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0x5 (size before relaxing)
  .rodata.at_DevEUI_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x28 (size before relaxing)
  .rodata.at_DevAddr_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x14 (size before relaxing)
  .rodata.at_TransmitPower_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x2c (size before relaxing)
  .rodata.at_DutyCycle_get.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0x8 (size before relaxing)
  .rodata.at_Rx2Frequency_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0x4 (size before relaxing)
  .rodata.at_JoinAcceptDelay1_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x22 (size before relaxing)
  .rodata.at_NetworkID_get.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x16 (size before relaxing)
  .rodata.at_DeviceClass_get.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0x5 (size before relaxing)
  .rodata.at_SendBinary.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x29 (size before relaxing)
  .rodata.at_ReceiveBinary.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0xd (size before relaxing)
  .rodata.at_Receive.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0x3 (size before relaxing)
  .rodata.at_RJTDC_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x24 (size before relaxing)
  .rodata.at_RPL_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x2a (size before relaxing)
  .rodata.at_version_get.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0x8 (size before relaxing)
  .rodata.at_ack_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0xf (size before relaxing)
  .rodata.at_ack_get.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0xb (size before relaxing)
  .rodata.at_CFG_run.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x53 (size before relaxing)
  .rodata.at_TDC_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x23 (size before relaxing)
  .rodata.at_symbtimeout1LSB_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0x3 (size before relaxing)
  .rodata.at_MOD_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x1a (size before relaxing)
  .rodata.at_INTMOD1_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x1e (size before relaxing)
  .rodata.at_INTMOD2_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x1e (size before relaxing)
  .rodata.at_INTMOD3_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x1e (size before relaxing)
  .rodata.at_weight_GapValue_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0x9 (size before relaxing)
  .rodata.at_weight_GapValue_get.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0x8 (size before relaxing)
  .rodata.at_5Vtime_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0x4 (size before relaxing)
  .rodata.at_SETCNT_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0x9 (size before relaxing)
  .rodata.at_downlink_detect_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                  0x2f (size before relaxing)
  .rodata.at_setmaxnbtrans_set.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0xa (size before relaxing)
  .rodata.at_setmaxnbtrans_get.str1.1
-                0x08017099        0x0 ./build/obj/at_82e457e9.o
+                0x08017119        0x0 ./build/obj/at_82e457e9.o
                                   0x8 (size before relaxing)
  .rodata.CSWTCH.110
-                0x08017099        0xd ./build/obj/at_82e457e9.o
+                0x08017119        0xd ./build/obj/at_82e457e9.o
  .rodata.CMD_Process.str1.1
-                0x080170a6        0x0 ./build/obj/command_a2f38ca8.o
+                0x08017126        0x0 ./build/obj/command_a2f38ca8.o
                                  0xe3 (size before relaxing)
  .rodata.printf_all_config.str1.1
-                0x080170a6        0x0 ./build/obj/command_a2f38ca8.o
+                0x08017126        0x0 ./build/obj/command_a2f38ca8.o
                                   0x6 (size before relaxing)
  .rodata.str1.1
-                0x080170a6        0x0 ./build/obj/command_a2f38ca8.o
+                0x08017126        0x0 ./build/obj/command_a2f38ca8.o
                                 0xfcb (size before relaxing)
- *fill*         0x080170a6        0x2 
+ *fill*         0x08017126        0x2 
  .rodata.ATCommand
-                0x080170a8      0x588 ./build/obj/command_a2f38ca8.o
+                0x08017128      0x588 ./build/obj/command_a2f38ca8.o
  .rodata.ATError_description
-                0x08017630       0x28 ./build/obj/command_a2f38ca8.o
+                0x080176b0       0x28 ./build/obj/command_a2f38ca8.o
  .rodata.region_printf.str1.1
-                0x08017658        0x0 ./build/obj/lora_bb201500.o
+                0x080176d8        0x0 ./build/obj/lora_bb201500.o
                                   0x8 (size before relaxing)
  .rodata.key_printf.str1.1
-                0x08017658        0x0 ./build/obj/lora_bb201500.o
+                0x080176d8        0x0 ./build/obj/lora_bb201500.o
                                  0x32 (size before relaxing)
  .rodata.lora_config_devaddr_get.str1.1
-                0x08017658        0x0 ./build/obj/lora_bb201500.o
+                0x080176d8        0x0 ./build/obj/lora_bb201500.o
                                   0x9 (size before relaxing)
  .rodata.EEPROM_Store_Config.str1.1
-                0x08017658        0x0 ./build/obj/lora_bb201500.o
+                0x080176d8        0x0 ./build/obj/lora_bb201500.o
                                  0x17 (size before relaxing)
  .rodata.LORA_Init.str1.1
-                0x08017658        0x0 ./build/obj/lora_bb201500.o
+                0x080176d8        0x0 ./build/obj/lora_bb201500.o
                                  0x92 (size before relaxing)
  .rodata.string_touint.str1.1
-                0x08017658        0x0 ./build/obj/lora_bb201500.o
+                0x080176d8        0x0 ./build/obj/lora_bb201500.o
                                   0x7 (size before relaxing)
  .rodata.RegionEU868RxConfig.str1.1
-                0x08017658        0x0 ./build/obj/RegionEU868_fd21cf6c.o
+                0x080176d8        0x0 ./build/obj/RegionEU868_fd21cf6c.o
                                  0x42 (size before relaxing)
  .rodata.RegionEU868TxConfig.str1.1
-                0x08017658        0x0 ./build/obj/RegionEU868_fd21cf6c.o
+                0x080176d8        0x0 ./build/obj/RegionEU868_fd21cf6c.o
                                  0x3c (size before relaxing)
  .rodata.MaxPayloadOfDatarateRepeaterEU868
-                0x08017658        0x8 ./build/obj/RegionEU868_fd21cf6c.o
+                0x080176d8        0x8 ./build/obj/RegionEU868_fd21cf6c.o
  .rodata.MaxPayloadOfDatarateEU868
-                0x08017660        0x8 ./build/obj/RegionEU868_fd21cf6c.o
+                0x080176e0        0x8 ./build/obj/RegionEU868_fd21cf6c.o
  .rodata.BandwidthsEU868
-                0x08017668       0x20 ./build/obj/RegionEU868_fd21cf6c.o
+                0x080176e8       0x20 ./build/obj/RegionEU868_fd21cf6c.o
  .rodata.DataratesEU868
-                0x08017688        0x8 ./build/obj/RegionEU868_fd21cf6c.o
+                0x08017708        0x8 ./build/obj/RegionEU868_fd21cf6c.o
  .rodata.ProcessMacCommands.str1.1
-                0x08017690        0x0 ./build/obj/LoRaMac_6eac7497.o
+                0x08017710        0x0 ./build/obj/LoRaMac_6eac7497.o
                                  0xad (size before relaxing)
  .rodata.printf_joinmessage.str1.1
-                0x08017690        0x0 ./build/obj/LoRaMac_6eac7497.o
+                0x08017710        0x0 ./build/obj/LoRaMac_6eac7497.o
                                  0x5f (size before relaxing)
  .rodata.SendFrameOnChannel.str1.1
-                0x08017690        0x0 ./build/obj/LoRaMac_6eac7497.o
+                0x08017710        0x0 ./build/obj/LoRaMac_6eac7497.o
                                  0x52 (size before relaxing)
  .rodata.LoRaMacMaxEirpTable
-                0x08017690       0x10 ./build/obj/LoRaMac_6eac7497.o
+                0x08017710       0x10 ./build/obj/LoRaMac_6eac7497.o
  .rodata.OnCertifTxNextPacketTimerEvent.str1.1
-                0x080176a0        0x0 ./build/obj/lora-test_9d43f367.o
+                0x08017720        0x0 ./build/obj/lora-test_9d43f367.o
                                  0x1a (size before relaxing)
  .rodata.gfm3_sbox
-                0x080176a0      0x100 ./build/obj/aes_fc1b9773.o
+                0x08017720      0x100 ./build/obj/aes_fc1b9773.o
  .rodata.gfm2_sbox
-                0x080177a0      0x100 ./build/obj/aes_fc1b9773.o
- .rodata.sbox   0x080178a0      0x100 ./build/obj/aes_fc1b9773.o
+                0x08017820      0x100 ./build/obj/aes_fc1b9773.o
+ .rodata.sbox   0x08017920      0x100 ./build/obj/aes_fc1b9773.o
  .rodata.cmd_trigger.0
-                0x080179a0        0x1 ./build/obj/via_chameleon_im6.o
+                0x08017a20        0x1 ./build/obj/via_chameleon_im6.o
  .rodata._ctype_
-                0x080179a1      0x101 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-ctype_.o)
-                0x080179a1                _ctype_
+                0x08017a21      0x101 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-ctype_.o)
+                0x08017a21                _ctype_
  .rodata._svfprintf_r.str1.1
-                0x08017aa2        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfprintf.o)
+                0x08017b22        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfprintf.o)
                                  0x11 (size before relaxing)
  .rodata.__ssvfscanf_r.str1.1
-                0x08017aa2        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
+                0x08017b22        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
                                   0x4 (size before relaxing)
  .rodata._printf_i.str1.1
-                0x08017aa2        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfprintf_i.o)
+                0x08017b22        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfprintf_i.o)
                                  0x22 (size before relaxing)
  .rodata._scanf_i.str1.1
-                0x08017aa2        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
+                0x08017b22        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
                                  0x12 (size before relaxing)
  .rodata.str1.1
-                0x08017aa2        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
+                0x08017b22        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
                                   0x9 (size before relaxing)
-                0x08017aa4                        . = ALIGN (0x4)
- *fill*         0x08017aa2        0x2 
+                0x08017b24                        . = ALIGN (0x4)
+ *fill*         0x08017b22        0x2 
 
 .ARM.extab
  *(.ARM.extab* .gnu.linkonce.armextab.*)
 
-.ARM            0x08017aa4        0x8
-                0x08017aa4                        __exidx_start = .
+.ARM            0x08017b24        0x8
+                0x08017b24                        __exidx_start = .
  *(.ARM.exidx*)
  .ARM.exidx.text.__udivmoddi4
-                0x08017aa4        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_udivmoddi4.o)
-                0x08017aac                        __exidx_end = .
+                0x08017b24        0x8 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_udivmoddi4.o)
+                0x08017b2c                        __exidx_end = .
 
-.rel.dyn        0x08017aac        0x0
- .rel.iplt      0x08017aac        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
+.rel.dyn        0x08017b2c        0x0
+ .rel.iplt      0x08017b2c        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
 
-.preinit_array  0x08017aac        0x0
-                0x08017aac                        PROVIDE (__preinit_array_start = .)
+.preinit_array  0x08017b2c        0x0
+                0x08017b2c                        PROVIDE (__preinit_array_start = .)
  *(.preinit_array*)
-                0x08017aac                        PROVIDE (__preinit_array_end = .)
+                0x08017b2c                        PROVIDE (__preinit_array_end = .)
 
-.init_array     0x08017aac        0x4
-                0x08017aac                        PROVIDE (__init_array_start = .)
+.init_array     0x08017b2c        0x4
+                0x08017b2c                        PROVIDE (__init_array_start = .)
  *(SORT_BY_NAME(.init_array.*))
  *(.init_array*)
- .init_array    0x08017aac        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
-                0x08017ab0                        PROVIDE (__init_array_end = .)
+ .init_array    0x08017b2c        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
+                0x08017b30                        PROVIDE (__init_array_end = .)
 
-.fini_array     0x08017ab0        0x4
-                0x08017ab0                        PROVIDE (__fini_array_start = .)
+.fini_array     0x08017b30        0x4
+                0x08017b30                        PROVIDE (__fini_array_start = .)
  *(SORT_BY_NAME(.fini_array.*))
  *(.fini_array*)
- .fini_array    0x08017ab0        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
-                0x08017ab4                        PROVIDE (__fini_array_end = .)
-                0x08017ab4                        _sidata = LOADADDR (.data)
+ .fini_array    0x08017b30        0x4 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
+                0x08017b34                        PROVIDE (__fini_array_end = .)
+                0x08017b34                        _sidata = LOADADDR (.data)
 
-.data           0x20000000      0x1ac load address 0x08017ab4
+.data           0x20000000      0x1ac load address 0x08017b34
                 0x20000000                        . = ALIGN (0x4)
                 0x20000000                        _sdata = .
  *(.data)
@@ -5556,10 +5544,10 @@ LOAD /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
                 0x200001ac                        . = ALIGN (0x4)
                 0x200001ac                        _edata = .
 
-.igot.plt       0x200001ac        0x0 load address 0x08017c60
+.igot.plt       0x200001ac        0x0 load address 0x08017ce0
  .igot.plt      0x200001ac        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtbegin.o
 
-.bss            0x200001ac     0x16d8 load address 0x08017c60
+.bss            0x200001ac     0x16d8 load address 0x08017ce0
                 0x200001ac                        . = ALIGN (0x4)
                 0x200001ac                        _sbss = .
                 0x200001ac                        __bss_start__ = _sbss
@@ -6157,7 +6145,7 @@ LOAD /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
                 0x20001884                        __bss_end__ = _ebss
 
 ._user_heap_stack
-                0x20001884      0x804 load address 0x08017c60
+                0x20001884      0x804 load address 0x08017ce0
                 0x20001888                        . = ALIGN (0x8)
  *fill*         0x20001884        0x4 
                 0x20001888                        PROVIDE (end = .)
@@ -6313,149 +6301,151 @@ LOAD /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
  .ARM.attributes
                 0x00000b6c       0x2c ./build/obj/via_chameleon_im6.o
  .ARM.attributes
-                0x00000b98       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_thumb1_case_uqi.o)
+                0x00000b98       0x2c ./build/obj/chameleon_im6_i2c.o
  .ARM.attributes
-                0x00000bb6       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_thumb1_case_shi.o)
+                0x00000bc4       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_thumb1_case_uqi.o)
  .ARM.attributes
-                0x00000bd4       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_thumb1_case_uhi.o)
+                0x00000be2       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_thumb1_case_shi.o)
  .ARM.attributes
-                0x00000bf2       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_udivsi3.o)
+                0x00000c00       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_thumb1_case_uhi.o)
  .ARM.attributes
-                0x00000c10       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_divsi3.o)
+                0x00000c1e       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_udivsi3.o)
  .ARM.attributes
-                0x00000c2e       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_dvmd_tls.o)
+                0x00000c3c       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_divsi3.o)
  .ARM.attributes
-                0x00000c4c       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_arm_cmpdf2.o)
+                0x00000c5a       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_dvmd_tls.o)
  .ARM.attributes
-                0x00000c6a       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_arm_cmpsf2.o)
+                0x00000c78       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_arm_cmpdf2.o)
  .ARM.attributes
-                0x00000c88       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_aeabi_uldivmod.o)
+                0x00000c96       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_arm_cmpsf2.o)
  .ARM.attributes
-                0x00000ca6       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_muldi3.o)
+                0x00000cb4       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_aeabi_uldivmod.o)
  .ARM.attributes
-                0x00000cd2       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_fixunssfsi.o)
+                0x00000cd2       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_muldi3.o)
  .ARM.attributes
-                0x00000cfe       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_fixunsdfsi.o)
+                0x00000cfe       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_fixunssfsi.o)
  .ARM.attributes
-                0x00000d2a       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_udivmoddi4.o)
+                0x00000d2a       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_fixunsdfsi.o)
  .ARM.attributes
-                0x00000d56       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(divsf3.o)
+                0x00000d56       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_udivmoddi4.o)
  .ARM.attributes
-                0x00000d84       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(eqsf2.o)
+                0x00000d82       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(divsf3.o)
  .ARM.attributes
-                0x00000db2       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(gesf2.o)
+                0x00000db0       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(eqsf2.o)
  .ARM.attributes
-                0x00000de0       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(lesf2.o)
+                0x00000dde       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(gesf2.o)
  .ARM.attributes
-                0x00000e0e       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(mulsf3.o)
+                0x00000e0c       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(lesf2.o)
  .ARM.attributes
-                0x00000e3c       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(subsf3.o)
+                0x00000e3a       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(mulsf3.o)
  .ARM.attributes
-                0x00000e6a       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(fixsfsi.o)
+                0x00000e68       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(subsf3.o)
  .ARM.attributes
-                0x00000e98       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatsisf.o)
+                0x00000e96       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(fixsfsi.o)
  .ARM.attributes
-                0x00000ec6       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatunsisf.o)
+                0x00000ec4       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatsisf.o)
  .ARM.attributes
-                0x00000ef4       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(adddf3.o)
+                0x00000ef2       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatunsisf.o)
  .ARM.attributes
-                0x00000f22       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(divdf3.o)
+                0x00000f20       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(adddf3.o)
  .ARM.attributes
-                0x00000f50       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(eqdf2.o)
+                0x00000f4e       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(divdf3.o)
  .ARM.attributes
-                0x00000f7e       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(gedf2.o)
+                0x00000f7c       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(eqdf2.o)
  .ARM.attributes
-                0x00000fac       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(ledf2.o)
+                0x00000faa       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(gedf2.o)
  .ARM.attributes
-                0x00000fda       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(muldf3.o)
+                0x00000fd8       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(ledf2.o)
  .ARM.attributes
-                0x00001008       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(subdf3.o)
+                0x00001006       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(muldf3.o)
  .ARM.attributes
-                0x00001036       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(fixdfsi.o)
+                0x00001034       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(subdf3.o)
  .ARM.attributes
-                0x00001064       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatsidf.o)
+                0x00001062       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(fixdfsi.o)
  .ARM.attributes
-                0x00001092       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatunsidf.o)
+                0x00001090       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatsidf.o)
  .ARM.attributes
-                0x000010c0       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(extendsfdf2.o)
+                0x000010be       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(floatunsidf.o)
  .ARM.attributes
-                0x000010ee       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(truncdfsf2.o)
+                0x000010ec       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(extendsfdf2.o)
  .ARM.attributes
-                0x0000111c       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_lshrdi3.o)
+                0x0000111a       0x2e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(truncdfsf2.o)
  .ARM.attributes
-                0x0000113a       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_ashldi3.o)
+                0x00001148       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_lshrdi3.o)
  .ARM.attributes
-                0x00001158       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_clzsi2.o)
+                0x00001166       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_ashldi3.o)
  .ARM.attributes
-                0x00001176       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_clzdi2.o)
+                0x00001184       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_clzsi2.o)
  .ARM.attributes
-                0x00001194       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-atoi.o)
+                0x000011a2       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_clzdi2.o)
  .ARM.attributes
-                0x000011c0       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtol.o)
+                0x000011c0       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-atoi.o)
  .ARM.attributes
-                0x000011ec       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-ctype_.o)
+                0x000011ec       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtol.o)
  .ARM.attributes
-                0x00001218       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-findfp.o)
+                0x00001218       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-ctype_.o)
  .ARM.attributes
-                0x00001244       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sscanf.o)
+                0x00001244       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-findfp.o)
  .ARM.attributes
-                0x00001270       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-stdio.o)
+                0x00001270       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sscanf.o)
  .ARM.attributes
-                0x0000129c       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-vsnprintf.o)
+                0x0000129c       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-stdio.o)
  .ARM.attributes
-                0x000012c8       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memset.o)
+                0x000012c8       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-vsnprintf.o)
  .ARM.attributes
-                0x000012f4       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strncmp.o)
+                0x000012f4       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memset.o)
  .ARM.attributes
-                0x00001320       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-reent.o)
+                0x00001320       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strncmp.o)
  .ARM.attributes
-                0x0000134c       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-impure.o)
+                0x0000134c       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-reent.o)
  .ARM.attributes
-                0x00001378       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-errno.o)
+                0x00001378       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-impure.o)
  .ARM.attributes
-                0x000013a4       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-init.o)
+                0x000013a4       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-errno.o)
  .ARM.attributes
-                0x000013d0       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-lock.o)
+                0x000013d0       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-init.o)
  .ARM.attributes
-                0x000013fc       0x1c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strcmp.o)
+                0x000013fc       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-lock.o)
  .ARM.attributes
-                0x00001418       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memcpy-stub.o)
+                0x00001428       0x1c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strcmp.o)
  .ARM.attributes
-                0x00001444       0x1c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strlen.o)
+                0x00001444       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memcpy-stub.o)
  .ARM.attributes
-                0x00001460       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-freer.o)
+                0x00001470       0x1c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strlen.o)
  .ARM.attributes
-                0x0000148c       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mallocr.o)
+                0x0000148c       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-freer.o)
  .ARM.attributes
-                0x000014b8       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mlock.o)
+                0x000014b8       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mallocr.o)
  .ARM.attributes
-                0x000014e4       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfprintf.o)
+                0x000014e4       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-mlock.o)
  .ARM.attributes
-                0x00001510       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
+                0x00001510       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfprintf.o)
  .ARM.attributes
-                0x0000153c       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfprintf_i.o)
+                0x0000153c       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-svfscanf.o)
  .ARM.attributes
-                0x00001568       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
+                0x00001568       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfprintf_i.o)
  .ARM.attributes
-                0x00001594       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sccl.o)
+                0x00001594       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-nano-vfscanf_i.o)
  .ARM.attributes
-                0x000015c0       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-ungetc.o)
+                0x000015c0       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sccl.o)
  .ARM.attributes
-                0x000015ec       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memmove.o)
+                0x000015ec       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-ungetc.o)
  .ARM.attributes
-                0x00001618       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sbrkr.o)
+                0x00001618       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memmove.o)
  .ARM.attributes
-                0x00001644       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memchr-stub.o)
+                0x00001644       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-sbrkr.o)
  .ARM.attributes
-                0x00001670       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-reallocr.o)
+                0x00001670       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-memchr-stub.o)
  .ARM.attributes
-                0x0000169c       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtoul.o)
+                0x0000169c       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-reallocr.o)
  .ARM.attributes
-                0x000016c8       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-msizer.o)
+                0x000016c8       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-strtoul.o)
  .ARM.attributes
-                0x000016f4       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libnosys.a(sbrk.o)
+                0x000016f4       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc_nano.a(libc_a-msizer.o)
  .ARM.attributes
-                0x00001720       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
+                0x00001720       0x2c /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libnosys.a(sbrk.o)
+ .ARM.attributes
+                0x0000174c       0x1e /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/crtn.o
 OUTPUT(./build/LSN50-chameleon-im6.elf elf32-littlearm)
 LOAD linker stubs
 LOAD /usr/lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v6-m/nofp/libc.a
@@ -6592,6 +6582,8 @@ LOAD /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a
  .comment       0x0000003c        0x0 ./build/obj/chameleon_payload.o
                                  0x1f (size before relaxing)
  .comment       0x0000003c        0x0 ./build/obj/via_chameleon_im6.o
+                                 0x1f (size before relaxing)
+ .comment       0x0000003c        0x0 ./build/obj/chameleon_im6_i2c.o
                                  0x1f (size before relaxing)
  .comment       0x0000003c        0x0 /usr/lib/gcc/arm-none-eabi/16.2.0/thumb/v6-m/nofp/libgcc.a(_muldi3.o)
                                  0x1f (size before relaxing)
