@@ -69,6 +69,9 @@ Maintainer: Miguel Luis and Gregory Cristian
 #include "hw.h"
 #ifdef USE_CHAMELEON
 #include "via_chameleon.h"
+#ifdef CHAMELEON_IM6
+#include "via_chameleon_im6.h"
+#endif
 #endif
 
 /* Includes ------------------------------------------------------------------*/
@@ -138,7 +141,11 @@ void BSP_sensor_Read( sensor_t *sensor_data, uint8_t message);
 void Device_status( device_t *device_data);
 
 #ifdef USE_CHAMELEON
+#ifdef CHAMELEON_IM6
+const chameleon_im6_sample_t *bsp_chameleon_last_sample(void);
+#else
 const chameleon_sample_t *bsp_chameleon_last_sample(void);
+#endif
 #endif
 
 #ifdef __cplusplus

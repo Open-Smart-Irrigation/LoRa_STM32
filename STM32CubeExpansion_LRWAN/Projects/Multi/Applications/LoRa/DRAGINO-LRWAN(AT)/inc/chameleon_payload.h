@@ -39,4 +39,39 @@ typedef struct {
 size_t chameleon_payload_encode_v1(uint8_t *buf, size_t buf_len,
                                    const chameleon_sample_t *sample);
 
+#ifdef CHAMELEON_IM6
+#define CHAMELEON_PAYLOAD_VERSION_V3   0x03
+#define CHAMELEON_PAYLOAD_LEN_V3       41U
+
+/* IM6 sample: the V1 fields plus the module status and the reference reading.
+ * status_read / ref_read are false unless the register was actually read. */
+typedef struct {
+    uint16_t adc_pa0_mv;
+    uint16_t adc_pa1_mv;
+    uint16_t adc_pa4_mv;
+    uint8_t  mod3_status;
+    uint16_t battery_mv;
+    uint8_t  status_flags;
+    int16_t  soil_temp_c_x100;
+    uint32_t r1_ohm_comp;
+    uint32_t r2_ohm_comp;
+    uint32_t r3_ohm_comp;
+    uint32_t r1_ohm_raw;
+    uint32_t r2_ohm_raw;
+    uint32_t r3_ohm_raw;
+    uint8_t  array_id[8];
+    uint8_t  module_status;
+    uint8_t  status_read;
+    uint8_t  ref_read;
+    uint32_t ref_ohm;
+} chameleon_im6_sample_t;
+
+/* Encode a V3 (IM6) frame: 41 bytes, big-endian. Returns 41, or 0 if buf or
+ * sample is NULL or buf_len < 41. Flag byte 9 is passed through with the
+ * reserved bit 0x80 cleared; a resistance too large for uint24 saturates to
+ * 0xFFFFFF and also sets that channel's open bit. */
+size_t chameleon_payload_encode_v3(uint8_t *buf, size_t buf_len,
+                                   const chameleon_im6_sample_t *sample);
+#endif /* CHAMELEON_IM6 */
+
 #endif /* CHAMELEON_PAYLOAD_H */

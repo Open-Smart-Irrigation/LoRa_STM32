@@ -646,7 +646,11 @@ static void Send( void )
 	else if(mode==3)
 	{
 #ifdef USE_CHAMELEON
+#ifdef CHAMELEON_IM6
+		chameleon_im6_sample_t cs = *bsp_chameleon_last_sample();
+#else
 		chameleon_sample_t cs = *bsp_chameleon_last_sample();
+#endif
 		uint8_t mod3_status;
 		if(exit_temp==0)
 		{
@@ -659,7 +663,11 @@ static void Send( void )
 		cs.adc_pa4_mv  = (uint16_t)sensor_data.ADC_2;
 		cs.mod3_status = mod3_status;
 
+#ifdef CHAMELEON_IM6
+		i = chameleon_payload_encode_v3(AppData.Buff, LORAWAN_APP_DATA_BUFF_SIZE, &cs);
+#else
 		i = chameleon_payload_encode_v1(AppData.Buff, LORAWAN_APP_DATA_BUFF_SIZE, &cs);
+#endif
 #else
 		AppData.Buff[i++] =(int)(sensor_data.oil)>>8;          //oil float
 		AppData.Buff[i++] =(int)sensor_data.oil;

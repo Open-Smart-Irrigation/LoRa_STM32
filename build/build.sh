@@ -14,12 +14,30 @@ case "$TARGET_VARIANT" in
     TARGET_BASENAME="LSN50-chameleon-dummy"
     EXTRA_CFLAGS=(-UUSE_SHT -DUSE_CHAMELEON -DCHAMELEON_DUMMY)
     ;;
+  chameleon-im6)
+    TARGET_BASENAME="LSN50-chameleon-im6"
+    EXTRA_CFLAGS=(-UUSE_SHT -DUSE_CHAMELEON -DCHAMELEON_IM6)
+    IM6=1
+    ;;
+  chameleon-im6-dummy)
+    TARGET_BASENAME="LSN50-chameleon-im6-dummy"
+    EXTRA_CFLAGS=(-UUSE_SHT -DUSE_CHAMELEON -DCHAMELEON_IM6 -DCHAMELEON_DUMMY)
+    IM6=1
+    ;;
+  chameleon-im6-diag)
+    # Bench only: dumps registers over UART; not an uplink image.
+    TARGET_BASENAME="LSN50-chameleon-im6-diag"
+    EXTRA_CFLAGS=(-UUSE_SHT -DUSE_CHAMELEON -DCHAMELEON_IM6 -DCHAMELEON_IM6_DIAG)
+    IM6=1
+    ;;
   *)
-    echo "usage: $0 [chameleon|chameleon-dummy]" >&2
+    echo "usage: $0 [chameleon|chameleon-dummy|chameleon-im6|chameleon-im6-dummy|chameleon-im6-diag]" >&2
     exit 2
     ;;
 esac
 
+# Every variant recompiles every object below into the shared ./build/obj, so
+# one variant's flags never leak into another's image.
 mkdir -p ./build/obj
 OBJS=''
 
@@ -270,6 +288,11 @@ OBJS="$OBJS ./build/obj/via_chameleon.o"
 echo "CC chameleon_payload.c"
 arm-none-eabi-gcc @'./build/cflags.rsp' "${EXTRA_CFLAGS[@]}" -c './STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/chameleon_payload.c' -o './build/obj/chameleon_payload.o'
 OBJS="$OBJS ./build/obj/chameleon_payload.o"
+if [ "${IM6:-0}" = "1" ]; then
+echo "CC via_chameleon_im6.c"
+arm-none-eabi-gcc @'./build/cflags.rsp' "${EXTRA_CFLAGS[@]}" -c './STM32CubeExpansion_LRWAN/Projects/Multi/Applications/LoRa/DRAGINO-LRWAN(AT)/src/via_chameleon_im6.c' -o './build/obj/via_chameleon_im6.o'
+OBJS="$OBJS ./build/obj/via_chameleon_im6.o"
+fi
 
 echo "LINK"
 arm-none-eabi-gcc -mcpu=cortex-m0plus -mthumb -T./build/stm32l072cz.ld -Wl,--gc-sections -Wl,-Map="./build/${TARGET_BASENAME}.map" --specs=nano.specs --specs=nosys.specs $OBJS -o "./build/${TARGET_BASENAME}.elf"

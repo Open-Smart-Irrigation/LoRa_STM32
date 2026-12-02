@@ -11,13 +11,52 @@ application port, default FPort 2.
 |---|---|---|
 | `chameleon` | `-UUSE_SHT -DUSE_CHAMELEON` | 44-byte stock-aligned Chameleon payload, configured/default port |
 | `chameleon-dummy` | `-UUSE_SHT -DUSE_CHAMELEON -DCHAMELEON_DUMMY` | Same shape; canned values, no I2C |
+| `chameleon-im6` | `-UUSE_SHT -DUSE_CHAMELEON -DCHAMELEON_IM6` | 41-byte V3 payload for the VIA IM6 module |
+| `chameleon-im6-dummy` | `... -DCHAMELEON_IM6 -DCHAMELEON_DUMMY` | V3 frame with canned values (R2 connected, 10000 ohm), no I2C |
+| `chameleon-im6-diag` | `... -DCHAMELEON_IM6 -DCHAMELEON_IM6_DIAG` | Bench only, not an uplink image: UART register dump per cycle |
+
+The `chameleon` images are for the IM1/IM5 reader (V1 payload). The
+`chameleon-im6` images are for the IM6 module (V3 payload); do not flash one
+on the other's hardware.
 
 Build with:
 
 ```bash
 ./build/build.sh chameleon
 ./build/build.sh chameleon-dummy
+./build/build.sh chameleon-im6
+./build/build.sh chameleon-im6-dummy
+./build/build.sh chameleon-im6-diag
 ```
+
+`build.sh` recompiles every object for each variant into the shared
+`build/obj`; build one variant at a time.
+
+### IM6 image
+
+Wiring is the table below: IM6 Vcc on LSN50 VDD, SCL PB6, SDA PB7, no switched
+rail. One cycle triggers `0x40`, polls `0x41` every 50 ms and accepts the
+reading only after FRESH was seen clear and set again, waits 250 ms, reads
+`0x01`, `0x11-0x13`, `0x21-0x23`, `0x30` and last `0x24`. The cycle has a hard
+3000 ms budget, each I2C transaction is capped at 50 ms (plus the HAL's 25 ms
+bus-busy wait), and a bus timeout re-initialises I2C1. A timeout sets
+`TIMEOUT`, a bus fault `I2C_MISSING`; neither sends old values. A status read
+with PROBE_OK clear sets `TEMP_FAULT|ID_FAULT` and sends no array ID. A
+resistance of 9999999 ohm or more (compensated or raw) sets that channel's
+open bit. Frame layout: see `chameleon_payload.h`.
+
+`HAL_GetTick` is frozen on this target. The IM6 image overrides it in `bsp.c`
+only inside one foreground IM6 I2C transaction, where it follows the RTC
+measured from that transaction's start; everywhere else it returns `uwTick`.
+The legacy images are unchanged and byte-identical to the previous build.
+
+IM6 image SHA-256 (`.bin`):
+
+| Image | SHA-256 |
+|---|---|
+| `LSN50-chameleon-im6.bin` | `c876ed096f4e44490bc72fcc48cb70451b128d28bba1f481375c114f1ab1c325` |
+| `LSN50-chameleon-im6-dummy.bin` | `e492a62ff647c5b9b44ae3e47a9dac69efe948a701f7fd552340b8d0e621732c` |
+| `LSN50-chameleon-im6-diag.bin` | `a12538c2d75f6b03bc917a1426ee187fead81255af48d7a0b0bec034f7eb61a2` |
 
 ## Wiring
 
