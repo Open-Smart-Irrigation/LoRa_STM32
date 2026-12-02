@@ -1114,7 +1114,7 @@ ATEerror_t at_DwellTime_set(const char *param)
 {
 #if defined( REGION_AS923 )	|| defined( REGION_AU915 )
 	uint8_t dwelltime_temp;
-	if (tiny_sscanf(param, "%d", &dwelltime_temp) != 1)	
+	if (tiny_sscanf(param, "%hhd", &dwelltime_temp) != 1)
 	{
     return AT_PARAM_ERROR;		
 	}
@@ -1146,7 +1146,7 @@ ATEerror_t at_DwellTime_get(const char *param)
 ATEerror_t at_RJTDC_set(const char *param)
 { 
 	uint16_t time=0;
-	if (tiny_sscanf(param, "%lu", &time) != 1)
+	if (tiny_sscanf(param, "%hu", &time) != 1)
   {
     return AT_PARAM_ERROR;
   }
@@ -1173,7 +1173,7 @@ ATEerror_t at_RJTDC_get(const char *param)
 ATEerror_t at_RPL_set(const char *param)
 { 
 	uint8_t time=0;
-	if (tiny_sscanf(param, "%d", &time) != 1)
+	if (tiny_sscanf(param, "%hhd", &time) != 1)
 	{
 		return AT_PARAM_ERROR;
 	}
@@ -1217,9 +1217,9 @@ ATEerror_t at_version_get(const char *param)
 ATEerror_t at_ack_set(const char *param)
 {
 	uint8_t mode,trials,increment_switch;
-	if(tiny_sscanf(param, "%d,%d,%d", &mode,&trials,&increment_switch) != 3)
+	if(tiny_sscanf(param, "%hhd,%hhd,%hhd", &mode,&trials,&increment_switch) != 3)
 	{
-		if(tiny_sscanf(param, "%d", &mode) != 1)
+		if(tiny_sscanf(param, "%hhd", &mode) != 1)
 		{
 			return AT_PARAM_ERROR;
 		}
@@ -1374,7 +1374,7 @@ ATEerror_t at_application_port_get(const char *param)
 ATEerror_t at_CHE_set(const char *param)
 {
 	uint8_t fre;
-	if (tiny_sscanf(param, "%d", &fre) != 1)
+	if (tiny_sscanf(param, "%hhd", &fre) != 1)
   {
     return AT_PARAM_ERROR;
   }
@@ -1541,7 +1541,7 @@ ATEerror_t at_symbtimeout2LSB_set(const char *param)
 ATEerror_t at_decrypt_set(const char *param)
 {
 	uint8_t temp;
-	if (tiny_sscanf(param, "%d", &temp) != 1)
+	if (tiny_sscanf(param, "%hhd", &temp) != 1)
   {
     return AT_PARAM_ERROR;
   }
@@ -1567,7 +1567,7 @@ ATEerror_t at_decrypt_get(const char *param)
 ATEerror_t at_MOD_set(const char *param)
 { 
 	uint8_t workmode;
-	if (tiny_sscanf(param, "%d", &workmode) != 1)
+	if (tiny_sscanf(param, "%hhd", &workmode) != 1)
   {
     return AT_PARAM_ERROR;
   }
@@ -1595,7 +1595,7 @@ ATEerror_t at_MOD_get(const char *param)
 ATEerror_t at_INTMOD1_set(const char *param)
 { 
 	uint8_t interrputmode;
-	if (tiny_sscanf(param, "%d", &interrputmode) != 1)
+	if (tiny_sscanf(param, "%hhd", &interrputmode) != 1)
   {
     return AT_PARAM_ERROR;
   }
@@ -1623,7 +1623,7 @@ ATEerror_t at_INTMOD1_get(const char *param)
 ATEerror_t at_INTMOD2_set(const char *param)
 {
 	uint8_t interrputmode;
-	if (tiny_sscanf(param, "%d", &interrputmode) != 1)
+	if (tiny_sscanf(param, "%hhd", &interrputmode) != 1)
   {
     return AT_PARAM_ERROR;
   }
@@ -1651,7 +1651,7 @@ ATEerror_t at_INTMOD2_get(const char *param)
 ATEerror_t at_INTMOD3_set(const char *param)
 {
 	uint8_t interrputmode;
-	if (tiny_sscanf(param, "%d", &interrputmode) != 1)
+	if (tiny_sscanf(param, "%hhd", &interrputmode) != 1)
   {
     return AT_PARAM_ERROR;
   }
@@ -1688,7 +1688,7 @@ ATEerror_t at_weight_GapValue_set(const char *param)
 	uint16_t gapvalue_a;
 	uint8_t  gapvalue_b;
 	
-	if (tiny_sscanf(param, "%d.%d", &gapvalue_a,&gapvalue_b) != 2)
+	if (tiny_sscanf(param, "%hd.%hhd", &gapvalue_a,&gapvalue_b) != 2)
   {
     return AT_PARAM_ERROR;
   }	
@@ -1714,7 +1714,7 @@ ATEerror_t at_weight_GapValue_get(const char *param)
 ATEerror_t at_5Vtime_set(const char *param)
 {
 	uint16_t power_5v;
-	if (tiny_sscanf(param, "%d", &power_5v) != 1)
+	if (tiny_sscanf(param, "%hd", &power_5v) != 1)
   {
     return AT_PARAM_ERROR;
   }	
@@ -1734,7 +1734,7 @@ ATEerror_t at_SETCNT_set(const char *param)
 {
 	uint8_t coun;
 	uint32_t count_temp;
-  if (tiny_sscanf(param,"%d,%lu",&coun,&count_temp) != 2)
+  if (tiny_sscanf(param,"%hhd,%lu",&coun,&count_temp) != 2)
 	{
 		return AT_PARAM_ERROR;
 	}
@@ -1754,7 +1754,7 @@ ATEerror_t at_SETCNT_set(const char *param)
 ATEerror_t at_getsensorvaule_set(const char *param)
 {
 	uint8_t stus;
-	if (tiny_sscanf(param, "%d", &stus) != 1)
+	if (tiny_sscanf(param, "%hhd", &stus) != 1)
   {
     return AT_PARAM_ERROR;
   }	
@@ -1785,7 +1785,7 @@ ATEerror_t at_downlink_detect_set(const char *param)
 {
 	uint8_t status;
 	uint16_t timeout1=0,timeout2=0;
-	if (tiny_sscanf(param, "%d,%lu,%lu", &status,&timeout1,&timeout2) != 3)
+	if (tiny_sscanf(param, "%hhd,%hu,%hu", &status,&timeout1,&timeout2) != 3)
   {
     return AT_PARAM_ERROR;
   }
@@ -1822,7 +1822,7 @@ ATEerror_t at_downlink_detect_get(const char *param)
 ATEerror_t at_setmaxnbtrans_set(const char *param)
 {
 	uint8_t trials,increment_switch;
-	if(tiny_sscanf(param, "%d,%d", &trials,&increment_switch) != 2)
+	if(tiny_sscanf(param, "%hhd,%hhd", &trials,&increment_switch) != 2)
 	{
 		return AT_PARAM_ERROR;
 	}
@@ -1847,7 +1847,7 @@ ATEerror_t at_setmaxnbtrans_get(const char *param)
 ATEerror_t at_disdownlinkcheck_set(const char *param)
 {
 	uint8_t temp1;
-	if (tiny_sscanf(param, "%d", &temp1) != 1)
+	if (tiny_sscanf(param, "%hhd", &temp1) != 1)
   {
 		return AT_PARAM_ERROR;
 	}		
@@ -1873,7 +1873,7 @@ ATEerror_t at_disdownlinkcheck_get(const char *param)
 ATEerror_t at_dismac_answer_set(const char *param)
 {
 	uint8_t temp1;
-	if (tiny_sscanf(param, "%d", &temp1) != 1)
+	if (tiny_sscanf(param, "%hhd", &temp1) != 1)
   {
 		return AT_PARAM_ERROR;
 	}		

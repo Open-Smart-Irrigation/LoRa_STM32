@@ -20,6 +20,8 @@ TESTS := harness_smoke chameleon_payload chameleon_driver chameleon_dummy batter
 all: test
 
 test: $(addprefix $(OBJDIR)/test_,$(TESTS))
+	python3 ../build/check_sscanf_widths.py
+	python3 test_at_mod_parser.py
 	@set -e; for t in $^; do \
 		printf "running %s ... " "$$t"; \
 		"./$$t" || { echo FAIL; exit 1; }; \
