@@ -1,6 +1,6 @@
 #include "chameleon_payload.h"
 #ifdef CHAMELEON_IM6
-#include "via_chameleon_im6.h"  /* CHAMELEON_CHAMELEON_IM6_STATUS_PROBE_OK, one definition for driver and adapter */
+#include "via_chameleon_im6.h"  /* CHAMELEON_IM6_STATUS_PROBE_OK, one definition for driver and adapter */
 #endif
 
 static void put_u16_be(uint8_t *p, uint16_t v) {
