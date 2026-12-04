@@ -629,6 +629,7 @@ static void test_im6_acquire_to_v2(void) {
     /* A raw-only open on channel 2 nulls that channel and leaves the others. */
     mock_im6_reset();
     mock_im6_set_raw(1, OPEN);
+    mock_im6_set_status_ready(0x03); /* RES_OK clear: a single open must not invalidate the others */
     ASSERT_EQ(acquire_and_encode(buf, &s), 32, "raw-only open");
     ASSERT_EQ(buf[9], 0, "valid frame");
     ASSERT_EQ(slot(buf, 0), 1100, "ch1 kept"); ASSERT_EQ(slot(buf, 1), V2_OPEN, "ch2 sentinel"); ASSERT_EQ(slot(buf, 2), 101200, "ch3 kept");
@@ -697,7 +698,8 @@ static void emit_frames(void) {
     uint8_t ff[8]; memset(ff, 0xFF, 8);
 
     mock_im6_reset();                                      (void)acquire_and_encode(buf, &s); emit_frame("healthy", buf, 32);
-    mock_im6_reset(); mock_im6_set_raw(1, OPEN);           (void)acquire_and_encode(buf, &s); emit_frame("raw_only_open_ch2", buf, 32);
+    mock_im6_reset(); mock_im6_set_raw(1, OPEN); mock_im6_set_status_ready(0x03); /* RES_OK clear, as on a real open */
+                                                           (void)acquire_and_encode(buf, &s); emit_frame("raw_only_open_ch2", buf, 32);
     mock_im6_reset(); mock_im6_set_comp(0, OPEN);          (void)acquire_and_encode(buf, &s); emit_frame("comp_open_ch1", buf, 32);
     mock_im6_reset(); mock_im6_set_ref(10500);             (void)acquire_and_encode(buf, &s); emit_frame("ref_edge", buf, 32);
     mock_im6_reset(); mock_im6_set_ref(9000);              (void)acquire_and_encode(buf, &s); emit_frame("gross_ref", buf, 32);

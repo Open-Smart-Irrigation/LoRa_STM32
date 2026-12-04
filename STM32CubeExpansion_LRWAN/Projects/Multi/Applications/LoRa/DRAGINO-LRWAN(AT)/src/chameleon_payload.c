@@ -1,4 +1,7 @@
 #include "chameleon_payload.h"
+#ifdef CHAMELEON_IM6
+#include "via_chameleon_im6.h"  /* CHAMELEON_CHAMELEON_IM6_STATUS_PROBE_OK, one definition for driver and adapter */
+#endif
 
 static void put_u16_be(uint8_t *p, uint16_t v) {
     p[0] = (uint8_t)((v >> 8) & 0xFFU);
@@ -36,8 +39,6 @@ size_t chameleon_payload_encode_v1(uint8_t *buf, size_t buf_len,
 }
 
 #ifdef CHAMELEON_IM6
-#define IM6_STATUS_PROBE_OK 0x02U  /* module status 0x41 bit 1 */
-
 static uint32_t v2_comp_ohm(uint32_t comp, uint32_t raw, uint8_t open_flag) {
     if (open_flag || comp >= CHAMELEON_IM6_OPEN_OHMS || raw >= CHAMELEON_IM6_OPEN_OHMS) {
         return CHAMELEON_V2_OPEN_OHMS;
@@ -104,7 +105,7 @@ size_t chameleon_payload_encode_v2_im6(uint8_t *buf, size_t buf_len,
 
     invalid = (s->ref_read && (s->ref_ohm < CHAMELEON_IM6_REF_MIN_OHMS ||
                                s->ref_ohm > CHAMELEON_IM6_REF_MAX_OHMS)) ||
-              (s->status_read && !(s->module_status & IM6_STATUS_PROBE_OK));
+              (s->status_read && !(s->module_status & CHAMELEON_IM6_STATUS_PROBE_OK));
     if (invalid) { buf[9] |= CHAMELEON_V2_FLAG_DATA_INVALID; }
     return n;
 }

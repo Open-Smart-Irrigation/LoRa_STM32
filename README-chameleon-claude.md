@@ -57,7 +57,8 @@ compensated value is sent as read, and byte 9 carries only data invalid
 (`0x01`), temp fault (`0x02`) and ID fault (`0x04`). Data invalid is set for
 `I2C_MISSING`, `TIMEOUT`, a reference read outside 9500-10500 ohm and a status
 read with PROBE_OK clear. Raw readings, the module status and the reference go
-to the UART log only (`Chameleon flags:` and `Chameleon IM6 status:` lines).
+to the UART log only (`Chameleon flags:` and `Chameleon IM6 status:` lines),
+printed by `AT+GETSENSORVALUE=1`, which logs and transmits the same acquisition.
 Frame layout: see `chameleon_payload.h`. To decode a frame set with the stock
 gateway decoder: `node tests/check_im6_v2_decoder.js <dragino_lsn50_decoder.js>`
 after `make -C tests`.
@@ -153,12 +154,15 @@ from `trig` are one cycle. Register `0x24` (`reg 36` and `reg 292`) is the
 reference read: a NACK there shows as `reg 36 0 2`. Round-1 dump: `reg 257`
 onward, a = 256 + the register number, starting 500 ms after `cap`.
 
-IM6 image SHA-256 (`.bin`):
+IM6 image SHA-256 (`.bin`). The committed `chameleon-im6` and
+`chameleon-im6-dummy` images were built before the V2 change and still send the
+41-byte V3 frame; do not flash them. Rebuild both with the ARM toolchain and
+replace these two hashes before any bench use. The diag image sends nothing.
 
 | Image | SHA-256 |
 |---|---|
-| `LSN50-chameleon-im6.bin` | `fd53107b065593d9ad37a0a6a138e082fc049ac3033a668671ab06c6de3e77be` |
-| `LSN50-chameleon-im6-dummy.bin` | `20d0f4063b6d7880aa723eac914009dfa15db3aed9faf57bcdbd436aba73ff83` |
+| `LSN50-chameleon-im6.bin` (stale, V3) | `fd53107b065593d9ad37a0a6a138e082fc049ac3033a668671ab06c6de3e77be` |
+| `LSN50-chameleon-im6-dummy.bin` (stale, V3) | `20d0f4063b6d7880aa723eac914009dfa15db3aed9faf57bcdbd436aba73ff83` |
 | `LSN50-chameleon-im6-diag.bin` | `6c942687b279229badec3e266da4a5dd13a4622a6e966fe6762c6bc852f62fb6` |
 
 ## Wiring
