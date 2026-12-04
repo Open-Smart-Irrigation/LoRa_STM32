@@ -11,12 +11,12 @@ application port, default FPort 2.
 |---|---|---|
 | `chameleon` | `-UUSE_SHT -DUSE_CHAMELEON` | 44-byte stock-aligned Chameleon payload, configured/default port |
 | `chameleon-dummy` | `-UUSE_SHT -DUSE_CHAMELEON -DCHAMELEON_DUMMY` | Same shape; canned values, no I2C |
-| `chameleon-im6` | `-UUSE_SHT -DUSE_CHAMELEON -DCHAMELEON_IM6` | 41-byte V3 payload for the VIA IM6 module |
-| `chameleon-im6-dummy` | `... -DCHAMELEON_IM6 -DCHAMELEON_DUMMY` | V3 frame with canned values (R2 connected, 10000 ohm), no I2C |
+| `chameleon-im6` | `-UUSE_SHT -DUSE_CHAMELEON -DCHAMELEON_IM6` | 32-byte V2 payload (ordinary FPort 2 frame) for the VIA IM6 module |
+| `chameleon-im6-dummy` | `... -DCHAMELEON_IM6 -DCHAMELEON_DUMMY` | V2 frame with canned values (R2 connected, 10000 ohm), no I2C |
 | `chameleon-im6-diag` | `... -DCHAMELEON_IM6 -DCHAMELEON_IM6_DIAG` | Bench only, not an uplink image: no LoRa stack, no join, no uplink; UART capture every 60 s |
 
 The `chameleon` images are for the IM1/IM5 reader (V1 payload). The
-`chameleon-im6` images are for the IM6 module (V3 payload); do not flash one
+`chameleon-im6` images are for the IM6 module (V2 payload); do not flash one
 on the other's hardware.
 
 Build with:
@@ -47,7 +47,20 @@ Sleeps wait against the same RTC deadline as the transactions and no sample is
 accepted after 3000 ms. A status read
 with PROBE_OK clear sets `TEMP_FAULT|ID_FAULT` and sends no array ID. A
 resistance of 9999999 ohm or more (compensated or raw) sets that channel's
-open bit. Frame layout: see `chameleon_payload.h`.
+open bit.
+
+The uplink is the ordinary 32-byte V2 frame, which the stock decoder reads.
+`chameleon_payload_encode_v2_im6()` translates the IM6 sample at the send
+boundary: a channel that is open (compensated or raw at 9999999 ohm or more,
+or its open bit) sends exactly 10000000 ohm in its compensated slot, any other
+compensated value is sent as read, and byte 9 carries only data invalid
+(`0x01`), temp fault (`0x02`) and ID fault (`0x04`). Data invalid is set for
+`I2C_MISSING`, `TIMEOUT`, a reference read outside 9500-10500 ohm and a status
+read with PROBE_OK clear. Raw readings, the module status and the reference go
+to the UART log only (`Chameleon flags:` and `Chameleon IM6 status:` lines).
+Frame layout: see `chameleon_payload.h`. To decode a frame set with the stock
+gateway decoder: `node tests/check_im6_v2_decoder.js <dragino_lsn50_decoder.js>`
+after `make -C tests`.
 
 `HAL_GetTick` is frozen on this target. The IM6 image overrides it in `bsp.c`
 only inside one foreground IM6 I2C transaction, where it follows the RTC

@@ -18,8 +18,6 @@
 #define CHAMELEON_IM6_STATUS_PROBE_OK   0x02U
 #define CHAMELEON_IM6_STATUS_RES_OK     0x04U
 
-#define CHAMELEON_IM6_OPEN_OHMS         CHAMELEON_V3_OPEN_OHMS
-
 #define CHAMELEON_IM6_BUDGET_MS         3000U  /* trigger through the last register read */
 #define CHAMELEON_IM6_TXN_TIMEOUT_MS    50U    /* per-transaction cap */
 #define CHAMELEON_IM6_BUS_BUSY_MS       25U    /* HAL's fixed bus-busy wait, reserved per transaction */

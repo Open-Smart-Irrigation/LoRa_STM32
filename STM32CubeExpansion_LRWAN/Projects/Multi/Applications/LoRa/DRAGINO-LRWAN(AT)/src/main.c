@@ -676,7 +676,7 @@ static void Send( void )
 		cs.mod3_status = mod3_status;
 
 #ifdef CHAMELEON_IM6
-		i = chameleon_payload_encode_v3(AppData.Buff, LORAWAN_APP_DATA_BUFF_SIZE, &cs);
+		i = chameleon_payload_encode_v2_im6(AppData.Buff, LORAWAN_APP_DATA_BUFF_SIZE, &cs);
 #else
 		i = chameleon_payload_encode_v1(AppData.Buff, LORAWAN_APP_DATA_BUFF_SIZE, &cs);
 #endif

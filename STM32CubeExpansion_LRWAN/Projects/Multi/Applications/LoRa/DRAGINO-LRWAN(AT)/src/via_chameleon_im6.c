@@ -113,7 +113,7 @@ int via_chameleon_im6_acquire(chameleon_im6_sample_t *s) {
 
 #ifdef CHAMELEON_DUMMY
     {
-        /* V3_HEALTHY_R2_OPEN with R2 connected. */
+        /* The healthy fixture with R2 connected. */
         static const uint8_t dummy_id[8] = {0x28, 0x6D, 0x6A, 0xDB, 0x0F, 0x00, 0x00, 0xF1};
         s->soil_temp_c_x100 = 1987;
         s->r1_ohm_comp = 1100U;  s->r2_ohm_comp = 10000U; s->r3_ohm_comp = 101200U;

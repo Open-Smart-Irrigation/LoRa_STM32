@@ -1,4 +1,4 @@
-/* Host tests for the IM6 driver and the V3 payload. Datasheet-derived values;
+/* Host tests for the IM6 driver and its V2 payload. Datasheet-derived values;
  * the bench captures of Task 1 are compared against these later. */
 #include "via_chameleon_im6.h"
 #include "mock_chameleon_im6.h"
@@ -425,22 +425,20 @@ static void test_im6_no_sleep_after_failed_status_read(void) {
     ASSERT_EQ(mock_im6_sleep_total_ms(), 0, "nothing slept at all");
 }
 
-/* ---- V3 payload ---- */
+/* ---- V2 payload (IM6 sample translated to the ordinary 32-byte frame) ---- */
 
-static const uint8_t V3_HEALTHY_R2_OPEN[41] = {
+#define V2_OPEN 10000000U
+
+/* Healthy sample, R2 open (comp and raw): the same readings as the dummy image. */
+static const uint8_t V2_HEALTHY_R2_OPEN[32] = {
     0x03, 0xf2, 0x07, 0xe4, 0x0b, 0xd6, 0x08, 0x21,
-    0x03,
-    0x20,
+    0x02,
+    0x00,
     0x07, 0xc3,
-    0x00, 0x04, 0x4c,
-    0x98, 0x96, 0x7f,
-    0x01, 0x8b, 0x50,
-    0x00, 0x04, 0xb0,
-    0x98, 0x96, 0x7f,
-    0x01, 0x8f, 0x38,
-    0x28, 0x6d, 0x6a, 0xdb, 0x0f, 0x00, 0x00, 0xf1,
-    0x07,
-    0x27, 0x10
+    0x00, 0x00, 0x04, 0x4c,
+    0x00, 0x98, 0x96, 0x80,
+    0x00, 0x01, 0x8b, 0x50,
+    0x28, 0x6d, 0x6a, 0xdb, 0x0f, 0x00, 0x00, 0xf1
 };
 
 static void fill_vector_sample(chameleon_im6_sample_t *s) {
@@ -455,71 +453,272 @@ static void fill_vector_sample(chameleon_im6_sample_t *s) {
     s->module_status = 0x07; s->status_read = 1; s->ref_read = 1; s->ref_ohm = 10000;
 }
 
-static void test_payload_v3_layout(void) {
+static uint32_t be32(const uint8_t *p) {
+    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | (uint32_t)p[3];
+}
+static uint32_t slot(const uint8_t *buf, int ch) { return be32(&buf[12 + 4 * ch]); }
+
+static void enc(uint8_t *buf, const chameleon_im6_sample_t *s) {
+    ASSERT_EQ(chameleon_payload_encode_v2_im6(buf, 32, s), 32, "encodes 32 bytes");
+}
+
+static void test_payload_v2_layout(void) {
     uint8_t buf[64];
     chameleon_im6_sample_t s;
     fill_vector_sample(&s);
     memset(buf, 0xAA, sizeof(buf));
-    ASSERT_EQ(chameleon_payload_encode_v3(buf, sizeof(buf), &s), 41, "41 bytes");
-    ASSERT_TRUE(memcmp(buf, V3_HEALTHY_R2_OPEN, 41) == 0, "V3_HEALTHY_R2_OPEN byte for byte");
-    ASSERT_EQ(buf[41], 0xAA, "no overrun");
-    ASSERT_EQ(chameleon_payload_encode_v3(buf, 40, &s), 0, "short buffer");
-    ASSERT_EQ(chameleon_payload_encode_v3(0, 41, &s), 0, "null buffer");
-    ASSERT_EQ(chameleon_payload_encode_v3(buf, 41, 0), 0, "null sample");
+    ASSERT_EQ(chameleon_payload_encode_v2_im6(buf, sizeof(buf), &s), 32, "32 bytes");
+    ASSERT_TRUE(memcmp(buf, V2_HEALTHY_R2_OPEN, 32) == 0, "V2_HEALTHY_R2_OPEN byte for byte");
+    ASSERT_EQ(buf[32], 0xAA, "no overrun");
+    ASSERT_EQ(chameleon_payload_encode_v2_im6(buf, 31, &s), 0, "short buffer");
+    ASSERT_EQ(chameleon_payload_encode_v2_im6(0, 32, &s), 0, "null buffer");
+    ASSERT_EQ(chameleon_payload_encode_v2_im6(buf, 32, 0), 0, "null sample");
+    /* Negative temperature stays signed big-endian; ROM order is untouched. */
+    s.soil_temp_c_x100 = -1250;
+    enc(buf, &s);
+    ASSERT_EQ(buf[10], 0xFB, "temp hi"); ASSERT_EQ(buf[11], 0x1E, "temp lo");
 }
 
-static void test_payload_v3_open_from_values(void) {
-    uint8_t buf[41];
-    chameleon_im6_sample_t s;
-    fill_vector_sample(&s);
-    s.r2_ohm_comp = 10000; s.r2_ohm_raw = 10200;       /* R2 connected */
-    s.r1_ohm_comp = OPEN;                              /* CH1: comp only */
-    s.r3_ohm_comp = 101200; s.r3_ohm_raw = OPEN;       /* CH3: raw only */
-    s.status_flags = 0;                                /* caller sets nothing */
-    (void)chameleon_payload_encode_v3(buf, sizeof(buf), &s);
-    ASSERT_EQ(buf[9], CHAMELEON_FLAG_CH1_OPEN | CHAMELEON_FLAG_CH3_OPEN, "open bits derived from comp or raw");
-    s.r1_ohm_comp = OPEN - 1U; s.r3_ohm_raw = OPEN - 1U;
-    (void)chameleon_payload_encode_v3(buf, sizeof(buf), &s);
-    ASSERT_EQ(buf[9], 0, "9999998 is not open");
-    fill_vector_sample(&s);
-    s.status_flags = CHAMELEON_FLAG_TIMEOUT;
-    (void)chameleon_payload_encode_v3(buf, sizeof(buf), &s);
-    ASSERT_EQ(buf[9], CHAMELEON_FLAG_TIMEOUT | CHAMELEON_FLAG_CH2_OPEN, "caller flags kept, open ORed in");
-}
-
-static void test_payload_v3_saturation(void) {
-    uint8_t buf[41];
-    chameleon_im6_sample_t s;
-    fill_vector_sample(&s);
-    s.ref_ohm = 75536;
-    (void)chameleon_payload_encode_v3(buf, sizeof(buf), &s);
-    ASSERT_EQ(buf[39], 0xFF, "ref high"); ASSERT_EQ(buf[40], 0xFE, "ref saturates to 0xFFFE");
-    s.ref_ohm = 0xFFFE;
-    (void)chameleon_payload_encode_v3(buf, sizeof(buf), &s);
-    ASSERT_EQ(buf[39], 0xFF, "0xFFFE high"); ASSERT_EQ(buf[40], 0xFE, "0xFFFE stays");
-    s.ref_ohm = 0xFFFD;
-    (void)chameleon_payload_encode_v3(buf, sizeof(buf), &s);
-    ASSERT_EQ(buf[40], 0xFD, "0xFFFD stays");
-    s.ref_read = 0; s.ref_ohm = 0;
-    (void)chameleon_payload_encode_v3(buf, sizeof(buf), &s);
-    ASSERT_EQ(buf[39], 0xFF, "not read high"); ASSERT_EQ(buf[40], 0xFF, "not read = 0xFFFF");
-    s.status_read = 0; s.module_status = 0x07;
-    (void)chameleon_payload_encode_v3(buf, sizeof(buf), &s);
-    ASSERT_EQ(buf[38], 0x00, "status 0 when not read");
-    fill_vector_sample(&s);
-    s.r1_ohm_comp = 20000000U; s.r1_ohm_raw = 20000000U;
-    (void)chameleon_payload_encode_v3(buf, sizeof(buf), &s);
-    ASSERT_EQ(buf[12], 0xFF, "u24 sat 0"); ASSERT_EQ(buf[13], 0xFF, "u24 sat 1"); ASSERT_EQ(buf[14], 0xFF, "u24 sat 2");
-    ASSERT_EQ(buf[21], 0xFF, "raw sat 0"); ASSERT_EQ(buf[23], 0xFF, "raw sat 2");
-    ASSERT_TRUE(buf[9] & CHAMELEON_FLAG_CH1_OPEN, "open bit set for a saturated value");
-    ASSERT_EQ(buf[9] & 0x80, 0, "bit 0x80 reserved zero");
-    fill_vector_sample(&s);
+/* The generic V2 encoder, unchanged from the V2 branch, still drops the raw
+ * fields and keeps only the three V2 flag bits. */
+static void test_payload_v2_generic_encoder(void) {
+    uint8_t buf[33];
+    chameleon_sample_t s;
+    memset(&s, 0, sizeof(s));
+    memset(buf, 0xAA, sizeof(buf));
     s.status_flags = 0xFF;
-    (void)chameleon_payload_encode_v3(buf, sizeof(buf), &s);
-    ASSERT_EQ(buf[9], 0x7F, "0x80 masked");
+    s.r1_ohm_raw = 0x11223344U;
+    ASSERT_EQ(chameleon_payload_encode_v2(buf, sizeof(buf), &s), 32, "32 bytes");
+    ASSERT_EQ(buf[8], 0x02, "version");
+    ASSERT_EQ(buf[9], 0x07, "0xFF -> 0x07");
+    ASSERT_EQ(buf[32], 0xAA, "no overrun");
+    ASSERT_EQ(buf[12], 0, "raw not in the frame");
+    ASSERT_EQ(chameleon_payload_encode_v2(buf, 31, &s), 0, "short buffer");
 }
 
-int main(void) {
+static void test_payload_v2_opens(void) {
+    uint8_t buf[32];
+    chameleon_im6_sample_t s;
+    int ch;
+
+    /* Raw-only open: finite compensated value, raw at the sentinel. */
+    for (ch = 0; ch < 3; ch++) {
+        uint32_t *comp[3], *raw[3];
+        int k;
+        fill_vector_sample(&s);
+        comp[0] = &s.r1_ohm_comp; comp[1] = &s.r2_ohm_comp; comp[2] = &s.r3_ohm_comp;
+        raw[0] = &s.r1_ohm_raw; raw[1] = &s.r2_ohm_raw; raw[2] = &s.r3_ohm_raw;
+        *comp[0] = 1100; *comp[1] = 10000; *comp[2] = 101200;
+        *raw[0] = 1200; *raw[1] = 10200; *raw[2] = 102200;
+        *raw[ch] = OPEN;
+        enc(buf, &s);
+        for (k = 0; k < 3; k++) {
+            ASSERT_EQ(slot(buf, k), k == ch ? V2_OPEN : *comp[k], "raw-only open: only that slot is the sentinel");
+        }
+        ASSERT_EQ(buf[9], 0, "raw-only open is not data invalid");
+    }
+    /* Compensated-only open. */
+    fill_vector_sample(&s);
+    s.r2_ohm_comp = 10000; s.r2_ohm_raw = 10200; s.r1_ohm_comp = OPEN;
+    enc(buf, &s);
+    ASSERT_EQ(slot(buf, 0), V2_OPEN, "comp-only open ch1");
+    ASSERT_EQ(slot(buf, 1), 10000, "ch2 copied");
+    ASSERT_EQ(slot(buf, 2), 101200, "ch3 copied");
+    /* The channel's CH_OPEN flag alone, finite readings. */
+    fill_vector_sample(&s);
+    s.r2_ohm_comp = 10000; s.r2_ohm_raw = 10200;
+    s.status_flags = CHAMELEON_FLAG_CH1_OPEN | CHAMELEON_FLAG_CH3_OPEN;
+    enc(buf, &s);
+    ASSERT_EQ(slot(buf, 0), V2_OPEN, "flag-only open ch1");
+    ASSERT_EQ(slot(buf, 1), 10000, "ch2 copied");
+    ASSERT_EQ(slot(buf, 2), V2_OPEN, "flag-only open ch3");
+    ASSERT_EQ(buf[9], 0, "open flags do not reach byte 9");
+    /* 9,999,998 is finite and passes through unchanged; 9,999,999 and above is open. */
+    fill_vector_sample(&s);
+    s.r1_ohm_comp = OPEN - 1U; s.r1_ohm_raw = OPEN - 1U;
+    s.r2_ohm_comp = OPEN - 1U; s.r2_ohm_raw = 5000;      /* raw below the sentinel too */
+    s.r3_ohm_comp = OPEN;      s.r3_ohm_raw = OPEN - 1U;
+    enc(buf, &s);
+    ASSERT_EQ(slot(buf, 0), 9999998U, "9,999,998 passes through");
+    ASSERT_EQ(slot(buf, 1), 9999998U, "9,999,998 passes through, low raw");
+    ASSERT_EQ(slot(buf, 2), V2_OPEN, "9,999,999 compensated is open");
+    fill_vector_sample(&s);
+    s.r1_ohm_comp = V2_OPEN; s.r2_ohm_comp = 20000000U; s.r3_ohm_comp = 0xFFFFFFFFU;
+    s.r1_ohm_raw = s.r2_ohm_raw = s.r3_ohm_raw = 1000;
+    enc(buf, &s);
+    ASSERT_EQ(slot(buf, 0), V2_OPEN, "10,000,000 stays");
+    ASSERT_EQ(slot(buf, 1), V2_OPEN, "20,000,000 clamps");
+    ASSERT_EQ(slot(buf, 2), V2_OPEN, "0xFFFFFFFF clamps");
+    /* Finite compensated values are copied exactly, including 0 and 1. */
+    fill_vector_sample(&s);
+    s.r1_ohm_comp = 0; s.r1_ohm_raw = 3; s.r2_ohm_comp = 1; s.r2_ohm_raw = 1; s.r3_ohm_comp = 123456U; s.r3_ohm_raw = 7;
+    enc(buf, &s);
+    ASSERT_EQ(slot(buf, 0), 0, "0 copied"); ASSERT_EQ(slot(buf, 1), 1, "1 copied");
+    ASSERT_EQ(slot(buf, 2), 123456U, "123456 copied");
+}
+
+static void test_payload_v2_faults(void) {
+    uint8_t buf[32];
+    chameleon_im6_sample_t s;
+    unsigned f, r;
+    static const struct { uint32_t ref; int invalid; } refs[] = {
+        {9499U, 1}, {9500U, 0}, {10000U, 0}, {10500U, 0}, {10501U, 1}, {0U, 1}, {65535U, 1}, {0xFFFFFFFFU, 1}, {75536U, 1}
+    };
+
+    fill_vector_sample(&s);
+    s.status_flags = CHAMELEON_FLAG_I2C_MISSING; enc(buf, &s); ASSERT_EQ(buf[9], 0x01, "I2C_MISSING");
+    s.status_flags = CHAMELEON_FLAG_TIMEOUT;     enc(buf, &s); ASSERT_EQ(buf[9], 0x01, "TIMEOUT");
+    s.status_flags = CHAMELEON_FLAG_TEMP_FAULT;  enc(buf, &s); ASSERT_EQ(buf[9], 0x02, "temp fault");
+    s.status_flags = CHAMELEON_FLAG_ID_FAULT;    enc(buf, &s); ASSERT_EQ(buf[9], 0x04, "ID fault");
+    s.status_flags = CHAMELEON_FLAG_TEMP_FAULT | CHAMELEON_FLAG_ID_FAULT; enc(buf, &s);
+    ASSERT_EQ(buf[9], 0x06, "temp and ID fault, lone sentinel or all-FF: not data invalid");
+    s.status_flags = 0xFF; enc(buf, &s); ASSERT_EQ(buf[9], 0x07, "0xFF -> 0x07");
+    /* Byte 9 only ever holds 0x01, 0x02, 0x04: 0x80 (comp_pending) is always clear. */
+    for (f = 0; f < 256U; f++) {
+        for (r = 0; r < 2U; r++) {
+            fill_vector_sample(&s);
+            s.status_flags = (uint8_t)f; s.ref_ohm = r ? 9000U : 10000U;
+            enc(buf, &s);
+            ASSERT_EQ(buf[9] & 0xF8U, 0, "only bits 0-2 are ever set");
+        }
+    }
+    fill_vector_sample(&s);
+    s.status_flags = 0x80; enc(buf, &s);
+    ASSERT_EQ(buf[9], 0, "a stray 0x80 is not forwarded");
+
+    /* Gross reference: inclusive 9,500-10,500 window on the full 32-bit value. */
+    for (r = 0; r < sizeof(refs) / sizeof(refs[0]); r++) {
+        fill_vector_sample(&s);
+        s.ref_ohm = refs[r].ref;
+        enc(buf, &s);
+        ASSERT_EQ(buf[9], refs[r].invalid ? 0x01 : 0x00, "reference window");
+    }
+    fill_vector_sample(&s);
+    s.ref_read = 0; s.ref_ohm = 0; enc(buf, &s);
+    ASSERT_EQ(buf[9], 0x00, "unread reference is not a fault");
+
+    /* Probe fault: a status read with PROBE_OK clear. The flags the driver sets with it are TEMP|ID. */
+    fill_vector_sample(&s);
+    s.module_status = 0x05; s.status_flags = CHAMELEON_FLAG_TEMP_FAULT | CHAMELEON_FLAG_ID_FAULT;
+    memset(s.array_id, 0, 8);
+    enc(buf, &s);
+    ASSERT_EQ(buf[9], 0x07, "probe fault: data invalid + temp + ID");
+    fill_vector_sample(&s);
+    s.status_read = 0; s.module_status = 0; enc(buf, &s);
+    ASSERT_EQ(buf[9], 0x00, "status not read is not a probe fault by itself");
+}
+
+/* Drive the real acquisition into the real encoder, as Send() does. */
+static size_t acquire_and_encode(uint8_t *buf, chameleon_im6_sample_t *s) {
+    (void)via_chameleon_im6_acquire(s);
+    s->adc_pa0_mv = 0x03f2; s->adc_pa1_mv = 0x07e4; s->adc_pa4_mv = 0x0bd6;
+    s->mod3_status = 0x08;
+    return chameleon_payload_encode_v2_im6(buf, 32, s);
+}
+
+static void test_im6_acquire_to_v2(void) {
+    uint8_t buf[32];
+    chameleon_im6_sample_t s;
+
+    mock_im6_reset();
+    ASSERT_EQ(acquire_and_encode(buf, &s), 32, "healthy");
+    ASSERT_EQ(buf[8], 0x02, "version 2"); ASSERT_EQ(buf[9], 0x00, "no flags");
+    ASSERT_EQ(slot(buf, 0), 1100, "c1"); ASSERT_EQ(slot(buf, 1), 10000, "c2"); ASSERT_EQ(slot(buf, 2), 101200, "c3");
+    ASSERT_TRUE(memcmp(&buf[24], ID_FIXTURE, 8) == 0, "ROM bytes in order");
+
+    /* A raw-only open on channel 2 nulls that channel and leaves the others. */
+    mock_im6_reset();
+    mock_im6_set_raw(1, OPEN);
+    ASSERT_EQ(acquire_and_encode(buf, &s), 32, "raw-only open");
+    ASSERT_EQ(buf[9], 0, "valid frame");
+    ASSERT_EQ(slot(buf, 0), 1100, "ch1 kept"); ASSERT_EQ(slot(buf, 1), V2_OPEN, "ch2 sentinel"); ASSERT_EQ(slot(buf, 2), 101200, "ch3 kept");
+
+    /* A clean NACK of 0x24 leaves a valid frame. */
+    mock_im6_reset();
+    mock_im6_nack_reg(CHAMELEON_CMD_REF);
+    ASSERT_EQ(acquire_and_encode(buf, &s), 32, "ref NACK");
+    ASSERT_EQ(buf[9], 0, "unread reference: valid frame");
+    ASSERT_EQ(slot(buf, 1), 10000, "data intact");
+
+    /* A bus timeout on 0x24 drops the cycle: data invalid. */
+    mock_im6_reset();
+    mock_im6_timeout_next_read_of(CHAMELEON_CMD_REF);
+    ASSERT_EQ(acquire_and_encode(buf, &s), 32, "ref timeout");
+    ASSERT_EQ(buf[9], 0x01, "I2C_MISSING -> data invalid");
+
+    /* A cycle that never saw FRESH set again: TIMEOUT -> data invalid. */
+    mock_im6_reset();
+    mock_im6_set_status_stuck(1, 0x00);
+    ASSERT_EQ(acquire_and_encode(buf, &s), 32, "no FRESH");
+    ASSERT_EQ(buf[9], 0x01, "TIMEOUT -> data invalid");
+
+    /* A gross reference: valid data from the bus, rejected as data invalid. */
+    mock_im6_reset();
+    mock_im6_set_ref(9000);
+    ASSERT_EQ(acquire_and_encode(buf, &s), 32, "gross reference");
+    ASSERT_EQ(buf[9], 0x01, "gross reference -> data invalid");
+    mock_im6_reset();
+    mock_im6_set_ref(10500);
+    ASSERT_EQ(acquire_and_encode(buf, &s), 32, "edge reference");
+    ASSERT_EQ(buf[9], 0x00, "10,500 is within the window");
+
+    /* PROBE_OK clear: data invalid with the temp and ID faults. */
+    mock_im6_reset();
+    mock_im6_set_status_ready(0x05);
+    ASSERT_EQ(acquire_and_encode(buf, &s), 32, "probe not ok");
+    ASSERT_EQ(buf[9], 0x07, "probe fault -> 0x07");
+
+    /* Only the ROM missing (all FF) or only the sentinel temperature: fault bit, still valid. */
+    {
+        uint8_t ff[8]; memset(ff, 0xFF, 8);
+        mock_im6_reset();
+        mock_im6_set_id(ff);
+        ASSERT_EQ(acquire_and_encode(buf, &s), 32, "all-FF ROM");
+        ASSERT_EQ(buf[9], 0x04, "ID fault only");
+        mock_im6_reset();
+        mock_im6_set_temp_x100(-12700);
+        ASSERT_EQ(acquire_and_encode(buf, &s), 32, "sentinel temp");
+        ASSERT_EQ(buf[9], 0x02, "temp fault only");
+    }
+}
+
+/* Bytes for tests/check_im6_v2_decoder.js: "name hex" lines from the real
+ * encoder, to be decoded by the stock gateway decoder. */
+static void emit_frame(const char *name, const uint8_t *buf, size_t n) {
+    size_t i;
+    printf("%s ", name);
+    for (i = 0; i < n; i++) printf("%02x", buf[i]);
+    printf("\n");
+}
+
+static void emit_frames(void) {
+    uint8_t buf[32];
+    chameleon_im6_sample_t s;
+    uint8_t ff[8]; memset(ff, 0xFF, 8);
+
+    mock_im6_reset();                                      (void)acquire_and_encode(buf, &s); emit_frame("healthy", buf, 32);
+    mock_im6_reset(); mock_im6_set_raw(1, OPEN);           (void)acquire_and_encode(buf, &s); emit_frame("raw_only_open_ch2", buf, 32);
+    mock_im6_reset(); mock_im6_set_comp(0, OPEN);          (void)acquire_and_encode(buf, &s); emit_frame("comp_open_ch1", buf, 32);
+    mock_im6_reset(); mock_im6_set_ref(10500);             (void)acquire_and_encode(buf, &s); emit_frame("ref_edge", buf, 32);
+    mock_im6_reset(); mock_im6_set_ref(9000);              (void)acquire_and_encode(buf, &s); emit_frame("gross_ref", buf, 32);
+    mock_im6_reset(); mock_im6_nack_reg(CHAMELEON_CMD_REF);(void)acquire_and_encode(buf, &s); emit_frame("ref_nack", buf, 32);
+    mock_im6_reset(); mock_im6_timeout_next_read_of(CHAMELEON_CMD_REF); (void)acquire_and_encode(buf, &s); emit_frame("ref_timeout", buf, 32);
+    mock_im6_reset(); mock_im6_set_status_stuck(1, 0x00);  (void)acquire_and_encode(buf, &s); emit_frame("no_fresh", buf, 32);
+    mock_im6_reset(); mock_im6_set_status_ready(0x05);     (void)acquire_and_encode(buf, &s); emit_frame("probe_not_ok", buf, 32);
+    mock_im6_reset(); mock_im6_set_id(ff);                 (void)acquire_and_encode(buf, &s); emit_frame("all_ff_rom", buf, 32);
+    mock_im6_reset(); mock_im6_set_temp_x100(-12700);      (void)acquire_and_encode(buf, &s); emit_frame("sentinel_temp", buf, 32);
+    fill_vector_sample(&s);
+    s.r1_ohm_comp = OPEN - 1U; s.r1_ohm_raw = OPEN - 1U; s.r2_ohm_comp = 10000; s.r2_ohm_raw = 10200;
+    s.status_flags = CHAMELEON_FLAG_CH3_OPEN; s.r3_ohm_comp = 101200; s.r3_ohm_raw = 102200;
+    (void)chameleon_payload_encode_v2_im6(buf, 32, &s);    emit_frame("finite_9999998_flag_open_ch3", buf, 32);
+    fill_vector_sample(&s);
+    s.r1_ohm_comp = s.r3_ohm_comp = OPEN;                  (void)chameleon_payload_encode_v2_im6(buf, 32, &s); emit_frame("all_open", buf, 32);
+    fill_vector_sample(&s);
+    s.soil_temp_c_x100 = -1250;                            (void)chameleon_payload_encode_v2_im6(buf, 32, &s); emit_frame("negative_temp", buf, 32);
+}
+
+int main(int argc, char **argv) {
+    if (argc > 1 && strcmp(argv[1], "--emit-frames") == 0) { emit_frames(); return 0; }
     test_im6_ready_healthy();
     test_im6_probe_not_ok();
     test_im6_all_ff_rom();
@@ -544,9 +743,11 @@ int main(void) {
     test_im6_ref_no_reserve_is_timeout();
     test_im6_trigger_nack_ends_cycle();
     test_im6_no_sleep_after_failed_status_read();
-    test_payload_v3_layout();
-    test_payload_v3_open_from_values();
-    test_payload_v3_saturation();
+    test_payload_v2_layout();
+    test_payload_v2_generic_encoder();
+    test_payload_v2_opens();
+    test_payload_v2_faults();
+    test_im6_acquire_to_v2();
     printf("test_chameleon_im6 OK\n");
     return 0;
 }

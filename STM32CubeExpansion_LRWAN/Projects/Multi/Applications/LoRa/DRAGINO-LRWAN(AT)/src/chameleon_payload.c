@@ -36,57 +36,76 @@ size_t chameleon_payload_encode_v1(uint8_t *buf, size_t buf_len,
 }
 
 #ifdef CHAMELEON_IM6
-static void put_u24_be(uint8_t *p, uint32_t v, int *saturated) {
-    if (v > 0xFFFFFFU) { v = 0xFFFFFFU; *saturated = 1; }
-    p[0] = (uint8_t)((v >> 16) & 0xFFU);
-    p[1] = (uint8_t)((v >> 8) & 0xFFU);
-    p[2] = (uint8_t)(v & 0xFFU);
+#define IM6_STATUS_PROBE_OK 0x02U  /* module status 0x41 bit 1 */
+
+static uint32_t v2_comp_ohm(uint32_t comp, uint32_t raw, uint8_t open_flag) {
+    if (open_flag || comp >= CHAMELEON_IM6_OPEN_OHMS || raw >= CHAMELEON_IM6_OPEN_OHMS) {
+        return CHAMELEON_V2_OPEN_OHMS;
+    }
+    return comp;
 }
 
-size_t chameleon_payload_encode_v3(uint8_t *buf, size_t buf_len,
-                                   const chameleon_im6_sample_t *sample) {
-    uint8_t flags;
-    int sat[6] = {0, 0, 0, 0, 0, 0};
-    uint16_t ref;
+static uint8_t v2_chameleon_status(uint8_t v1_flags) {
+    uint8_t out = 0;
+    if (v1_flags & (CHAMELEON_FLAG_I2C_MISSING | CHAMELEON_FLAG_TIMEOUT)) {
+        out |= CHAMELEON_V2_FLAG_DATA_INVALID;
+    }
+    if (v1_flags & CHAMELEON_FLAG_TEMP_FAULT) {
+        out |= CHAMELEON_V2_FLAG_TEMP_FAULT;
+    }
+    if (v1_flags & CHAMELEON_FLAG_ID_FAULT) {
+        out |= CHAMELEON_V2_FLAG_ID_FAULT;
+    }
+    return out;
+}
+
+size_t chameleon_payload_encode_v2(uint8_t *buf, size_t buf_len,
+                                   const chameleon_sample_t *sample) {
     if (buf == 0 || sample == 0) { return 0; }
-    if (buf_len < CHAMELEON_PAYLOAD_LEN_V3) { return 0; }
+    if (buf_len < CHAMELEON_PAYLOAD_LEN_V2) { return 0; }
 
     put_u16_be(&buf[0], sample->adc_pa0_mv);
     put_u16_be(&buf[2], sample->adc_pa1_mv);
     put_u16_be(&buf[4], sample->adc_pa4_mv);
     buf[6] = sample->mod3_status;
     buf[7] = (uint8_t)(sample->battery_mv / 100U);
-    buf[8] = CHAMELEON_PAYLOAD_VERSION_V3;
+    buf[8] = CHAMELEON_PAYLOAD_VERSION_V2;
+    buf[9] = v2_chameleon_status(sample->status_flags);
     put_u16_be(&buf[10], (uint16_t)sample->soil_temp_c_x100);
-    put_u24_be(&buf[12], sample->r1_ohm_comp, &sat[0]);
-    put_u24_be(&buf[15], sample->r2_ohm_comp, &sat[1]);
-    put_u24_be(&buf[18], sample->r3_ohm_comp, &sat[2]);
-    put_u24_be(&buf[21], sample->r1_ohm_raw, &sat[3]);
-    put_u24_be(&buf[24], sample->r2_ohm_raw, &sat[4]);
-    put_u24_be(&buf[27], sample->r3_ohm_raw, &sat[5]);
-    for (size_t i = 0; i < 8; i++) { buf[30 + i] = sample->array_id[i]; }
-    buf[38] = sample->status_read ? sample->module_status : 0x00U;
+    put_u32_be(&buf[12], sample->r1_ohm_comp);
+    put_u32_be(&buf[16], sample->r2_ohm_comp);
+    put_u32_be(&buf[20], sample->r3_ohm_comp);
+    for (size_t i = 0; i < 8; i++) { buf[24 + i] = sample->array_id[i]; }
+    return CHAMELEON_PAYLOAD_LEN_V2;
+}
 
-    if (!sample->ref_read) {
-        ref = 0xFFFFU;
-    } else if (sample->ref_ohm >= 0xFFFEU) {
-        ref = 0xFFFEU;
-    } else {
-        ref = (uint16_t)sample->ref_ohm;
-    }
-    put_u16_be(&buf[39], ref);
+size_t chameleon_payload_encode_v2_im6(uint8_t *buf, size_t buf_len,
+                                       const chameleon_im6_sample_t *s) {
+    chameleon_sample_t v2;
+    size_t n, i;
+    int invalid;
+    if (buf == 0 || s == 0) { return 0; }
 
-    /* A channel is open when its compensated or raw value is at or above the
-     * IM6 open sentinel, whatever the caller put in status_flags. Saturation
-     * implies it (0xFFFFFF > 9999999). */
-    flags = (uint8_t)(sample->status_flags & 0x7FU);
-    if (sat[0] || sat[3] || sample->r1_ohm_comp >= CHAMELEON_V3_OPEN_OHMS ||
-        sample->r1_ohm_raw >= CHAMELEON_V3_OPEN_OHMS) flags |= CHAMELEON_FLAG_CH1_OPEN;
-    if (sat[1] || sat[4] || sample->r2_ohm_comp >= CHAMELEON_V3_OPEN_OHMS ||
-        sample->r2_ohm_raw >= CHAMELEON_V3_OPEN_OHMS) flags |= CHAMELEON_FLAG_CH2_OPEN;
-    if (sat[2] || sat[5] || sample->r3_ohm_comp >= CHAMELEON_V3_OPEN_OHMS ||
-        sample->r3_ohm_raw >= CHAMELEON_V3_OPEN_OHMS) flags |= CHAMELEON_FLAG_CH3_OPEN;
-    buf[9] = flags;
-    return CHAMELEON_PAYLOAD_LEN_V3;
+    v2.adc_pa0_mv = s->adc_pa0_mv;
+    v2.adc_pa1_mv = s->adc_pa1_mv;
+    v2.adc_pa4_mv = s->adc_pa4_mv;
+    v2.mod3_status = s->mod3_status;
+    v2.battery_mv = s->battery_mv;
+    v2.status_flags = s->status_flags;
+    v2.soil_temp_c_x100 = s->soil_temp_c_x100;
+    v2.r1_ohm_comp = v2_comp_ohm(s->r1_ohm_comp, s->r1_ohm_raw, s->status_flags & CHAMELEON_FLAG_CH1_OPEN);
+    v2.r2_ohm_comp = v2_comp_ohm(s->r2_ohm_comp, s->r2_ohm_raw, s->status_flags & CHAMELEON_FLAG_CH2_OPEN);
+    v2.r3_ohm_comp = v2_comp_ohm(s->r3_ohm_comp, s->r3_ohm_raw, s->status_flags & CHAMELEON_FLAG_CH3_OPEN);
+    v2.r1_ohm_raw = v2.r2_ohm_raw = v2.r3_ohm_raw = 0;
+    for (i = 0; i < 8; i++) { v2.array_id[i] = s->array_id[i]; }
+
+    n = chameleon_payload_encode_v2(buf, buf_len, &v2);
+    if (n == 0) { return 0; }
+
+    invalid = (s->ref_read && (s->ref_ohm < CHAMELEON_IM6_REF_MIN_OHMS ||
+                               s->ref_ohm > CHAMELEON_IM6_REF_MAX_OHMS)) ||
+              (s->status_read && !(s->module_status & IM6_STATUS_PROBE_OK));
+    if (invalid) { buf[9] |= CHAMELEON_V2_FLAG_DATA_INVALID; }
+    return n;
 }
 #endif /* CHAMELEON_IM6 */

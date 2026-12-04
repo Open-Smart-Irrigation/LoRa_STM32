@@ -380,6 +380,17 @@ void BSP_sensor_Read( sensor_t *sensor_data, uint8_t message)
                     (unsigned long)g_chameleon_last_sample.r2_ohm_raw,
                     (unsigned long)g_chameleon_last_sample.r3_ohm_raw);
         }
+#ifdef CHAMELEON_IM6
+        if(message==1)
+        {
+            /* Module status and reference have no slot in the V2 uplink; this log is their only output. */
+            PPRINTF("Chameleon IM6 status:0x%02x(%s) ref:%lu(%s)\r\n",
+                    g_chameleon_last_sample.module_status,
+                    g_chameleon_last_sample.status_read ? "read" : "unread",
+                    (unsigned long)g_chameleon_last_sample.ref_ohm,
+                    g_chameleon_last_sample.ref_read ? "read" : "unread");
+        }
+#endif
     }
 #endif
 		 HAL_GPIO_WritePin(OIL_CONTROL_PORT,OIL_CONTROL_PIN,GPIO_PIN_SET);
