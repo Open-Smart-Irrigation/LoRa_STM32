@@ -58,7 +58,7 @@ compensated value is sent as read, and byte 9 carries only data invalid
 `I2C_MISSING`, `TIMEOUT`, a reference read outside 9500-10500 ohm and a status
 read with PROBE_OK clear. Raw readings, the module status and the reference go
 to the UART log only (`Chameleon flags:` and `Chameleon IM6 status:` lines),
-printed by `AT+GETSENSORVALUE=1`, which logs and transmits the same acquisition.
+printed by `AT+GETSENSORVALUE=1` on a joined node, which logs and transmits the same acquisition (before join `Send()` returns before the sensor read).
 Frame layout: see `chameleon_payload.h`. To decode a frame set with the stock
 gateway decoder: `node tests/check_im6_v2_decoder.js <dragino_lsn50_decoder.js>`
 after `make -C tests`.
@@ -157,7 +157,7 @@ onward, a = 256 + the register number, starting 500 ms after `cap`.
 IM6 image SHA-256 (`.bin`). The committed `chameleon-im6` and
 `chameleon-im6-dummy` images were built before the V2 change and still send the
 41-byte V3 frame; do not flash them. Rebuild both with the ARM toolchain and
-replace these two hashes before any bench use. The diag image sends nothing.
+replace these two hashes before any bench use. The diag image sends no LoRaWAN uplinks (it prints to the UART).
 
 | Image | SHA-256 |
 |---|---|
